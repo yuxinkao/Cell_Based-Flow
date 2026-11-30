@@ -217,3 +217,13 @@ design_vision
 合成完成後，請檢查終端機或產出的報告檔（`.rpt` / `.log`），確認以下三項指標皆正常：
 1. **Timing Report（`timing.rpt` / `timing.log`）：** 確認 Critical Path 的 **WNS** 與 **TNS** 皆 $\ge 0$，`slack (MET)` 為正值（無 `VIOLATED`）。
 2. **Area Report（`area.rpt` / `area.log`）：** 確認 `Total cell area` 與 Combinational / Noncombinational 面積數值正常輸出。
+3. **輸出檔案檢查：** 確認目錄下已成功產生 `adder_syn.v`、`adder_syn.sdf`、`adder_syn.sdc` 與 `adder_syn.ddc`。
+
+---
+
+<div class="page-end-nav">
+  <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
+  <a href="{{ '/04_Post_Sim.html' | relative_url }}" class="next-chapter-btn">
+    前往下一章：04. Post-Synthesis Simulation  ➔
+  </a>
+</div>
