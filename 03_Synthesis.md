@@ -13,15 +13,36 @@ nav_order: 4
 ### 什麼是邏輯合成（Logic Synthesis）？
 邏輯合成是將前端撰寫的 **可合成 RTL 程式碼（Verilog）**，結合 **目標製程庫（Standard Cell Library）**、**設計環境（Design Environment）** 與 **時序／面積約束條件（Design Constraints）**，透過 Design Compiler 轉譯並最佳化為實際邏輯閘連接的 **Gate-Level Netlist**。
 
-> **[建議放圖 1：邏輯合成輸入與輸出架構圖]**  
-> 可直接截取簡報 **第 10 頁**（輸入：Synthesizable RTL HDL + Cell Library + Design Environment + Design Constraints → Design Compiler（Translation → Architecture Opt. → Generic Boolean → Technology Mapping → Logic Opt.）→ 輸出：Gate-level HDL）。
+```mermaid
+flowchart LR
+    subgraph Inputs ["輸入檔案（Inputs）"]
+        A["RTL 程式碼<br>(adder.v)"]
+        B["製程庫檔案<br>(UMC 0.18 µm .db)"]
+        C["環境與時序約束<br>(Constraints / SDC)"]
+    end
+
+    DC["<b>Design Compiler</b><br>1. Translation<br>2. Logic Optimization<br>3. Technology Mapping"]
+
+    subgraph Outputs ["輸出檔案（Outputs）"]
+        D["Gate-Level Netlist<br>(adder_syn.v)"]
+        E["時序延遲檔<br>(adder_syn.sdf)"]
+        F["面積／時序／功耗報告<br>(.log / .rpt)"]
+    end
+
+    A --> DC
+    B --> DC
+    C --> DC
+    DC --> D
+    DC --> E
+    DC --> F
+```
 
 ---
 
 ### 邏輯合成七大標準流程（Synthesis Flow）
 在進入上機操作前，先理解 Design Compiler 內部執行的七個標準階段：
 
-1. **Specify Libraries（指定製程庫）：** 設定 `.synopsys_dc.setup`，載入 UMC 0.18 µm 製程庫（包含 Worst-Case `ss1p62v125c.db`、Best-Case `ff1p98vm40c.db` 與 DesignWare `dw_foundation.sldb`）。
+1. **Specify Libraries（指定製程庫）：** 設定 `.synopsys_dc.setup`，載入 UMC 0.18 µm 製程庫（包含 Worst-Case、Best-Case 與 DesignWare 元件庫）。
 2. **Read Design（讀入設計）：** 透過 `analyze` 與 `elaborate`（或 `read_file`）讀入通過 Lint 檢查的 RTL 檔案，並執行 `link` 確認模組與製程庫連結無誤。
 3. **Define Design Environment（定義操作環境）：** 模擬晶片實際運作的 PVT（Process, Voltage, Temperature）條件、輸入端驅動能力（`set_driving_cell`）、輸出端負載（`set_load`）與線負載模型（`set_wire_load_model`）。
 4. **Set Design Constraints（設定設計約束）：** 定義時脈規格（`create_clock`、Clock Uncertainty／Latency／Transition）、輸入輸出延遲（`set_input_delay`、`set_output_delay`）與面積目標（`set_max_area 0`），並執行 `check_timing` 確認無未約束路徑。
@@ -33,8 +54,13 @@ nav_order: 4
    * 時序約束檔（`*_syn.sdc`）
    * Design Compiler 資料庫（`*_syn.ddc`）
 
-> **[建議放圖 2：Design Compiler 設計環境與時序路徑示意圖]**  
-> 可搭配簡報 **第 20 頁**（環境參數位置圖：`set_operating_conditions`、`set_driving_cell`、`set_load`、`set_input_delay`、`set_output_delay`、`set_wire_load_model`）與 **第 27 頁**（STA 四種 Timing Path 起點與終點圖），幫助學生理解約束條件的物理意義。
+```mermaid
+flowchart LR
+    IN(["Input Port<br>(set_input_delay)"]) -->|"Path 1: Input to Reg"| FF1["Flip-Flop 1"]
+    FF1 -->|"Path 2: Reg to Reg"| FF2["Flip-Flop 2"]
+    FF2 -->|"Path 3: Reg to Output"| OUT(["Output Port<br>(set_output_delay)"])
+    IN -.->|"Path 4: Input to Output (Combinational)"| OUT
+```
 
 ---
 
@@ -60,12 +86,9 @@ menu
 * `.synopsys_dc.setup`：定義製程庫路徑（`search_path`）、目標庫（`target_library`）與連結庫（`link_library`）。
 * `syn.tcl`（或課程指定之 Tcl 腳本）：包含讀檔、環境與時脈約束、編譯（`compile_ultra`）及輸出報告指令。
 
-> **[建議放圖 3：`.synopsys_dc.setup` 與 `list_lib` 截圖]**  
-> 可截取簡報 **第 15 頁** 或實際工作站上的設定畫面，讓學生對照製程庫是否成功載入。
+> **[自行截圖區 1]：** 建議自行截取工作站上的 `.synopsys_dc.setup` 或 `list_lib` 畫面（請遮蔽個人帳號與完整伺服器絕對路徑）。
 
 ### 步驟三：執行 Design Compiler 進行邏輯合成
-
-*(待確認：此處請依課程安排選擇 **Batch Mode 一鍵執行 Tcl 腳本** 或 **GUI Mode (`design_vision`) 逐步操作**)*
 
 ```bash
 # 方式 A：使用 Tcl 腳本執行合成並將過程存成 log
@@ -75,8 +98,7 @@ dc_shell -f syn.tcl | tee syn.log
 design_vision
 ```
 
-> **[建議放圖 4：Design Vision 介面或合成後電路圖（Schematic）截圖]**  
-> 可截取簡報 **第 23 頁**（Design Vision 主介面）或合成完成後的 Gate-Level Schematic 畫面，讓學生有視覺對照。
+> **[自行截圖區 2]：** 建議自行截取以 `adder.v` 合成後的 Design Vision 電路圖（Gate-Level Schematic）畫面。
 
 ### 步驟四：檢視合成報告與確認產出檔案
 
@@ -85,8 +107,7 @@ design_vision
 2. **Area Report（`area.log`）：** 確認 `Total cell area` 與 Combinational / Noncombinational 面積數值正常輸出。
 3. **輸出檔案檢查：** 確認目錄下已成功產生 `adder_syn.v`、`adder_syn.sdf`、`adder_syn.sdc` 與 `adder_syn.ddc`。
 
-> **[建議放圖 5：Area / Timing Report 判讀重點截圖]**  
-> 可截取簡報 **第 44 頁**（WNS / TNS 標示圖）與 **第 45 頁**（Area Report 範例），用紅框標出學生上機時要看哪幾行數據。
+> **[自行截圖區 3]：** 建議自行截取 `adder` 的 `timing.log`（標註 `slack (MET)`）與 `area.log`（標註 `Total cell area`）畫面。
 
 ---
 
