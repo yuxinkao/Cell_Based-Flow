@@ -134,8 +134,7 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
       <!-- Hold 區間: x = 255 ~ 320 (寬 65) -->
       <rect x="255" y="12" width="65" height="190" fill="#edd6bc" opacity="0.8"/>
 
-      <!-- 1. CLK 波形：標準 50% Duty Cycle 等寬週期方波 (半週期 = 95px) -->
-      <!-- 0->1 在 x=65, 1->0 在 x=160, 0->1 (取樣正緣) 在 x=255, 1->0 在 x=350, 0->1 在 x=445 -->
+      <!-- 1. CLK 波形：標準 50% Duty Cycle 等寬週期方波 -->
       <text x="12" y="48" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">CLK</text>
       <polyline points="45,62 65,62 65,26 160,26 160,62 255,62 255,26 350,26 350,62 445,62 445,26 475,26"
                 fill="none" stroke="#2c2520" stroke-width="2.2"/>
@@ -148,11 +147,11 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
                 fill="none" stroke="#2f5d62" stroke-width="2.4"/>
       <text x="250" y="84" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#2f5d62">D 維持穩定 (Logic 1)</text>
 
-      <!-- 3. Q 波形：CLK Rising Edge 觸發後經過 Tck2q 輸出變為 1 -->
+      <!-- 3. Q 波形：對齊 CLK Rising Edge (x=255) 觸發變為 1 -->
       <text x="18" y="178" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">Q</text>
-      <polyline points="45,192 268,192 275,156 475,156"
+      <polyline points="45,192 255,192 255,156 475,156"
                 fill="none" stroke="#6e5a4f" stroke-width="2.2"/>
-      <text x="375" y="148" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#6e5a4f">CLK 正緣後鎖入新值</text>
+      <text x="365" y="148" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#6e5a4f">CLK 正緣後鎖入新值</text>
 
       <!-- 三條關鍵垂直基準虛線 -->
       <line x1="180" y1="12" x2="180" y2="222" stroke="#a66a3c" stroke-width="1.5" stroke-dasharray="4,3"/>
