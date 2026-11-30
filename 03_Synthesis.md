@@ -62,15 +62,15 @@ Design Compiler 接收可合成的 RTL Code，在指定的環境與 Constraints 
 %%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 22, 'rankSpacing': 34}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart TD
     RTL(["<b>RTL Code</b><br>可合成 Verilog"])
-    T["<b>1. Translation</b><br>轉譯為 GTECH Generic Netlist"]
-    O["<b>2. Logic & Architecture Optimization</b><br>化簡邏輯與挑選運算架構"]
-    M["<b>3. Technology Mapping</b><br>對應至實體 Standard Cell"]
-    GATE(["<b>Gate-Level Netlist</b><br>含初步估計延遲與面積"])
+    T["<b>Step 1：Translation</b><br>轉為 GTECH Generic Netlist"]
+    O["<b>Step 2：Logic & Architecture Optimization</b><br>邏輯化簡與運算電路最佳化"]
+    M["<b>Step 3：Technology Mapping</b><br>Map 成 Standard Cell"]
+    GATE(["<b>Gate-Level Netlist</b><br>含初步估計延遲與 Cell 面積"])
 
-    DW["<b>DesignWare Library</b><br>運算單元架構"]
+    DW["<b>DesignWare Library</b><br>內建算術 IP（加減乘除架構）"]
     CON["<b>Design Constraints</b><br>Timing / Area / Power"]
-    TLIB["<b>target_library (.db)</b><br>Mapping 目標 Standard Cell<br>（Core / IO Pad）"]
-    LLIB["<b>link_library (.db)</b><br>解析既有實例與<br>Best-Case 時序參考"]
+    TLIB["<b>target_library (.db)</b><br>Mapping 目標 Standard Cell"]
+    LLIB["<b>link_library (.db)</b><br>參考 IO Pad 與 BC 元件庫"]
 
     RTL --> T --> O --> M --> GATE
     DW -.-> O
