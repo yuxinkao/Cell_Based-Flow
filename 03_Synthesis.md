@@ -180,10 +180,9 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 | **Best-Case（BC / MIN）** | **F**ast 製程、高電壓、低溫度 | **最快**（Cell Delay 最短） | **檢查 Hold Time（`timing_min.rpt`）：** 模擬最快情境，確保新資料不會過早衝過邏輯閘覆蓋前一拍資料，避免 Hold Violation。 |
 
 #### 5. 還沒實體繞線（APR）之前，DC 是怎麼估計時序的？
-在 Logic Synthesis 階段，元件還沒擺放到晶片上、也還沒有真實金屬繞線長度，Design Compiler 透過以下三個資訊來源來估算每條路徑的總延遲，並計算 **時序裕度（$\text{Slack} = \text{Required Time} - \text{Arrival Time} \ge 0$）**：
-1. **Cell Delay（邏輯閘延遲）：** 依據你設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（NLDM Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個邏輯閘的延遲時間。
-2. **Net Delay（連線預估延遲）：** 透過 **`set_wire_load_model`（線負載模型）**，依照當前電路區塊的閘數規模（Fanout 與總面積）統計預估金屬線的寄生電阻與電容（RC），換算成等效的連線延遲（直到後端 APR 實際繞線完成後，才會被真實繞線 RC 取代）。
-3. **路徑總延遲加總（STA 靜態時序分析）：** DC 將整個電路拆解為多條獨立時序路徑（如 Reg-to-Reg），把起點正反器的 $T_{\text{clk-Q}}$、沿途所有 Cell Delay 與 Net Delay 相加得到 **Arrival Time（實際到達時間）**，再與 `create_clock` 定義的週期扣掉 $T_{\text{setup}}$ 與 Clock Uncertainty 後的 **Required Time（要求到達時間）** 比對，確認所有路徑皆無違規。
+在 Logic Synthesis 階段，元件還沒擺放到晶片上、也還沒有真實金屬繞線長度，Design Compiler 透過以下三個資訊來源來估算每條路徑的總延遲，並計算 **時序餘裕（Slack）**：
+1. **Cell Delay（邏輯閘延遲）：** 依據設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個邏輯閘的延遲時間。
+2. **Net Delay（連線預估延遲）：** 透過 **`wire_load_model`（線負載模型）**，預估金屬線的寄生電阻與電容（RC），換算延遲。
 
 ---
 
