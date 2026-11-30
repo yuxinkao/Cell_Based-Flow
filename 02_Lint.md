@@ -46,10 +46,12 @@ spyglass
 
 ### 步驟三：匯入設計檔案並執行 Lint 檢查
 
+### 步驟三：匯入設計檔案並執行 Lint 檢查
+
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fdfaf5', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#5c4d42', 'secondaryColor': '#f4ece1', 'tertiaryColor': '#ffffff' }}}%%
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
-    A["1. 點擊左側 <b>add file</b><br>加入 <code>RTL/adder.v</code> → Add → OK"] --> B["2. 點擊上方 <b>goal setup</b><br>全選 <code>lint</code> 項目"]
+    A["1. 點擊左側 <b>add file</b><br>加入 <b>RTL/adder.v</b> → Add → OK"] --> B["2. 點擊上方 <b>goal setup</b><br>全選 <b>lint</b> 項目"]
     B --> C["3. 點擊 <b>Run goal(s)</b><br>執行靜態語法與結構檢查"]
     C --> D{"4. 檢視 <b>Message</b> 視窗<br>是否有 Error / Warning？"}
     D -- "無 Error（通過）" --> E["關閉視窗<br>進入下一章 Synthesis"]
