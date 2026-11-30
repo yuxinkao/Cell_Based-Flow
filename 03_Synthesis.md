@@ -10,25 +10,25 @@ nav_order: 4
 **預計實作時長：** 10 分鐘  
 **使用工具：** Design Compiler  
 
-<div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
-  【網站管理員待辦提醒】CBDK 內目前沒有製程因此 Script 的 Path，dc.tcl & synopsys_dc.setup 內的 script 皆未修，上課前待修正！
-</div>
-
 ---
+
+<div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
+  ⚠️ 【網站管理員待辦提醒】CBDK 內目前沒有製程因此 Script 的 Path，dc.tcl & synopsys_dc.setup 內的 script 皆未修，上課前待修正！
+</div>
 
 ## 1. 步驟目的與觀念說明
 
 ### 1.1 什麼是邏輯合成（Logic Synthesis）？
 
-在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。它將以硬體描述語言撰寫的 **可合成 RTL 程式碼（Verilog）**，結合晶圓代工廠提供的 **標準元件庫（Standard Cell Library）**、**操作環境設定（Design Environment）** 與 **設計限制條件（Design Constraints）**，透過合成工具進行轉譯（Translation）、邏輯最佳化（Logic Optimization）與技術映射（Technology Mapping），最終產出實際邏輯閘連接的 **Gate-Level Netlist**。
+在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。在進入合成前，我們會先在原本的核心模組（`adder.v`）外層包一層 **Chip-Level 頂層檔案（`adder_CHIP.v`）**，將核心電路與實體 **IO Pad（Input / Output Pad）** 連接起來；接著將 `adder.v` 與 `adder_CHIP.v` 一同讀入 Design Compiler，結合 **標準元件庫（Core & IO Standard Cell Library）**、**操作環境設定（Design Environment）** 與 **設計限制條件（Design Constraints）**，進行轉譯、邏輯最佳化與技術映射（Technology Mapping），最終產出包含 IO Pad 的完整 **Gate-Level Netlist（`adder_CHIP_syn.v`）**。
 
 ```mermaid
 %%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 25, 'rankSpacing': 55}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
     subgraph Inputs ["輸入檔案（Inputs）"]
         direction TB
-        A["<b>RTL 程式碼</b><br>adder.v"]
-        B["<b>標準元件庫</b><br>target / link (.db)"]
+        A["<b>RTL 程式碼（含 IO Pad）</b><br>adder.v + adder_CHIP.v"]
+        B["<b>標準元件庫（Core & IO）</b><br>target / link (.db)"]
         C["<b>設計限制條件與環境</b><br>Constraints (.sdc)"]
     end
 
@@ -36,8 +36,8 @@ flowchart LR
 
     subgraph Outputs ["輸出檔案（Outputs）"]
         direction TB
-        D["<b>Gate-Level Netlist</b><br>adder_syn.v"]
-        E["<b>時序延遲檔</b><br>adder_syn.sdf"]
+        D["<b>Gate-Level Netlist</b><br>adder_CHIP_syn.v"]
+        E["<b>時序延遲檔</b><br>adder_CHIP_syn.sdf"]
         F["<b>限制條件與資料庫</b><br>.sdc / .ddc"]
         G["<b>驗證分析報告</b><br>timing / area / power (.rpt)"]
     end
@@ -53,34 +53,81 @@ flowchart LR
 
 ---
 
-### 1.2 邏輯合成標準七大流程（Synthesis Flow）
+### 1.2 前置準備：撰寫 Chip-Level 包裝檔（`adder_CHIP.v`）
+
+由於實體晶片必須透過晶片四周（North / West / East / South）的 **IO Pad** 與外部電路板溝通，合成前需先建立 `adder_CHIP.v`，在其中實例化核心模組 `adder`、高低電位綁定元件（`TIE0` / `TIE1`）以及輸入／輸出 Pad（例如 `XMD` 為 Input Pad、`YA2GSD` 為 Output Pad）：
+
+```verilog
+module adder_CHIP (
+    input        clk,
+    input        arst_n,
+    input  [3:0] a,
+    input  [3:0] b,
+    output [4:0] sum
+);
+    // 連接 IO Pad 與 Core 之間的內部訊號線
+    wire i_clk, i_arst_n;
+    wire [3:0] i_a, i_b;
+    wire [4:0] i_sum;
+    wire logic0, logic1;
+
+    // 1. 實例化核心電路（Core Top）
+    adder U_CORE (
+        .clk    (i_clk),
+        .arst_n (i_arst_n),
+        .a      (i_a),
+        .b      (i_b),
+        .sum    (i_sum)
+    );
+
+    // 2. 固定電位元件（供 IO Pad 控制腳位使用）
+    TIE0 U_TIE0 (.O(logic0));
+    TIE1 U_TIE1 (.O(logic1));
+
+    // 3. 實例化 Input Pads（外部腳位 -> 內部核心）
+    XMD U_PAD_CLK    (.O(i_clk),    .I(clk),    .PU(logic0), .PD(logic0), .SMT(logic0));
+    XMD U_PAD_ARST_N (.O(i_arst_n), .I(arst_n), .PU(logic0), .PD(logic0), .SMT(logic0));
+    // ... 其餘 a[3:0]、b[3:0] Input Pads 依序連接 ...
+
+    // 4. 實例化 Output Pads（內部核心 -> 外部腳位）
+    YA2GSD U_PAD_SUM_0 (.SR(logic0), .O(sum[0]), .I(i_sum[0]), .E(logic1), .E2(logic1), .E4(logic1), .E8(logic0));
+    // ... 其餘 sum[4:1] Output Pads 依序連接 ...
+
+endmodule
+```
+
+> **注意事項：** IO Pad 的驅動強度控制腳位（`E`、`E2`、`E4`、`E8`）、上拉／下拉電阻（`PU`、`PD`）與施密特觸發器（`SMT`）須依實際使用的 IO Pad Library 規格書接線。
+
+---
+
+### 1.3 邏輯合成標準七大流程（Synthesis Flow）
 
 Design Compiler 的標準執行流程依序涵蓋以下七個階段：
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart TD
-    S1["<b>Step 1：Specify Libraries（指定標準元件庫）</b><br>設定 target / link / synthetic library"] --> S2["<b>Step 2：Read Design（讀入設計）</b><br>analyze + elaborate 或 read_file，執行 link 驗證"]
+    S1["<b>Step 1：Specify Libraries（指定標準元件庫）</b><br>載入 Core 與 IO Pad 的 target / link / synthetic library"] --> S2["<b>Step 2：Read Design（讀入設計）</b><br>讀入 adder.v 與 adder_CHIP.v，設 current_design 為 CHIP 並 link"]
     S2 --> S3["<b>Step 3：Define Design Environment（定義操作環境）</b><br>設定 PVT 操作條件、Driving Cell、Load 與 Wire Load Model"]
-    S3 --> S4["<b>Step 4：Set Design Constraints（設定設計限制條件）</b><br>設定 Clock 七大法則、I/O Delay、Area 目標與 check_timing"]
+    S3 --> S4["<b>Step 4：Set Design Constraints（設定設計限制條件）</b><br>設定 Clock 七大法則、I/O Delay、Area 目標、IO Pad 保護與 check_timing"]
     S4 --> S5["<b>Step 5：Synthesize & Optimize（合成與最佳化）</b><br>執行 compile_ultra / compile 與邊界最佳化"]
     S5 --> S6["<b>Step 6：Analyze & Resolve Problems（分析報告與除錯）</b><br>審查 report_timing (WNS/TNS)、report_area、report_power"]
-    S6 --> S7["<b>Step 7：Save Design Database（匯出設計檔案）</b><br>匯出 Gate Netlist (.v)、SDF (.sdf)、SDC (.sdc)、DDC (.ddc)"]
+    S6 --> S7["<b>Step 7：Save Design Database（匯出設計檔案）</b><br>匯出 CHIP Gate Netlist (.v)、SDF (.sdf)、SDC (.sdc)、DDC (.ddc)"]
 ```
 
-1. **Specify Libraries（指定標準元件庫）：** 透過 `.synopsys_dc.setup` 載入 `target_library`（進行 Technology Mapping 時映射的目標 `.db`）、`link_library`（設計中參照的所有模組與 `*` 記憶體中設計）以及 `synthetic_library`（高階運算子使用的 DesignWare 庫，如 `dw_foundation.sldb`）。
-2. **Read Design（讀入設計）：** 使用 `analyze` 與 `elaborate`（或 `read_file -format verilog`）讀入通過 Lint 檢查的 RTL 檔案，指定 `current_design` 並執行 `link` 確認模組連結無誤。
+1. **Specify Libraries（指定標準元件庫）：** 透過 `.synopsys_dc.setup` 同時載入 **Core** 與 **IO Pad** 的 `target_library`（進行 Technology Mapping 時映射的目標 `.db`）、`link_library`（設計中參照的所有模組與 `*` 記憶體中設計）以及 `synthetic_library`（如 `dw_foundation.sldb`）。
+2. **Read Design（讀入設計）：** 使用 `analyze` 與 `elaborate`（或 `read_file -format verilog`）同時讀入 **`adder.v` 與 `adder_CHIP.v`**，將頂層模組設為 `current_design adder_CHIP`，並執行 `link` 確認核心電路與 IO Pad 皆已正確連結。
 3. **Define Design Environment（定義操作環境）：** 預設條件過於理想化，必須模擬晶片在真實世界的運作邊界：
-  - **PVT 操作條件（`set_operating_conditions`）：** 設定 **Worst-Case（MAX）**（低電壓、高溫度，訊號最慢，用於檢查 Setup Time）與 **Best-Case（MIN）**（高電壓、低溫度，訊號最快，用於檢查 Hold Time）。
-  - **驅動與負載模型：** 包含輸入端驅動能力（`set_driving_cell`）、輸出端電容負載（`set_load`）與 APR 佈線前預估連線 RC 延遲的線負載模型（`set_wire_load_model`）。
-4. **Set Design Constraints（設定設計限制條件）：** 定義時脈規格（Clock 七大法則）、I/O 延遲與面積目標（`set_max_area 0`），並執行 `check_timing` 確認無未受限制的開迴路路徑（Unconstrained Paths）。
-5. **Synthesize & Optimize（合成與最佳化）：** 執行 `compile` 或 `compile_ultra` 進行邏輯重組與元件映射，並透過 **邊界最佳化（Boundary Optimization）** 跨越模組階層消除冗餘邏輯（包含常數傳遞 Constant Propagation、相同／相反訊號合併、反相器推移 Inverter Pushing 與懸空接腳修剪）。
-6. **Analyze & Resolve Problems（分析報告與除錯）：** 合成結束後（達成所有條件 Meet Spec、無法再繼續優化，或手動中斷），檢視 `report_timing`（確認 **WNS** 與 **TNS** 皆 $\ge 0$）、`report_area` 與 `report_power`。
-7. **Save Design Database（匯出設計檔案）：** 匯出供後續 Post-Sim 與實體佈局（APR，如 IC Compiler）使用的交付檔案（`*_syn.v`、`*_syn.sdf`、`*_syn.sdc`、`*_syn.ddc`）。
+   - **PVT 操作條件（`set_operating_conditions`）：** 設定 **Worst-Case（MAX）**（低電壓、高溫度，訊號最慢，用於檢查 Setup Time）與 **Best-Case（MIN）**（高電壓、低溫度，訊號最快，用於檢查 Hold Time）。
+   - **驅動與負載模型：** 指定輸入端的驅動元件（`set_driving_cell`）、輸出端看到的電容負載（`set_load`）與 APR 佈線前預估連線 RC 延遲的線負載模型（`set_wire_load_model`）。
+4. **Set Design Constraints（設定設計限制條件）：** 定義時脈規格（Clock 七大法則）、I/O 延遲與面積目標（`set_max_area 0`），並**對所有 IO Pad 設定 `set_dont_touch`** 防止工具更動外部接腳元件，最後執行 `check_timing` 確認無未受限制的路徑（Unconstrained Paths）。
+5. **Synthesize & Optimize（合成與最佳化）：** 執行 `compile` 或 `compile_ultra` 進行邏輯重組與元件映射，並透過 **邊界最佳化（Boundary Optimization）** 跨越模組階層消除冗餘邏輯（包含常數傳遞、相同／相反訊號合併、反相器推移 Inverter Pushing 與懸空接腳修剪）。
+6. **Analyze & Resolve Problems（分析報告與除錯）：** 合成結束後，檢視 `report_timing`（確認 **WNS** 與 **TNS** 皆 $\ge 0$）、`report_area` 與 `report_power`。
+7. **Save Design Database（匯出設計檔案）：** 匯出供後續 Post-Sim 與實體佈局（APR，如 IC Compiler）使用的交付檔案（`adder_CHIP_syn.v`、`adder_CHIP_syn.sdf`、`adder_CHIP_syn.sdc`、`adder_CHIP_syn.ddc`）。
 
 ---
 
-### 1.3 靜態時序分析（STA）與 Clock 七大法則
+### 1.4 靜態時序分析（STA）與 Clock 七大法則
 
 #### STA 四大時序路徑與 I/O Delay 概念
 在設定限制條件前，工具會透過 **靜態時序分析（Static Timing Analysis, STA）** 將電路拆解為四種獨立的時序路徑：
@@ -110,34 +157,35 @@ flowchart LR
 - **Output Delay（`set_output_delay`）：** 後級外部晶片所需的建立時間（$T_{\text{ext\_out}} + \text{DFF}_{\text{setup}}$）。
 
 #### 時脈設定「Clock 七大法則」與後端網表防護（Netlist Hygiene）
-在尚未進行 CTS（時脈樹合成）之前，時脈網路在 Design Compiler 內屬於虛擬理想狀態，實務上需依序設定七項關鍵參數，並加入後端防護指令避免 IC Compiler 繞線時發生解析錯誤：
+在尚未進行 CTS（時脈樹合成）之前，時脈網路在 Design Compiler 內屬於虛擬理想狀態，實務上需依序設定七項關鍵參數，並加入 IO Pad 保護與後端防護指令：
 
 1. **Period & Waveform：** 時脈週期與高低電位波形（`create_clock -period 10.0 -waveform {0 5} [get_ports clk]`）。
 2. **Uncertainty & Skew：** 時脈不確定度，涵蓋 Jitter 抖動與不同暫存器間的 Clock Skew 時差（`set_clock_uncertainty`）。
 3. **Latency：** 時脈延遲，包含 Source Latency 與 Network Latency（`set_clock_latency`）。
 4. **Transition：** 轉態時間，分為輸入訊號轉態（`set_input_transition`）與時脈斜率（`set_clock_transition`）。
 5. **Ideal Network 保護：** 使用 `set_ideal_network [get_ports {clk arst_n}]` 保護時脈與重置訊號，避免工具在 CTS 前誤插大量暫時性 Buffer。
-6. **Netlist Hygiene（後端繞線防護）：**
-  - `set_fix_multiple_port_nets -all -buffer_constants [get_designs *]`：拆解 `assign` 與接死電位，避免 Feedthrough。
-  - `uniquify`：為多重呼叫的子模組建立獨立命名，防止限制條件衝突。
-  - `change_names -hierarchy -rule verilog`：統一匯流排命名格式（`{% raw %}{%s[%d]}{% endraw %}`），確保與後端工具相容。
+6. **IO Pad 保護（Dont Touch）：** 使用 `set_dont_touch [get_cells U_PAD_*]` 禁止工具最佳化或拆改已手動接好的 IO Pad 元件。
+7. **Netlist Hygiene（後端繞線防護）：**
+   - `set_fix_multiple_port_nets -all -buffer_constants [get_designs *]`：拆解 `assign` 與接死電位，避免 Feedthrough。
+   - `uniquify`：為多重呼叫的子模組建立獨立命名，防止限制條件衝突。
+   - `change_names -hierarchy -rule verilog`：統一匯流排命名格式（`{% raw %}{%s[%d]}{% endraw %}`），確保與後端工具相容。
 
 ---
 
-### 1.4 關鍵合成 Script 範例（通用示意版）
+### 1.5 關鍵合成 Script 範例（含 IO Pad 通用示意版）
 
 {% raw %}
 ```tcl
-# 1. 讀入設計與連結
-read_file -format verilog "./adder.v"
-current_design adder
+# 1. 同時讀入 Core 與 CHIP 設計，並將頂層設為 adder_CHIP
+read_file -format verilog {"./adder.v" "./adder_CHIP.v"}
+current_design adder_CHIP
 link
 
 # 2. 定義操作環境（以通用命名示意）
-set_operating_conditions -max WCCOM -max_library slow_lib \
-                         -min BCCOM -min_library fast_lib
-set_driving_cell -lib_cell BUF_X2 -pin Z [all_inputs]
-set_load 0.05 [all_outputs]
+set_operating_conditions -max WCCOM -max_library slow_core_lib \
+                         -min BCCOM -min_library fast_core_lib
+set_driving_cell -library io_lib -lib_cell XMD -pin {O} [all_inputs]
+set_load [load_of "io_lib/YA2GSD/I"] [all_outputs]
 set_wire_load_model -name "WLM_SMALL"
 
 # 3. 設定時脈（Clock 七大法則）與 I/O 限制條件
@@ -152,20 +200,21 @@ set_input_delay  -max 3.0 -clock CLK [remove_from_collection [all_inputs] [get_p
 set_output_delay -max 2.5 -clock CLK [all_outputs]
 set_max_area 0
 
-# 4. 後端網表防護與執行合成
+# 4. 保護 IO Pad、後端網表防護與執行合成
+set_dont_touch [get_cells U_PAD_*]
 set_fix_multiple_port_nets -all -buffer_constants [get_designs *]
 uniquify
 check_timing
 compile_ultra
 
-# 5. 規範命名並匯出交付檔案
+# 5. 規範命名並匯出 CHIP 交付檔案
 set bus_inference_style {%s[%d]}
 change_names -hierarchy -rule verilog
 
-write -format verilog -hierarchy -output "./adder_syn.v"
-write_sdc "./adder_syn.sdc"
-write_sdf -version 2.1 "./adder_syn.sdf"
-write -format ddc -hierarchy -output "./adder_syn.ddc"
+write -format verilog -hierarchy -output "./adder_CHIP_syn.v"
+write_sdc "./adder_CHIP_syn.sdc"
+write_sdf -version 2.1 "./adder_CHIP_syn.sdf"
+write -format ddc -hierarchy -output "./adder_CHIP_syn.ddc"
 
 # 6. 匯出關鍵分析報告
 report_timing > ./timing.rpt
@@ -181,7 +230,7 @@ report_qor    > ./qor.rpt
 
 <div class="ws-path">
   <strong>Synthesis 執行目錄：</strong><code>~/202612VLSI/SYN/</code><br>
-  <strong>說明：</strong>請於 <code>SYN</code> 資料夾內開啟終端機，載入 <code>Design Compiler</code> 環境後，執行合成 Script 或啟動工具。
+  <strong>說明：</strong>請於 <code>SYN</code> 資料夾內開啟終端機，確認已備妥 <code>adder_CHIP.v</code> 與合成 Script，並於載入 <code>Design Compiler</code> 環境後執行合成。
 </div>
 
 ### 步驟一：於 SYN 資料夾開啟終端機並載入 EDA 環境
@@ -193,17 +242,18 @@ csh
 menu
 ```
 
-### 步驟二：確認環境設定檔與合成 Script（`.synopsys_dc.setup` / `syn.tcl`）
+### 步驟二：確認 CHIP 頂層檔、環境設定檔與合成 Script
 
 在執行合成前，請先確認資料夾內已備妥以下檔案：
-- `.synopsys_dc.setup`：定義元件庫搜尋路徑（`search_path`）、目標元件庫（`target_library`）與連結元件庫（`link_library`）。
-- `syn.tcl`（或課程指定之 Tcl Script）：包含讀檔、環境與時脈限制條件設定、執行合成（`compile_ultra`）及輸出報告指令。
+- `adder_CHIP.v`：已將核心電路 `adder` 與外部 IO Pad（`XMD`、`YA2GSD`、`TIE0`、`TIE1`）完成連接的 Chip-Level 頂層檔案。
+- `.synopsys_dc.setup`：定義元件庫搜尋路徑（`search_path`），並同時載入 **Core** 與 **IO Pad** 的 `target_library` 與 `link_library`。
+- `dc.tcl`（或課程指定之 Tcl Script）：讀入 `adder.v` 與 `adder_CHIP.v`、設定限制條件與 `set_dont_touch`、執行合成（`compile_ultra`）及輸出報告。
 
 ### 步驟三：執行 Design Compiler 進行邏輯合成
 
 ```bash
 # 方式 A：透過 Tcl Script 執行合成並將過程存成 log
-dc_shell -f syn.tcl | tee syn.log
+dc_shell -f dc.tcl | tee syn.log
 
 # 方式 B：開啟 Design Vision 圖形化介面操作
 design_vision
@@ -214,7 +264,7 @@ design_vision
 合成完成後，請檢查終端機或產出的報告檔（`.rpt` / `.log`），確認以下三項指標皆正常：
 1. **Timing Report（`timing.rpt` / `timing.log`）：** 確認 Critical Path 的 **WNS** 與 **TNS** 皆 $\ge 0$，`slack (MET)` 為正值（無 `VIOLATED`）。
 2. **Area Report（`area.rpt` / `area.log`）：** 確認 `Total cell area` 與 Combinational / Noncombinational 面積數值正常輸出。
-3. **輸出檔案檢查：** 確認目錄下已成功產生 `adder_syn.v`、`adder_syn.sdf`、`adder_syn.sdc` 與 `adder_syn.ddc`。
+3. **輸出檔案檢查：** 確認目錄下已成功產生包含 IO Pad 的 `adder_CHIP_syn.v`、`adder_CHIP_syn.sdf`、`adder_CHIP_syn.sdc` 與 `adder_CHIP_syn.ddc`。
 
 ---
 
