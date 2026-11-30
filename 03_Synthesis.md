@@ -19,27 +19,32 @@ nav_order: 4
 在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。它將以硬體描述語言撰寫的 **可合成 RTL 程式碼（Verilog）**，結合晶圓代工廠提供的 **標準元件庫（Standard Cell Library）**、**操作環境設定（Design Environment）** 與 **設計限制條件（Design Constraints）**，透過合成工具進行轉譯（Translation）、邏輯最佳化（Logic Optimization）與技術映射（Technology Mapping），最終產出實際邏輯閘連接的 **Gate-Level Netlist**。
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
+%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 25, 'rankSpacing': 55}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
     subgraph Inputs ["輸入檔案（Inputs）"]
         direction TB
-        A["RTL 程式碼<br><b>adder.v</b>"]
-        B["標準元件庫<br><b>target / link .db</b>"]
-        C["設計限制條件與環境<br><b>Constraints / SDC</b>"]
+        A["<b>RTL 程式碼</b><br>adder.v"]
+        B["<b>標準元件庫</b><br>target / link (.db)"]
+        C["<b>設計限制條件與環境</b><br>Constraints (.sdc)"]
     end
 
-    DC["<b>Design Compiler</b><br>1. Translation (GTECH)<br>2. Logic Optimization<br>3. Technology Mapping"]
+    DC["<b>Design Compiler</b><br>──────────────<br>1. Translation (GTECH)<br>2. Logic Optimization<br>3. Technology Mapping"]
 
     subgraph Outputs ["輸出檔案（Outputs）"]
         direction TB
-        D["Gate-Level Netlist<br><b>adder_syn.v</b>"]
-        E["時序延遲檔<br><b>adder_syn.sdf</b>"]
-        F["限制條件與模型<br><b>.sdc / .ddc</b>"]
-        G["驗證報告<br><b>timing / area / power .rpt</b>"]
+        D["<b>Gate-Level Netlist</b><br>adder_syn.v"]
+        E["<b>時序延遲檔</b><br>adder_syn.sdf"]
+        F["<b>限制條件與資料庫</b><br>.sdc / .ddc"]
+        G["<b>驗證分析報告</b><br>timing / area / power (.rpt)"]
     end
 
-    Inputs --> DC
-    DC --> Outputs
+    A --> DC
+    B --> DC
+    C --> DC
+    DC --> D
+    DC --> E
+    DC --> F
+    DC --> G
 ```
 
 ---
