@@ -59,34 +59,24 @@ Design Compiler 接收可合成的 RTL Code，在指定的環境與 Constraints 
 3. **Technology Mapping：** 將最佳化後的 GTECH 邏輯，一對一 Map 成 `target_library` 中實際存在的 Standard Cell，正式產出具備 Standard Cell Library 估計延遲與 Cell 面積的 Gate-Level Netlist（各 Standard Cell 的詳細時序與延遲數據可參考對應之 Datasheet）。
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 20, 'rankSpacing': 35}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
-flowchart TB
-    subgraph Ref ["參考元件庫與限制條件（輸入依據）"]
-        direction TB
-        subgraph R1 [" "]
-            direction LR
-            CON["<b>Design Constraints</b><br>Timing / Area / Power"] ~~~ DW["<b>DesignWare Library</b><br>運算單元架構"]
-        end
-        subgraph R2 [" "]
-            direction LR
-            TLIB["<b>target_library (.db)</b><br>Mapping 目標 Standard Cell（Core / IO Pad）"] ~~~ LLIB["<b>link_library (.db)</b><br>解析既有實例與 Best-Case 時序參考"]
-        end
-    end
+%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 22, 'rankSpacing': 34}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
+flowchart TD
+    RTL(["<b>RTL Code</b><br>可合成 Verilog"])
+    T["<b>1. Translation</b><br>轉譯為 GTECH Generic Netlist"]
+    O["<b>2. Logic & Architecture Optimization</b><br>化簡邏輯與挑選運算架構"]
+    M["<b>3. Technology Mapping</b><br>對應至實體 Standard Cell"]
+    GATE(["<b>Gate-Level Netlist</b><br>含初步估計延遲與面積"])
 
-    RTL(["<b>RTL Code</b>（可合成 Verilog）"])
+    DW["<b>DesignWare Library</b><br>運算單元架構"]
+    CON["<b>Design Constraints</b><br>Timing / Area / Power"]
+    TLIB["<b>target_library (.db)</b><br>Mapping 目標 Standard Cell<br>（Core / IO Pad）"]
+    LLIB["<b>link_library (.db)</b><br>解析既有實例與<br>Best-Case 時序參考"]
 
-    subgraph Core ["Design Compiler 合成三階段"]
-        direction LR
-        T["<b>1. Translation</b><br>轉譯為 GTECH<br>Generic Netlist"] --> O["<b>2. Optimization</b><br>邏輯化簡與<br>運算架構最佳化"] --> M["<b>3. Mapping</b><br>對應至實體<br>Standard Cell"]
-    end
-
-    GATE(["<b>Gate-Level Netlist</b>（含初步估計延遲與面積）"])
-
-    Ref -.-> Core
-    RTL --> Core --> GATE
-
-    style R1 fill:transparent,stroke:transparent
-    style R2 fill:transparent,stroke:transparent
+    RTL --> T --> O --> M --> GATE
+    DW -.-> O
+    CON -.-> O
+    TLIB -.-> M
+    LLIB -.-> M
 ```
 
 #### 2. 什麼是 Mapping？為什麼需要 DesignWare Library？
