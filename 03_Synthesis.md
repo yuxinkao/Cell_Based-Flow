@@ -185,7 +185,7 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 1. **Cell Delay：** 依據設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個 Standard Cell 的延遲時間。
 2. **Net Delay：** 透過 **`wire_load_model`（Wire Load Model, WLM）**，依據訊號的 Fanout（扇出數）與設計面積大小，推估金屬繞線的寄生電阻與電容（RC）並換算成連線延遲。
 
-**Standard Cell（`.db`）二維 Delay 查找表（Lookup Table）示意**
+**Standard Cell（`.db`）二維 Delay 查找表（Lookup Table）示意**  
 以一顆 2-Input AND 邏輯閘為例，Tool 會根據前級推過來的 Input Transition 與後級接上的 Output Load 查出對應的 Cell Delay：
 
 | Input Transition \ Output Load | `0.002 pF`（輕負載） | `0.020 pF`（中負載） | `0.065 pF`（重負載） |
