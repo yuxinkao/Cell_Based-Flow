@@ -58,9 +58,9 @@ flowchart LR
 #### 1. 確認環境與標準元件庫設定檔（`.synopsys_dc.setup`）
 `dc.tcl` 執行時會先透過 `source .synopsys_dc.setup` 載入標準元件庫（Standard Cell Library）路徑與環境變數：
 * **`search_path`：** 指定標準元件庫（Core 與 IO Pad 的 `.db` 檔）與 DesignWare Library 所在的搜尋路徑。
-* **`target_library`：** 指定合成進行 Technology Mapping 時映射的目標標準元件庫（包含 Worst-Case 的 Core 與 IO Pad `.db` 檔）。
-* **`link_library`：** 指定連結階段所需的所有參考元件庫（開頭須加上 `*` 代表優先搜尋已載入記憶體中的設計，接著放入 `$target_library`、DesignWare Library，以及用於 Hold Time 分析的 Best-Case `.db` 檔）。
-* **`symbol_library` / `synthetic_library`：** 指定電路圖符號庫（`generic.sdb`）與高階運算子映射所使用的 DesignWare Library（`dw_foundation.sldb`）。
+* **`target_library`：** 指定合成進行 Technology Mapping 時所需的目標標準元件庫（包含 Worst-Case 的 Core 與 IO Pad `.db` 檔）。
+* **`link_library`：** 指定 Link 階段所需的所有參考元件庫（放入 `$target_library`、DesignWare Library，以及用於 Hold Time 分析的 Best-Case `.db` 檔）。
+* **`symbol_library` / `synthetic_library`：** 指定電路圖符號庫（`generic.sdb`）與高階運算子 Mapping 所使用的 DesignWare Library（`dw_foundation.sldb`）。
 
 > **上機提醒：** 基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；上機實作時請直接使用 202612VLSI 已預先配置好的 `.synopsys_dc.setup` 檔案。
 
