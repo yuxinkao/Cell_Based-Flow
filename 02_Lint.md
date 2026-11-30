@@ -44,13 +44,21 @@ spyglass
 
 ### 步驟三：匯入設計檔案並執行 Lint 檢查
 
-1. 開啟 SpyGlass GUI 後，點擊左側 add file，加入位於 `RTL` 資料夾中的待測設計檔案（`adder.v`）後，點擊add並按OK離開。
-2. 點擊上方的 **goal setup** 並全選 lint 內容後按下 **Run goal(s)**。
-3. 檢視 **Message** 中的 **Error** 與 **Warning** 項目，確認語法或結構錯誤（不可有 `Error` ，若有 `Warning` 需評估是否會產生非預期 Latch 或合成落差），確認無誤後即可關閉視窗。
-4. 若有修改 RTL 程式碼，標準流程須重新執行一次 **VCS 功能模擬** 以確保修改後的電路行為仍正確無誤，確認通過後再進入下一階段（Synthesis）。
+```mermaid
+flowchart LR
+    A["1. 點擊左側 <b>add file</b><br>加入 <code>RTL/adder.v</code> → Add → OK"] --> B["2. 點擊上方 <b>goal setup</b><br>全選 <code>lint</code> 項目"]
+    B --> C["3. 點擊 <b>Run goal(s)</b><br>執行靜態語法與結構檢查"]
+    C --> D{"4. 檢視 <b>Message</b> 視窗<br>是否有 Error / Warning？"}
+    D -- "無 Error（通過）" --> E["關閉視窗<br>進入下一章 Synthesis"]
+    D -- "有 Error 或需修正" --> F["修改 RTL 程式碼<br>（標準流程需重跑 VCS 模擬）"]
+```
+
+1. **匯入設計檔案：** 開啟 SpyGlass GUI 後，點擊左側 **add file**，加入位於 `RTL` 資料夾中的待測設計檔案（`adder.v`），點擊 **Add** 並按 **OK** 離開。
+2. **設定檢查目標：** 點擊上方的 **goal setup**，全選 **lint** 相關檢查項目後按下 **Run goal(s)**。
+3. **判讀檢查結果：** 檢視下方 **Message** 視窗中的 **Error** 與 **Warning** 項目（不可有任何 `Error`；若有 `Warning` 需評估是否會產生非預期 Latch 或合成落差），確認無誤後即可關閉視窗。
+4. **修改後重測規範：** 若有修改 RTL 程式碼，標準流程須重新執行一次 **VCS 功能模擬** 以確保修改後的電路行為仍正確無誤，確認通過後再進入下一階段（Synthesis）。
 
 > **上機提醒：** 本次上機實作因課程時間關係，確認 Lint 檢查無誤後不再次進行 VCS 模擬，可直接進入下一階段。
-
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
