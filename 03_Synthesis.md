@@ -22,6 +22,27 @@ nav_order: 4
 
 在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。進入合成前，我們會先在核心模組（`adder.v`）外層包一層 **Chip-Level 頂層檔案（`adder_CHIP.v`）** 連接實體 **IO Pad**；實作時僅需透過合成主腳本 **`dc.tcl`** 統一驅動整個流程——由 `dc.tcl` 內部依序引入環境設定檔（`.synopsys_dc.setup` 載入 Core、IO 標準元件庫）、讀入 RTL 設計檔（`adder.v` 與 `adder_CHIP.v`），並套用操作環境、設計規則與時序限制條件，最終透過 Design Compiler 轉譯並最佳化為包含 IO Pad 的 **Gate-Level Netlist（`adder_CHIP_syn.v`）** 及後端所需檔案。
 
+### 1.2 Design Compiler 核心運作機制與關鍵名詞解析
+
+#### 1. DC 階段到底在做什麼？（Translation → Optimization → Mapping）
+Design Compiler 接收可合成的 RTL 程式碼，在指定的環境與設計限制條件（Constraints）下，透過三個核心引擎將行為級描述轉換為實體邏輯閘電路：
+1. **Translation（轉譯）：** 先將 Verilog RTL 語法轉譯為工具內部的通用布林邏輯（Generic Boolean / GTECH，與製程無關的理想邏輯閘網路）。
+2. **Logic & Architecture Optimization（架構與邏輯最佳化）：** 進行布林代數化簡（如共用子運算式消除、常數傳遞）、狀態機編碼最佳化，並調用 **DesignWare Library** 選擇最合適的運算電路結構，以滿足時脈（Timing）、面積（Area）與功耗（Power）限制。
+3. **Technology Mapping（技術映射）：** 將最佳化後的通用邏輯閘，一對一替換（Map）成目標標準元件庫（`target_library`）中實際存在的實體邏輯閘（如 `AND2`、`DFF`、`INV` 等），正式產生具備真實延遲與面積特性的 Gate-Level Netlist。
+
+#### 2. 什麼是 Mapping（技術映射）？為什麼需要 DesignWare Library？
+* **Technology Mapping（技術映射）：** 前端的 `always`、`if-else` 或布林運算在沒有指定標準元件庫之前，只是抽象的邏輯功能。Mapping 就是讓工具根據你設定的 時序與面積限制，從 Standard Cell Library 中挑選驅動能力與延遲最匹配的實體 Cell（例如決定要用 `AND2X1` 還是驅動力較強的 `AND2X4`）來兜出完整電路。
+* **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等高階算術運算子時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的算術 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在最佳化階段能依據你的 Clock 週期動態挑選最適合的運算架構。
+
+#### 3. 什麼是 PVT？為什麼需要 Worst-Case（WC）與 Best-Case（BC）做時序估計？
+在進入後端實體繞線（APR）之前，Design Compiler 尚未有真實的金屬繞線長度，因此必須結合 **Wire Load Model**（預估內部 Net 延遲）與 **PVT 操作條件** 來進行靜態時序估計：
+* **PVT（Process, Voltage, Temperature）：** 指影響電晶體開關速度的三大物理變因——**製程偏移（Process：Slow / Typical / Fast）**、**操作電壓（Voltage）** 與 **環境溫度（Temperature）**。實際晶片出廠後不可能永遠處於理想的 `Typical`（常溫、標準電壓）狀態，因此合成時必須針對兩個極端邊界進行雙重把關：
+
+| 操作條件角落（Corner） | PVT 物理特性 | 訊號傳遞速度 | 時序估計用途與檢查重點 |
+| :--- | :--- | :--- | :--- |
+| **Worst-Case（WC / MAX）** | **S**low 製程、低電壓、高溫度 | **最慢**（Cell Delay 最長） | **檢查 Setup Time（`timing_max.rpt`）：** 確保在最嚴苛慢速條件下，資料仍能在下一個 Clock 緣到達前穩定送達暫存器，避免 Setup Violation。 |
+| **Best-Case（BC / MIN）** | **F**ast 製程、高電壓、低溫度 | **最快**（Cell Delay 最短） | **檢查 Hold Time（`timing_min.rpt`）：** 確保在極端高速條件下，新資料不會太快衝過邏輯閘而覆蓋掉前一拍尚未取樣完成的舊資料，避免 Hold Violation[cite: 17]。 |
+
 ```mermaid
 %%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 24, 'rankSpacing': 50}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
