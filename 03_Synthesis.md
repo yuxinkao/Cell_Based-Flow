@@ -88,8 +88,6 @@ menu
 - `.synopsys_dc.setup`：定義元件庫搜尋路徑（`search_path`）、目標元件庫（`target_library`）與連結元件庫（`link_library`）。
 - `syn.tcl`（或課程指定之 Tcl Script）：包含讀檔、環境與時脈限制條件設定、執行合成（`compile_ultra`）及輸出報告指令。
 
-> **[自行截圖區 1]：** 建議自行截取工作站上的 `.synopsys_dc.setup` 或 `list_lib` 畫面（請遮蔽個人帳號與完整伺服器絕對路徑）。
-
 ### 步驟三：執行 Design Compiler 進行邏輯合成
 
 ```bash
@@ -100,16 +98,12 @@ dc_shell -f syn.tcl | tee syn.log
 design_vision
 ```
 
-> **[自行截圖區 2]：** 建議自行截取以 `adder.v` 合成後的 Design Vision 電路圖（Gate-Level Schematic）畫面。
-
 ### 步驟四：檢視合成報告與確認產出檔案
 
 合成完成後，請檢查終端機或產出的報告檔（`.log` / `.rpt`），確認以下三項指標皆正常：
 1. **Timing Report（`timing.log`）：** 確認 Critical Path 的 `slack (MET)` 為正值（無 `VIOLATED`）。
 2. **Area Report（`area.log`）：** 確認 `Total cell area` 與 Combinational / Noncombinational 面積數值正常輸出。
 3. **輸出檔案檢查：** 確認目錄下已成功產生 `adder_syn.v`、`adder_syn.sdf`、`adder_syn.sdc` 與 `adder_syn.ddc`。
-
-> **[自行截圖區 3]：** 建議自行截取 `adder` 的 `timing.log`（標註 `slack (MET)`）與 `area.log`（標註 `Total cell area`）畫面。
 
 ---
 
