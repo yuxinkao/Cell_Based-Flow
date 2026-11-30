@@ -44,7 +44,10 @@ spyglass
 
 ### 步驟三：匯入設計檔案並執行 Lint 檢查
 
+### 步驟三：匯入設計檔案並執行 Lint 檢查
+
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fdfaf5', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#5c4d42', 'secondaryColor': '#f4ece1', 'tertiaryColor': '#ffffff' }}}%%
 flowchart LR
     A["1. 點擊左側 <b>add file</b><br>加入 <code>RTL/adder.v</code> → Add → OK"] --> B["2. 點擊上方 <b>goal setup</b><br>全選 <code>lint</code> 項目"]
     B --> C["3. 點擊 <b>Run goal(s)</b><br>執行靜態語法與結構檢查"]
