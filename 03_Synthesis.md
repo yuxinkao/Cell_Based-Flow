@@ -185,6 +185,19 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 1. **Cell Delay：** 依據設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個 Standard Cell 的延遲時間。
 2. **Net Delay：** 透過 **`wire_load_model`（Wire Load Model, WLM）**，依據訊號的 Fanout（扇出數）與設計面積大小，推估金屬繞線的寄生電阻與電容（RC）並換算成連線延遲。
 
+**Standard Cell（`.db`）二維 Delay 查找表（Lookup Table）示意**
+以一顆 2-Input AND 邏輯閘為例，Tool 會根據前級推過來的 Input Transition 與後級接上的 Output Load 查出對應的 Cell Delay：
+
+| Input Transition \ Output Load | `0.002 pF`（輕負載） | `0.020 pF`（中負載） | `0.065 pF`（重負載） |
+| :--- | :---: | :---: | :---: |
+| **`0.05 ns`（訊號轉態快）** | `0.104 ns` | `0.154 ns` | `0.258 ns` |
+| **`0.20 ns`（訊號轉態中）** | `0.138 ns` | `0.192 ns` | `0.305 ns` |
+| **`0.50 ns`（訊號轉態慢）** | `0.185 ns` | `0.246 ns` | `0.372 ns` |
+
+> **觀察重點：**
+> * 當後級接的閘數越多（**Output Load 變大**）或前級推力不夠（**Input Transition 變慢**），查出來的 Cell Delay 就會大幅增加。
+> * 同一個邏輯閘通常還會提供不同驅動強度（Driving Strength）的版本，當某條路徑出現 Setup Violation 時，DC 就會自動把原本的 Cell 換成驅動能力更強、延遲更小的版本來縮短時間。
+
 <div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
   當前做到這裡！
 </div>
