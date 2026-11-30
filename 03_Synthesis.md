@@ -62,7 +62,7 @@ flowchart LR
 * **`link_library`：** 指定連結階段所需的所有參考元件庫（開頭須加上 `*` 代表優先搜尋已載入記憶體中的設計，接著放入 `$target_library`、DesignWare 基礎庫，以及用於 Hold Time 分析的 Best-Case `.db` 檔）。
 * **`symbol_library` / `synthetic_library`：** 指定電路圖符號庫（`generic.sdb`）與高階運算子映射所使用的 DesignWare 庫（`dw_foundation.sldb`）。
 
-> **上機提醒：** 基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；上機實作時請直接使用課程工作目錄中已預先配置好的 `.synopsys_dc.setup` 檔案。
+> **上機提醒：** 基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；上機實作時請直接使用 202612VLSI 已預先配置好的 `.synopsys_dc.setup` 檔案。
 
 ---
 
