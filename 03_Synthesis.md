@@ -92,12 +92,83 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
 - **Setup Time：** Clock Edge 到達**之前**，Data 必須提前抵達並保持穩定的最短時間。若 Combinational Logic Delay 太長導致 Data 太晚到，就會發生 **Setup Violation**，造成取樣到錯誤的舊值或進入 **Metastability**（不穩定狀態）。
 - **Hold Time：** Clock Edge 到達**之後**，Data 必須繼續維持不變的最短時間。若下一筆新資料跑得太快（路徑太短），在 Flip-Flop 還沒把當前資料鎖穩前就把 `D` 端覆蓋掉，就會發生 **Hold Violation**。
 
-```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 24, 'rankSpacing': 38}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
-flowchart LR
-    FF1["<b>Launch FF</b><br>（前級 Flip-Flop）"] -->|"CLK Edge 送出資料<br>(T<sub>ck2q</sub>)"| COMB["<b>Combinational Logic</b><br>（組合邏輯延遲 T<sub>comb</sub>）"]
-    COMB -->|"抵達 D 端"| FF2["<b>Capture FF</b><br>（後級 Flip-Flop 取樣）"]
-```
+<div style="margin: 1.2rem 0; text-align: center;">
+  <svg viewBox="0 0 740 235" style="max-width: 100%; height: auto; background: #fffdf9; border: 1px solid #cbbba0; border-radius: 6px;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-both" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#a66a3c"/>
+      </marker>
+    </defs>
+
+    <!-- ================= 左側：Flip-Flop 符號 ================= -->
+    <g transform="translate(25, 42)">
+      <!-- D 輸入線 -->
+      <line x1="0" y1="35" x2="35" y2="35" stroke="#6e5a4f" stroke-width="2"/>
+      <text x="8" y="28" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">D</text>
+
+      <!-- CLK 輸入線 -->
+      <line x1="0" y1="115" x2="35" y2="115" stroke="#6e5a4f" stroke-width="2"/>
+      <text x="2" y="108" font-family="sans-serif" font-size="13" font-weight="bold" fill="#2c2520">CLK</text>
+
+      <!-- FF 本體方框 -->
+      <rect x="35" y="10" width="95" height="130" rx="4" fill="#f3ebe0" stroke="#a66a3c" stroke-width="2"/>
+      <text x="82.5" y="72" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#2c2520">Flip-Flop</text>
+      <text x="82.5" y="92" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#6e5a4f">(DFF)</text>
+
+      <!-- Clock Edge 三角形 -->
+      <polyline points="35,106 49,115 35,124" fill="none" stroke="#a66a3c" stroke-width="2"/>
+
+      <!-- Q 輸出線 -->
+      <line x1="130" y1="35" x2="165" y2="35" stroke="#6e5a4f" stroke-width="2"/>
+      <text x="142" y="28" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">Q</text>
+    </g>
+
+    <!-- 中間分隔線 -->
+    <line x1="215" y1="20" x2="215" y2="215" stroke="#e2d6c3" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+    <!-- ================= 右側：CLK 與 Data 波形圖 ================= -->
+    <g transform="translate(235, 18)">
+      <!-- Sampling Window 背景底色區間 (Setup + Hold) -->
+      <!-- Setup 區間底色: x = 155 ~ 245 -->
+      <rect x="155" y="15" width="90" height="155" fill="#f5e6d3" opacity="0.75"/>
+      <!-- Hold 區間底色: x = 245 ~ 325 -->
+      <rect x="245" y="15" width="80" height="155" fill="#edd6bc" opacity="0.75"/>
+
+      <!-- CLK 標籤與波形 (y=75 為 Low, y=35 為 High, 正緣在 x=245) -->
+      <text x="5" y="60" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">CLK</text>
+      <polyline points="55,75 110,75 110,35 175,35 175,75 245,75 245,35 395,35 395,75 465,75"
+                fill="none" stroke="#2c2520" stroke-width="2.2"/>
+      <!-- CLK Rising Edge 箭頭標示 -->
+      <polygon points="245,50 240,60 250,60" fill="#a66a3c"/>
+
+      <!-- Data (D) 標籤與波形 (穩定資料區間 x=155 ~ 325) -->
+      <text x="5" y="135" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">Data (D)</text>
+      <!-- 前段變化區 (斜線交叉示意轉態) -->
+      <polyline points="55,110 140,110 155,150 325,150 340,110 465,110"
+                fill="none" stroke="#6e5a4f" stroke-width="2.2"/>
+      <polyline points="55,150 140,150 155,110 325,110 340,150 465,150"
+                fill="none" stroke="#6e5a4f" stroke-width="2.2"/>
+      <text x="240" y="135" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#2c2520">Data 必須維持穩定</text>
+
+      <!-- 三條關鍵垂直基準虛線 -->
+      <!-- 1. Setup 起始線 (x=155) -->
+      <line x1="155" y1="15" x2="155" y2="195" stroke="#a66a3c" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <!-- 2. CLK Rising Edge 基準線 (x=245) -->
+      <line x1="245" y1="15" x2="245" y2="195" stroke="#a66a3c" stroke-width="2" stroke-dasharray="5,3"/>
+      <!-- 3. Hold 結束線 (x=325) -->
+      <line x1="325" y1="15" x2="325" y2="195" stroke="#a66a3c" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+      <!-- 底部 Setup Time 與 Hold Time 雙向箭頭標註 -->
+      <!-- Setup Time: 155 ~ 245 -->
+      <line x1="160" y1="182" x2="240" y2="182" stroke="#a66a3c" stroke-width="1.8" marker-start="url(#arrow-both)" marker-end="url(#arrow-both)"/>
+      <text x="200" y="202" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#a66a3c">Setup Time</text>
+
+      <!-- Hold Time: 245 ~ 325 -->
+      <line x1="250" y1="182" x2="320" y2="182" stroke="#a66a3c" stroke-width="1.8" marker-start="url(#arrow-both)" marker-end="url(#arrow-both)"/>
+      <text x="285" y="202" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#a66a3c">Hold Time</text>
+    </g>
+  </svg>
+</div>
 
 **為什麼必須在合成階段檢查？**
 Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下限），而 Hold Time 則關乎資料傳輸的正確性，一旦發生 Hold Violation，即便把 Clock 頻率降得再慢也無法解決，必須靠 tool 自動安插 Buffer（Delay Cell）來拉長資料路徑，否則晶片下線後可能發生功能失效。
