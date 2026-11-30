@@ -20,16 +20,17 @@ nav_order: 4
 
 ### 1.1 什麼是邏輯合成（Logic Synthesis）？
 
-在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。進入合成前，我們會先在核心模組（`adder.v`）外層包一層 **Chip-Level 頂層檔案（`adder_CHIP.v`）** 連接實體 **IO Pad**；接著透過執行合成主腳本 **`dc.tcl`**（內部先以 `source .synopsys_dc.setup` 載入環境與 Core、IO 標準元件庫），依序進行設計讀入、操作環境定義、設計規則與時序限制設定，最終將 RTL 轉譯並最佳化為包含 IO Pad 的 **Gate-Level Netlist（`adder_CHIP_syn.v`）**，並匯出供後端 APR 使用的 `.sdc`、`.sdf` 與 `.ddc` 檔案。
+在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。進入合成前，我們會先在核心模組（`adder.v`）外層包一層 **Chip-Level 頂層檔案（`adder_CHIP.v`）** 連接實體 **IO Pad**；實作時僅需透過合成主腳本 **`dc.tcl`** 統一驅動整個流程——由 `dc.tcl` 內部依序引入環境設定檔（`.synopsys_dc.setup` 載入 Core、IO 標準元件庫）、讀入 RTL 設計檔（`adder.v` 與 `adder_CHIP.v`），並套用操作環境、設計規則與時序限制條件，最終透過 Design Compiler 轉譯並最佳化為包含 IO Pad 的 **Gate-Level Netlist（`adder_CHIP_syn.v`）** 及後端所需檔案。
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 24, 'rankSpacing': 55}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
+%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 24, 'rankSpacing': 50}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
-    subgraph Inputs ["輸入檔案（Inputs）"]
+    subgraph Script ["執行主腳本（dc.tcl 內部依序載入）"]
         direction TB
-        A["<b>RTL 程式碼（含 IO Pad）</b><br>adder.v + adder_CHIP.v"]
-        B["<b>環境與標準元件庫設定</b><br>.synopsys_dc.setup<br>（含 Core、IO 之 target / link .db）"]
-        C["<b>合成主腳本與設計限制條件</b><br>dc.tcl<br>（含環境、DRC 與 Timing Constraints）"]
+        S1["<b>1. source .synopsys_dc.setup</b><br>載入 Core、IO 標準元件庫（target / link .db）"]
+        S2["<b>2. analyze / elaborate</b><br>讀入 RTL 設計（adder.v + adder_CHIP.v）"]
+        S3["<b>3. Constraints 設定</b><br>操作環境、DRC、Clock 與 I/O 限制條件"]
+        S1 --> S2 --> S3
     end
 
     DC["<b>Design Compiler</b><br>──────────────<br>1. Translation (GTECH)<br>2. Logic Optimization<br>3. Technology Mapping"]
@@ -42,15 +43,12 @@ flowchart LR
         G["<b>驗證分析報告</b><br>timing_max / min、area、power (.rpt)"]
     end
 
-    A --> DC
-    B --> DC
-    C --> DC
+    Script --> DC
     DC --> D
     DC --> E
     DC --> F
     DC --> G
 ```
-
 ---
 
 ### 1.2 前置準備：確認環境設定檔（`.synopsys_dc.setup`）與撰寫 `adder_CHIP.v`
