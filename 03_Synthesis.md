@@ -31,17 +31,27 @@ Design Compiler 接收可合成的 RTL 程式碼，在指定的環境與設計�
 3. **Technology Mapping（技術映射）：** 將最佳化後的通用邏輯閘，一對一替換（Map）成目標標準元件庫（`target_library`）中實際存在的實體邏輯閘（如 `AND2`、`DFF`、`INV` 等），正式產生具備真實延遲與面積特性的 Gate-Level Netlist。
 
 #### 2. 什麼是 Mapping（技術映射）？為什麼需要 DesignWare Library？
-* **Technology Mapping（技術映射）：** 前端的 `always`、`if-else` 或布林運算在沒有指定標準元件庫之前，只是抽象的邏輯功能。Mapping 就是讓工具根據你設定的 時序與面積限制，從 Standard Cell Library 中挑選驅動能力與延遲最匹配的實體 Cell（例如決定要用 `AND2X1` 還是驅動力較強的 `AND2X4`）來兜出完整電路。
-* **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等高階算術運算子時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的算術 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在最佳化階段能依據你的 Clock 週期動態挑選最適合的運算架構。
+- **Technology Mapping（技術映射）：** 前端的 `always`、`if-else` 或布林運算在沒有指定標準元件庫之前，只是抽象的邏輯功能。Mapping 就是讓工具根據你設定的時序與面積限制，從 Standard Cell Library 中挑選驅動能力與延遲最匹配的實體 Cell（例如決定要用 `AND2X1` 還是驅動力較強的 `AND2X4`）來兜出完整電路。
+- **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等高階算術運算子時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的算術 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在最佳化階段能依據你的 Clock 週期動態挑選最適合的運算架構。
 
-#### 3. 什麼是 PVT？為什麼需要 Worst-Case（WC）與 Best-Case（BC）做時序估計？
-在進入後端實體繞線（APR）之前，Design Compiler 尚未有真實的金屬繞線長度，因此必須結合 **Wire Load Model**（預估內部 Net 延遲）與 **PVT 操作條件** 來進行靜態時序估計：
-* **PVT（Process, Voltage, Temperature）：** 指影響電晶體開關速度的三大物理變因——**製程偏移（Process：Slow / Typical / Fast）**、**操作電壓（Voltage）** 與 **環境溫度（Temperature）**。實際晶片出廠後不可能永遠處於理想的 `Typical`（常溫、標準電壓）狀態，因此合成時必須針對兩個極端邊界進行雙重把關：
+#### 3. 什麼是 Setup Time 與 Hold Time？為什麼必須檢查？
+正反器（Flip-Flop）在時脈觸發緣（Clock Edge）取樣資料時，內部電晶體需要一段充放電穩定時間，因此資料訊號（`D` 端）必須在時脈緣前後維持一段穩定的視窗（Sampling Window）：
+- **Setup Time（建立時間，$T_{\text{setup}}$）：** 時脈觸發緣到達**之前**，資料必須提前抵達並保持穩定的最短時間。若組合邏輯延遲太長導致資料太晚到，就會發生 **Setup Violation**，造成取樣到錯誤的舊值或亞穩態（Metastability）。
+- **Hold Time（保持時間，$T_{\text{hold}}$）：** 時脈觸發緣到達**之後**，資料必須繼續維持不變的最短時間。若下一筆新資料跑得太快（路徑太短），在正反器還沒把當前資料鎖穩前就把 `D` 端覆蓋掉，就會發生 **Hold Violation**。
 
-| 操作條件角落（Corner） | PVT 物理特性 | 訊號傳遞速度 | 時序估計用途與檢查重點 |
+#### 4. 什麼是 PVT？為什麼需要 Worst-Case（WC）與 Best-Case（BC）？
+**PVT（Process, Voltage, Temperature）** 是影響電晶體開關速度的三大物理變因——**製程偏移（Process：Slow / Typical / Fast）**、**操作電壓（Voltage）** 與 **環境溫度（Temperature）**。實際晶片出廠後不可能永遠處於理想的 `Typical`（常溫、標準電壓）狀態，因此必須針對兩個極端邊界進行雙重把關：
+
+| 操作條件角落（Corner） | PVT 物理特性 | 訊號傳遞速度 | 時序檢查用途與重點 |
 | :--- | :--- | :--- | :--- |
-| **Worst-Case（WC / MAX）** | **S**low 製程、低電壓、高溫度 | **最慢**（Cell Delay 最長） | **檢查 Setup Time（`timing_max.rpt`）：** 確保在最嚴苛慢速條件下，資料仍能在下一個 Clock 緣到達前穩定送達暫存器，避免 Setup Violation。 |
-| **Best-Case（BC / MIN）** | **F**ast 製程、高電壓、低溫度 | **最快**（Cell Delay 最短） | **檢查 Hold Time（`timing_min.rpt`）：** 確保在極端高速條件下，新資料不會太快衝過邏輯閘而覆蓋掉前一拍尚未取樣完成的舊資料，避免 Hold Violation[cite: 17]。 |
+| **Worst-Case（WC / MAX）** | **S**low 製程、低電壓、高溫度 | **最慢**（Cell Delay 最長） | **檢查 Setup Time（`timing_max.rpt`）：** 模擬最慢情境，確保資料仍能在下一個 Clock 緣到達前穩定送達，避免 Setup Violation。 |
+| **Best-Case（BC / MIN）** | **F**ast 製程、高電壓、低溫度 | **最快**（Cell Delay 最短） | **檢查 Hold Time（`timing_min.rpt`）：** 模擬最快情境，確保新資料不會過早衝過邏輯閘覆蓋前一拍資料，避免 Hold Violation。 |
+
+#### 5. 還沒實體繞線（APR）之前，DC 是怎麼估計時序的？
+在 Logic Synthesis 階段，元件還沒擺放到晶片上、也還沒有真實金屬繞線長度，Design Compiler 透過以下三個資訊來源來估算每條路徑的總延遲，並計算 **時序裕度（$\text{Slack} = \text{Required Time} - \text{Arrival Time} \ge 0$）**：
+1. **Cell Delay（邏輯閘延遲）：** 依據你設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（NLDM Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個邏輯閘的延遲時間。
+2. **Net Delay（連線預估延遲）：** 透過 **`set_wire_load_model`（線負載模型）**，依照當前電路區塊的閘數規模（Fanout 與總面積）統計預估金屬線的寄生電阻與電容（RC），換算成等效的連線延遲（直到後端 APR 實際繞線完成後，才會被真實繞線 RC 取代）。
+3. **路徑總延遲加總（STA 靜態時序分析）：** DC 將整個電路拆解為多條獨立時序路徑（如 Reg-to-Reg），把起點正反器的 $T_{\text{clk-Q}}$、沿途所有 Cell Delay 與 Net Delay 相加得到 **Arrival Time（實際到達時間）**，再與 `create_clock` 定義的週期扣掉 $T_{\text{setup}}$ 與 Clock Uncertainty 後的 **Required Time（要求到達時間）** 比對，確認所有路徑皆無違規。
 
 ```mermaid
 %%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 24, 'rankSpacing': 50}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
