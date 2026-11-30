@@ -179,10 +179,11 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 | **Worst-Case（WC / MAX）** | **S**low 製程、低電壓、高溫度 | **最慢**（Cell Delay 最長） | **檢查 Setup Time（`timing_max.rpt`）：** 模擬最慢情境，確保資料仍能在下一個 Clock 緣到達前穩定送達，避免 Setup Violation。 |
 | **Best-Case（BC / MIN）** | **F**ast 製程、高電壓、低溫度 | **最快**（Cell Delay 最短） | **檢查 Hold Time（`timing_min.rpt`）：** 模擬最快情境，確保新資料不會過早衝過邏輯閘覆蓋前一拍資料，避免 Hold Violation。 |
 
-#### 5. 還沒實體繞線（APR）之前，DC 是怎麼估計時序的？
-在 Logic Synthesis 階段，元件還沒擺放到晶片上、也還沒有真實金屬繞線長度，Design Compiler 透過以下兩個資訊來源來估算延遲，並計算 **時序餘裕（Slack）**：
-1. **Cell Delay（邏輯閘延遲）：** 依據設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個邏輯閘的延遲時間。
-2. **Net Delay（連線預估延遲）：** 透過 **`wire_load_model`（線負載模型）**，預估金屬線的寄生電阻與電容（RC），換算延遲。
+#### 5. 在進行 APR 繞線之前，DC 是怎麼估計時序的？
+在 Logic Synthesis 階段，元件還沒擺放到晶片上、也還沒有真實的金屬繞線長度，Design Compiler 透過以下兩個資訊來源來估算延遲，並計算 **Timing Slack**：
+
+1. **Cell Delay：** 依據設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個 Standard Cell 的延遲時間。
+2. **Net Delay：** 透過 **`wire_load_model`（Wire Load Model, WLM）**，依據訊號的 Fanout（扇出數）與設計面積大小，推估金屬繞線的寄生電阻與電容（RC）並換算成連線延遲。
 
 <div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
   當前做到這裡！
