@@ -59,16 +59,27 @@ Design Compiler 接收可合成的 RTL Code，在指定的環境與 Constraints 
 3. **Technology Mapping：** 將最佳化後的 GTECH 邏輯，一對一 Map 成 `target_library` 中實際存在的 Standard Cell，正式產出具備 Standard Cell Library 估計延遲與 Cell 面積的 Gate-Level Netlist（各 Standard Cell 的詳細時序與延遲數據可參考對應之 Datasheet）。
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 20, 'rankSpacing': 30}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
-flowchart LR
-    subgraph Left [" "]
+%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 18, 'rankSpacing': 28}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
+flowchart TD
+    subgraph Main [" "]
         direction TB
-        RTL(["<b>RTL Code</b><br>可合成 Verilog"]) --> T["<b>Step 1：Translation</b><br>轉為 GTECH Generic Netlist"] --> O["<b>Step 2：Logic and Architecture Optimization</b><br>邏輯化簡與運算電路最佳化"] --> M["<b>Step 3：Technology Mapping</b><br>Map 成 Standard Cell"] --> GATE(["<b>Gate-Level Netlist</b><br>含初步估計延遲與 Cell 面積"])
+        RTL(["<b>RTL Code</b><br>可合成 Verilog"])
+        T["<b>Step 1：Translation</b><br>轉為 GTECH Generic Netlist"]
+        O["<b>Step 2：Logic & Architecture Optimization</b><br>邏輯化簡與運算電路最佳化"]
+        M["<b>Step 3：Technology Mapping</b><br>Map 成 Standard Cell"]
+        GATE(["<b>Gate-Level Netlist</b><br>含初步估計延遲與 Cell 面積"])
+
+        RTL --> T --> O --> M --> GATE
     end
 
-    subgraph Right [" "]
+    subgraph Libs [" "]
         direction TB
-        DW["<b>DesignWare Library</b><br>Synopsys 運算 IP（加法器、乘法器等）"] ~~~ CON["<b>Design Constraints</b><br>Timing / Area / Power"] ~~~ TLIB["<b>target_library (.db)</b><br>Mapping 目標 Standard Cell"] ~~~ LLIB["<b>link_library (.db)</b><br>參考 IO Pad 與 BC 元件庫"]
+        DW["<b>DesignWare Library</b><br>Synopsys 運算 IP<br>（加法器、乘法器等）"]
+        CON["<b>Design Constraints</b><br>Timing / Area / Power"]
+        TLIB["<b>target_library (.db)</b><br>Mapping 目標<br>Standard Cell"]
+        LLIB["<b>link_library (.db)</b><br>參考 IO Pad 與<br>BC 元件庫"]
+
+        DW ~~~ CON ~~~ TLIB ~~~ LLIB
     end
 
     DW -.-> O
@@ -76,8 +87,8 @@ flowchart LR
     TLIB -.-> M
     LLIB -.-> M
 
-    style Left fill:transparent,stroke:transparent
-    style Right fill:transparent,stroke:transparent
+    style Main fill:transparent,stroke:transparent
+    style Libs fill:transparent,stroke:transparent
 ```
 
 #### 2. 什麼是 Mapping？為什麼需要 DesignWare Library？
