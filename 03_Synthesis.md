@@ -22,6 +22,34 @@ nav_order: 4
 
 在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。進入合成前，我們會先在核心模組（`adder.v`）外層包一層 **Chip-Level 頂層檔案（`adder_CHIP.v`）** 連接實體 **IO Pad**；實作時僅需透過合成主腳本 **`dc.tcl`** 統一驅動整個流程——由 `dc.tcl` 內部依序引入環境設定檔（`.synopsys_dc.setup` 載入 Core、IO 標準元件庫）、讀入 RTL 設計檔（`adder.v` 與 `adder_CHIP.v`），並套用操作環境、設計規則與時序限制條件，最終透過 Design Compiler 轉譯並最佳化為包含 IO Pad 的 **Gate-Level Netlist（`adder_CHIP_syn.v`）** 及後端所需檔案。
 
+```mermaid
+%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 24, 'rankSpacing': 50}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
+flowchart LR
+    subgraph Script ["執行主腳本（dc.tcl 內部依序載入）"]
+        direction TB
+        S1["<b>1. source .synopsys_dc.setup</b><br>載入 Core、IO 標準元件庫（target / link .db）"]
+        S2["<b>2. analyze / elaborate / read</b><br>讀入 RTL 設計（adder.v + adder_CHIP.v）"]
+        S3["<b>3. Constraints 設定</b><br>操作環境、DRC、Clock 與 I/O 限制條件"]
+        S1 --> S2 --> S3
+    end
+
+    DC["<b>Design Compiler</b><br>──────────────<br>1. Translation (GTECH)<br>2. Logic Optimization<br>3. Technology Mapping"]
+
+    subgraph Outputs ["輸出檔案（Outputs）"]
+        direction TB
+        D["<b>Gate-Level Netlist</b><br>adder_CHIP_syn.v"]
+        E["<b>時序延遲檔</b><br>adder_CHIP_syn.sdf"]
+        F["<b>時序限制檔與資料庫</b><br>adder_CHIP_syn.sdc / .ddc"]
+        G["<b>驗證分析報告</b><br>violation、timing_max / min、area、power (.rpt)"]
+    end
+
+    Script --> DC
+    DC --> D
+    DC --> E
+    DC --> F
+    DC --> G
+```
+
 ### 1.2 Design Compiler 運作機制
 
 #### 1. DC 階段在做什麼？（Translation → Optimization → Mapping）
@@ -72,33 +100,6 @@ flowchart LR
 2. **Net Delay（連線預估延遲）：** 透過 **`set_wire_load_model`（線負載模型）**，依照當前電路區塊的閘數規模（Fanout 與總面積）統計預估金屬線的寄生電阻與電容（RC），換算成等效的連線延遲（直到後端 APR 實際繞線完成後，才會被真實繞線 RC 取代）。
 3. **路徑總延遲加總（STA 靜態時序分析）：** DC 將整個電路拆解為多條獨立時序路徑（如 Reg-to-Reg），把起點正反器的 $T_{\text{clk-Q}}$、沿途所有 Cell Delay 與 Net Delay 相加得到 **Arrival Time（實際到達時間）**，再與 `create_clock` 定義的週期扣掉 $T_{\text{setup}}$ 與 Clock Uncertainty 後的 **Required Time（要求到達時間）** 比對，確認所有路徑皆無違規。
 
-```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 24, 'rankSpacing': 50}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
-flowchart LR
-    subgraph Script ["執行主腳本（dc.tcl 內部依序載入）"]
-        direction TB
-        S1["<b>1. source .synopsys_dc.setup</b><br>載入 Core、IO 標準元件庫（target / link .db）"]
-        S2["<b>2. analyze / elaborate / read</b><br>讀入 RTL 設計（adder.v + adder_CHIP.v）"]
-        S3["<b>3. Constraints 設定</b><br>操作環境、DRC、Clock 與 I/O 限制條件"]
-        S1 --> S2 --> S3
-    end
-
-    DC["<b>Design Compiler</b><br>──────────────<br>1. Translation (GTECH)<br>2. Logic Optimization<br>3. Technology Mapping"]
-
-    subgraph Outputs ["輸出檔案（Outputs）"]
-        direction TB
-        D["<b>Gate-Level Netlist</b><br>adder_CHIP_syn.v"]
-        E["<b>時序延遲檔</b><br>adder_CHIP_syn.sdf"]
-        F["<b>時序限制檔與資料庫</b><br>adder_CHIP_syn.sdc / .ddc"]
-        G["<b>驗證分析報告</b><br>violation、timing_max / min、area、power (.rpt)"]
-    end
-
-    Script --> DC
-    DC --> D
-    DC --> E
-    DC --> F
-    DC --> G
-```
 ---
 
 ### 1.2 前置準備：確認環境設定檔（`.synopsys_dc.setup`）與撰寫 `adder_CHIP.v`
