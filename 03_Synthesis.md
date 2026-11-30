@@ -28,7 +28,7 @@ flowchart LR
     subgraph Script ["執行主腳本（dc.tcl 內部依序載入）"]
         direction TB
         S1["<b>1. source .synopsys_dc.setup</b><br>載入 Core、IO 標準元件庫（target / link .db）"]
-        S2["<b>2. analyze / elaborate</b><br>讀入 RTL 設計（adder.v + adder_CHIP.v）"]
+        S2["<b>2. analyze / elaborate / read</b><br>讀入 RTL 設計（adder.v + adder_CHIP.v）"]
         S3["<b>3. Constraints 設定</b><br>操作環境、DRC、Clock 與 I/O 限制條件"]
         S1 --> S2 --> S3
     end
