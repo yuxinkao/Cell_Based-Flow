@@ -86,7 +86,7 @@ flowchart LR
     CLA --> MAP
 ```
 
-#### 3. 什麼是 Setup Time 與 Hold Time？為什麼必須檢查？
+#### 3. 什麼是 Setup Time 與 Hold Time？
 Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，因此 Data 訊號（`D` 端）必須在 Clock Edge 前後維持一段穩定的取樣視窗（Sampling Window）：
 
 - **Setup Time：** Clock Edge 到達**之前**，Data 必須提前抵達並保持穩定的最短時間。若 Combinational Logic Delay 太長導致 Data 太晚到，就會發生 **Setup Violation**，造成取樣到錯誤的舊值或進入 **Metastability**（不穩定狀態）。
