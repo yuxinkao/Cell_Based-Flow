@@ -194,9 +194,9 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 | **`0.20 ns`（訊號轉態中）** | `0.138 ns` | `0.192 ns` | `0.305 ns` |
 | **`0.50 ns`（訊號轉態慢）** | `0.185 ns` | `0.246 ns` | `0.372 ns` |
 
-> **觀察重點：**
-> * 當後級接的閘數越多（**Output Load 變大**）或前級推力不夠（**Input Transition 變慢**），查出來的 Cell Delay 就會大幅增加。
-> * 同一個邏輯閘通常還會提供不同驅動強度（Driving Strength）的版本，當某條路徑出現 Setup Violation 時，DC 就會自動把原本的 Cell 換成驅動能力更強、延遲更小的版本來縮短時間。
+**觀察重點：**
+* 當後級接的閘數越多（**Output Load 變大**）或前級推力不夠（**Input Transition 變慢**），查出來的 Cell Delay 就會大幅增加。
+* 同一個邏輯閘通常還會提供不同驅動強度（Driving Strength）的版本，當某條路徑出現 Setup Violation 時，DC 就會自動把原本的 Cell 換成驅動能力更強、延遲更小的版本來縮短時間。
 
 <div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
   當前做到這裡！
