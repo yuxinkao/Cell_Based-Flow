@@ -40,7 +40,7 @@ flowchart LR
         D["<b>Gate-Level Netlist</b><br>adder_CHIP_syn.v"]
         E["<b>時序延遲檔</b><br>adder_CHIP_syn.sdf"]
         F["<b>時序限制檔與資料庫</b><br>adder_CHIP_syn.sdc / .ddc"]
-        G["<b>驗證分析報告</b><br>timing_max / min、area、power (.rpt)"]
+        G["<b>驗證分析報告</b><br>violation、timing_max / min、area、power (.rpt)"]
     end
 
     Script --> DC
