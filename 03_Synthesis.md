@@ -74,8 +74,8 @@ flowchart TD
 1. **Specify Libraries（指定標準元件庫）：** 透過 `.synopsys_dc.setup` 載入 `target_library`（進行 Technology Mapping 時映射的目標 `.db`）、`link_library`（設計中參照的所有模組與 `*` 記憶體中設計）以及 `synthetic_library`（高階運算子使用的 DesignWare 庫，如 `dw_foundation.sldb`）。
 2. **Read Design（讀入設計）：** 使用 `analyze` 與 `elaborate`（或 `read_file -format verilog`）讀入通過 Lint 檢查的 RTL 檔案，指定 `current_design` 並執行 `link` 確認模組連結無誤。
 3. **Define Design Environment（定義操作環境）：** 預設條件過於理想化，必須模擬晶片在真實世界的運作邊界：
-   * **PVT 操作條件（`set_operating_conditions`）：** 設定 **Worst-Case（MAX）**（低電壓、高溫度，訊號最慢，用於檢查 Setup Time）與 **Best-Case（MIN）**（高電壓、低溫度，訊號最快，用於檢查 Hold Time）。
-   * **驅動與負載模型：** 包含輸入端驅動能力（`set_driving_cell`）、輸出端電容負載（`set_load`）與 APR 佈線前預估連線 RC 延遲的線負載模型（`set_wire_load_model`）。
+  - **PVT 操作條件（`set_operating_conditions`）：** 設定 **Worst-Case（MAX）**（低電壓、高溫度，訊號最慢，用於檢查 Setup Time）與 **Best-Case（MIN）**（高電壓、低溫度，訊號最快，用於檢查 Hold Time）。
+  - **驅動與負載模型：** 包含輸入端驅動能力（`set_driving_cell`）、輸出端電容負載（`set_load`）與 APR 佈線前預估連線 RC 延遲的線負載模型（`set_wire_load_model`）。
 4. **Set Design Constraints（設定設計限制條件）：** 定義時脈規格（Clock 七大法則）、I/O 延遲與面積目標（`set_max_area 0`），並執行 `check_timing` 確認無未受限制的開迴路路徑（Unconstrained Paths）。
 5. **Synthesize & Optimize（合成與最佳化）：** 執行 `compile` 或 `compile_ultra` 進行邏輯重組與元件映射，並透過 **邊界最佳化（Boundary Optimization）** 跨越模組階層消除冗餘邏輯（包含常數傳遞 Constant Propagation、相同／相反訊號合併、反相器推移 Inverter Pushing 與懸空接腳修剪）。
 6. **Analyze & Resolve Problems（分析報告與除錯）：** 合成結束後（達成所有條件 Meet Spec、無法再繼續優化，或手動中斷），檢視 `report_timing`（確認 **WNS** 與 **TNS** 皆 $\ge 0$）、`report_area` 與 `report_power`。
@@ -87,8 +87,8 @@ flowchart TD
 
 #### STA 四大時序路徑與 I/O Delay 概念
 在設定限制條件前，工具會透過 **靜態時序分析（Static Timing Analysis, STA）** 將電路拆解為四種獨立的時序路徑：
-* **起點（Startpoint）：** 晶片輸入埠（Input Ports）或暫存器時脈腳位（Clock Pins of Flip-Flops）。
-* **終點（Endpoint）：** 晶片輸出埠（Output Ports）或暫存器資料輸入腳位（Data Pins of Flip-Flops）。
+- **起點（Startpoint）：** 晶片輸入埠（Input Ports）或暫存器時脈腳位（Clock Pins of Flip-Flops）。
+- **終點（Endpoint）：** 晶片輸出埠（Output Ports）或暫存器資料輸入腳位（Data Pins of Flip-Flops）。
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
@@ -108,9 +108,9 @@ flowchart LR
 ```
 
 外部與內部晶片共同瓜分一個 Clock Cycle，因此需透過 I/O Delay 保留外部電路消耗的時間餘裕：
-* $\text{Clock Cycle} \ge \text{DFF}_{\text{clk-Q}} + T_{\text{comb}} + \text{DFF}_{\text{setup}}$
-* **Input Delay（`set_input_delay`）：** 前級外部晶片已消耗的時間（$\text{DFF}_{\text{clk-Q}} + T_{\text{ext\_in}}$）。
-* **Output Delay（`set_output_delay`）：** 後級外部晶片所需的建立時間（$T_{\text{ext\_out}} + \text{DFF}_{\text{setup}}$）。
+- $\text{Clock Cycle} \ge \text{DFF}_{\text{clk-Q}} + T_{\text{comb}} + \text{DFF}_{\text{setup}}$
+- **Input Delay（`set_input_delay`）：** 前級外部晶片已消耗的時間（$\text{DFF}_{\text{clk-Q}} + T_{\text{ext\_in}}$）。
+- **Output Delay（`set_output_delay`）：** 後級外部晶片所需的建立時間（$T_{\text{ext\_out}} + \text{DFF}_{\text{setup}}$）。
 
 #### 時脈設定「Clock 七大法則」與後端網表防護（Netlist Hygiene）
 在尚未進行 CTS（時脈樹合成）之前，時脈網路在 Design Compiler 內屬於虛擬理想狀態，實務上需依序設定七項關鍵參數，並加入後端防護指令避免 IC Compiler 繞線時發生解析錯誤：
@@ -121,14 +121,15 @@ flowchart LR
 4. **Transition：** 轉態時間，分為輸入訊號轉態（`set_input_transition`）與時脈斜率（`set_clock_transition`）。
 5. **Ideal Network 保護：** 使用 `set_ideal_network [get_ports {clk arst_n}]` 保護時脈與重置訊號，避免工具在 CTS 前誤插大量暫時性 Buffer。
 6. **Netlist Hygiene（後端繞線防護）：**
-   * `set_fix_multiple_port_nets -all -buffer_constants [get_designs *]`：拆解 `assign` 與接死電位，避免 Feedthrough。
-   * `uniquify`：為多重呼叫的子模組建立獨立命名，防止限制條件衝突。
-   * `change_names -hierarchy -rule verilog`：統一匯流排命名格式（`%s[%d]`），確保與後端工具相容。
+  - `set_fix_multiple_port_nets -all -buffer_constants [get_designs *]`：拆解 `assign` 與接死電位，避免 Feedthrough。
+  - `uniquify`：為多重呼叫的子模組建立獨立命名，防止限制條件衝突。
+  - `change_names -hierarchy -rule verilog`：統一匯流排命名格式（`{% raw %}{%s[%d]}{% endraw %}`），確保與後端工具相容。
 
 ---
 
 ### 1.4 關鍵合成 Script 範例（通用示意版）
 
+{% raw %}
 ```tcl
 # 1. 讀入設計與連結
 read_file -format verilog "./adder.v"
@@ -175,6 +176,7 @@ report_area   > ./area.rpt
 report_power  > ./power.rpt
 report_qor    > ./qor.rpt
 ```
+{% endraw %}
 
 ---
 
@@ -197,8 +199,8 @@ menu
 ### 步驟二：確認環境設定檔與合成 Script（`.synopsys_dc.setup` / `syn.tcl`）
 
 在執行合成前，請先確認資料夾內已備妥以下檔案：
-* `.synopsys_dc.setup`：定義元件庫搜尋路徑（`search_path`）、目標元件庫（`target_library`）與連結元件庫（`link_library`）。
-* `syn.tcl`（或課程指定之 Tcl Script）：包含讀檔、環境與時脈限制條件設定、執行合成（`compile_ultra`）及輸出報告指令。
+- `.synopsys_dc.setup`：定義元件庫搜尋路徑（`search_path`）、目標元件庫（`target_library`）與連結元件庫（`link_library`）。
+- `syn.tcl`（或課程指定之 Tcl Script）：包含讀檔、環境與時脈限制條件設定、執行合成（`compile_ultra`）及輸出報告指令。
 
 ### 步驟三：執行 Design Compiler 進行邏輯合成
 
@@ -215,13 +217,3 @@ design_vision
 合成完成後，請檢查終端機或產出的報告檔（`.rpt` / `.log`），確認以下三項指標皆正常：
 1. **Timing Report（`timing.rpt` / `timing.log`）：** 確認 Critical Path 的 **WNS** 與 **TNS** 皆 $\ge 0$，`slack (MET)` 為正值（無 `VIOLATED`）。
 2. **Area Report（`area.rpt` / `area.log`）：** 確認 `Total cell area` 與 Combinational / Noncombinational 面積數值正常輸出。
-3. **輸出檔案檢查：** 確認目錄下已成功產生 `adder_syn.v`、`adder_syn.sdf`、`adder_syn.sdc` 與 `adder_syn.ddc`。
-
----
-
-<div class="page-end-nav">
-  <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
-  <a href="{{ '/04_Post_Sim.html' | relative_url }}" class="next-chapter-btn">
-    前往下一章：04. Post-Synthesis Simulation  ➔
-  </a>
-</div>
