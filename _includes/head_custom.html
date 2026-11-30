@@ -283,5 +283,26 @@
     border-radius: 6px !important;
     padding-left: 16px !important;
   }
+
+  /* Mermaid 圖表獨立樣式（避免套用到深色程式碼區塊樣式） */
+pre:has(> code.language-mermaid),
+div.mermaid {
+  background-color: #ffffff !important;
+  border: 1px solid #e0d8cc !important;
+  border-left: 1px solid #e0d8cc !important;
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.mermaid code {
+  background-color: #f3efe8 !important;
+  color: #8b3a2b !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+  
 </style>
 
