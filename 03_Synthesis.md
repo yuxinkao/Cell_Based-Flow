@@ -18,18 +18,6 @@ nav_order: 4
 
 在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。它將以硬體描述語言撰寫的 **可合成 RTL 程式碼（Verilog）**，結合晶圓代工廠提供的 **標準元件庫（Standard Cell Library）**、**操作環境設定（Design Environment）** 與 **設計限制條件（Design Constraints）**，透過合成工具進行轉譯（Translation）、邏輯最佳化（Logic Optimization）與技術映射（Technology Mapping），最終產出實際邏輯閘連接的 **Gate-Level Netlist**。
 
-| 設計階段（Phase） | 生活化類比（蓋 4 樓透天厝） | 數位 IC 設計實踐 | 對應產出與驗證 |
-| :--- | :--- | :--- | :--- |
-| **SPEC 規格定義** | 規劃 5 間房、3 間衛浴、1 廳、1 廚房 | 定義加法器、暫存器位元數與運作頻率 | 系統架構規格書 |
-| **RTL 程式碼編寫** | 繪製建築格局與空間動線草圖 | 以 Verilog 描述硬體行為邏輯 | 可合成的 `.v` 原始碼 |
-| **Pre-sim 前模擬** | 確認廚房能正常開伙煮飯 | 驗證加法器功能與波型是否正確 | RTL 功能模擬（VCS / Verdi） |
-| **Lint 靜態檢查** | 審查建築藍圖是否違反消防或結構法規 | 檢查非預期 Latch、位元寬度不匹配等風險 | Lint 檢查報告（SpyGlass） |
-| **Synthesis 邏輯合成** | 到家具賣場挑選現成標準家具拼出房間 | 透過 Standard Cell Library 將 RTL 映射為邏輯閘 | Gate-Level Netlist（`*_syn.v`） |
-| **Placement 擺放** | 決定客廳在幾樓、衛浴與臥室的確切位置 | 決定標準元件在晶片矽片上的實體擺位 | 佈局資料庫（Floorplan / Place） |
-| **Routing 繞線** | 決定水電、瓦斯管線與網路線的走線路徑 | 決定金屬層（Metal Layers）邏輯閘間的實體連線 | 實體連線網表（Route） |
-| **Post-sim 後模擬** | 拿著施工圖確認實際管線延遲與功能 | 帶入時序延遲檔（SDF），驗證真實功能與時序 | 後模擬時序分析 |
-| **Tape-out 下線** | 將零失誤設計圖交給營造廠施工 | 將 GDSII 檔案交給晶圓代工廠（Foundry）製造 | 晶圓製造（Fabrication） |
-
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
