@@ -75,9 +75,9 @@ flowchart TD
 - **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等運算時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的運算 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在 Logic & Architecture Optimization 階段能依據 Clock 週期動態挑選最適合的運算架構。
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'curve': 'stepAfter', 'useMaxWidth': true, 'nodeSpacing': 22, 'rankSpacing': 38}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
+%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 24, 'rankSpacing': 42}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
-    RTL(["<b>RTL 運算語法</b><br>assign sum = a + b"]) --> DW{"<b>DesignWare Library</b><br>依 Clock Period 條件挑選"}
+    RTL(["<b>RTL 運算語法</b><br>assign sum = a + b"]) --> DW("<b>DesignWare Library</b><br>依 Clock Period 條件挑選")
 
     DW -->|"Timing 寬鬆<br>（追求最小面積）"| RCA["<b>Ripple-Carry Adder (RCA)</b><br>Area 最小 / Delay 較長"]
     DW -->|"Timing 嚴格<br>（追求最高速度）"| CLA["<b>Carry-Lookahead / Brent-Kung</b><br>Delay 最短 / Area 較大"]
