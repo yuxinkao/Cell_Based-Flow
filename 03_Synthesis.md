@@ -108,9 +108,7 @@ flowchart TD
 * `link_library`：指定 Link 與時序分析時所需的所有參考元件庫（放入 `$target_library`、DesignWare Library，以及額外加入用於 Hold Time 分析的 **Best-Case（BC）** `.db` 檔）。
 * `symbol_library` / `synthetic_library`：指定電路圖符號庫（`generic.sdb`）與運算單元 Mapping 所使用的 DesignWare Library（`dw_foundation.sldb`）。
 
-> **為什麼 `target_library` 放 Worst-Case，而 `link_library` 要多放 Best-Case？**
-> * **`target_library` 用 Worst-Case（Slow）：** 合成時工具主要依據 **Setup Time（最慢路徑）** 來挑選邏輯閘與決定驅動強度（Driving Strength）。以最嚴苛的慢速條件進行 Mapping，能確保電路在最差操作環境下依然不會產生 Setup Time Violation。
-> * **`link_library` 多放 Best-Case（Fast）：** 為了同時在合成階段做 **Hold Time（最快路徑）** 檢查（搭配 `set_min_library` 指令），工具需要參考元件在最快條件下的延遲數據，才能判斷資料訊號是否跑太快而違反 Hold Time；而這份 BC 元件庫僅供時序比對參考，不會被拿來做 Logic Mapping，因此只需放在 `link_library` 中。
+在設定元件庫時，`target_library` 僅放入 **Worst-Case（Slow）** 元件庫，是因為合成階段主要依據最嚴苛的慢速操作條件進行 Technology Mapping，確保挑出的 Standard Cell 驅動強度（Driving Strength）足以滿足 **Setup Time** 限制；而 `link_library` 則需額外納入 **Best-Case（Fast）** 元件庫，以便在搭配 `set_min_library` 指令進行 **Hold Time** 檢查時，提供最快條件下的延遲數據來判斷資料訊號是否跑太快。由於這份 BC 元件庫僅用於時序比對參考，不會被工具拿來做 Logic Mapping，因此只需放在 `link_library` 中即可。
 
 > **上機提醒：** 基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；上機實作時請直接使用 `202612VLSI` 已預先配置好的 `.synopsys_dc.setup` 檔案。
 
