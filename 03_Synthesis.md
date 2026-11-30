@@ -171,10 +171,10 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
 **為什麼必須在合成階段檢查？**
 Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下限），而 Hold Time 則關乎資料傳輸的正確性，一旦發生 Hold Violation，即便把 Clock 頻率降得再慢也無法解決，必須靠 Tool 自動安插 Buffer（Delay Cell）來拉長資料路徑，否則晶片下線後可能發生功能失效。
 
-#### 4. 什麼是 PVT？為什麼需要 Worst-Case（WC）與 Best-Case（BC）？
-**PVT（Process, Voltage, Temperature）** 是影響電晶體開關速度的三大物理變因——**製程偏移（Process：Slow / Typical / Fast）**、**操作電壓（Voltage）** 與 **環境溫度（Temperature）**。實際晶片出廠後不可能永遠處於理想的 `Typical`（常溫、標準電壓）狀態，因此必須針對兩個極端邊界進行雙重把關：
+#### 4. 什麼是 PVT？
+**PVT（Process, Voltage, Temperature）** 是影響電晶體開關速度的三大物理變因：**製程偏移（Process：Slow / Typical / Fast）**、**操作電壓（Voltage）** 與 **環境溫度（Temperature）**。實際晶片出廠後不可能永遠處於理想的 `Typical`（常溫、標準電壓）狀態，因此必須針對兩個極端邊界進行把關：
 
-| 操作條件角落（Corner） | PVT 物理特性 | 訊號傳遞速度 | 時序檢查用途與重點 |
+| 操作條件 Corner | PVT 物理特性 | 訊號傳遞速度 | 時序檢查用途 |
 | :--- | :--- | :--- | :--- |
 | **Worst-Case（WC / MAX）** | **S**low 製程、低電壓、高溫度 | **最慢**（Cell Delay 最長） | **檢查 Setup Time（`timing_max.rpt`）：** 模擬最慢情境，確保資料仍能在下一個 Clock 緣到達前穩定送達，避免 Setup Violation。 |
 | **Best-Case（BC / MIN）** | **F**ast 製程、高電壓、低溫度 | **最快**（Cell Delay 最短） | **檢查 Hold Time（`timing_min.rpt`）：** 模擬最快情境，確保新資料不會過早衝過邏輯閘覆蓋前一拍資料，避免 Hold Violation。 |
