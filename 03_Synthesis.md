@@ -93,7 +93,7 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
 - **Hold Time：** Clock Edge 到達**之後**，Data 必須繼續維持不變的最短時間。若下一筆新資料跑得太快（路徑太短），在 Flip-Flop 還沒把當前資料鎖穩前就把 `D` 端覆蓋掉，就會發生 **Hold Violation**。
 
 <div style="margin: 1.2rem 0; text-align: center;">
-  <svg viewBox="0 0 740 235" style="max-width: 100%; height: auto; background: #fffdf9; border: 1px solid #cbbba0; border-radius: 6px;" xmlns="http://www.w3.org/2000/svg">
+  <svg viewBox="0 0 740 265" style="max-width: 100%; height: auto; background: #fffdf9; border: 1px solid #cbbba0; border-radius: 6px;" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <marker id="arrow-both" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#a66a3c"/>
@@ -101,7 +101,7 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
     </defs>
 
     <!-- ================= 左側：Flip-Flop 符號 ================= -->
-    <g transform="translate(25, 42)">
+    <g transform="translate(25, 55)">
       <!-- D 輸入線 -->
       <line x1="0" y1="35" x2="35" y2="35" stroke="#6e5a4f" stroke-width="2"/>
       <text x="8" y="28" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">D</text>
@@ -124,48 +124,47 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
     </g>
 
     <!-- 中間分隔線 -->
-    <line x1="215" y1="20" x2="215" y2="215" stroke="#e2d6c3" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <line x1="215" y1="20" x2="215" y2="245" stroke="#e2d6c3" stroke-width="1.5" stroke-dasharray="4,4"/>
 
-    <!-- ================= 右側：CLK 與 Data 波形圖 ================= -->
+    <!-- ================= 右側：CLK、D、Q 標準單線方波 ================= -->
     <g transform="translate(235, 18)">
       <!-- Sampling Window 背景底色區間 (Setup + Hold) -->
-      <!-- Setup 區間底色: x = 155 ~ 245 -->
-      <rect x="155" y="15" width="90" height="155" fill="#f5e6d3" opacity="0.75"/>
-      <!-- Hold 區間底色: x = 245 ~ 325 -->
-      <rect x="245" y="15" width="80" height="155" fill="#edd6bc" opacity="0.75"/>
+      <!-- Setup 區間: x = 180 ~ 255 (寬 75) -->
+      <rect x="180" y="12" width="75" height="190" fill="#f5e6d3" opacity="0.8"/>
+      <!-- Hold 區間: x = 255 ~ 320 (寬 65) -->
+      <rect x="255" y="12" width="65" height="190" fill="#edd6bc" opacity="0.8"/>
 
-      <!-- CLK 標籤與波形 (y=75 為 Low, y=35 為 High, 正緣在 x=245) -->
-      <text x="5" y="60" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">CLK</text>
-      <polyline points="55,75 110,75 110,35 175,35 175,75 245,75 245,35 395,35 395,75 465,75"
+      <!-- 1. CLK 波形：標準 50% Duty Cycle 等寬週期方波 (半週期 = 95px) -->
+      <!-- 0->1 在 x=65, 1->0 在 x=160, 0->1 (取樣正緣) 在 x=255, 1->0 在 x=350, 0->1 在 x=445 -->
+      <text x="12" y="48" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">CLK</text>
+      <polyline points="45,62 65,62 65,26 160,26 160,62 255,62 255,26 350,26 350,62 445,62 445,26 475,26"
                 fill="none" stroke="#2c2520" stroke-width="2.2"/>
-      <!-- CLK Rising Edge 箭頭標示 -->
-      <polygon points="245,50 240,60 250,60" fill="#a66a3c"/>
+      <!-- 取樣 Rising Edge 向上箭頭 -->
+      <polygon points="255,39 250,49 260,49" fill="#a66a3c"/>
 
-      <!-- Data (D) 標籤與波形 (穩定資料區間 x=155 ~ 325) -->
-      <text x="5" y="135" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">Data (D)</text>
-      <!-- 前段變化區 (斜線交叉示意轉態) -->
-      <polyline points="55,110 140,110 155,150 325,150 340,110 465,110"
+      <!-- 2. D 波形：單一條訊號線 (0 -> 1 -> 0) -->
+      <text x="18" y="114" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">D</text>
+      <polyline points="45,128 172,128 180,92 320,92 328,128 475,128"
+                fill="none" stroke="#2f5d62" stroke-width="2.4"/>
+      <text x="250" y="84" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#2f5d62">D 維持穩定 (Logic 1)</text>
+
+      <!-- 3. Q 波形：CLK Rising Edge 觸發後經過 Tck2q 輸出變為 1 -->
+      <text x="18" y="178" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2c2520">Q</text>
+      <polyline points="45,192 268,192 275,156 475,156"
                 fill="none" stroke="#6e5a4f" stroke-width="2.2"/>
-      <polyline points="55,150 140,150 155,110 325,110 340,150 465,150"
-                fill="none" stroke="#6e5a4f" stroke-width="2.2"/>
-      <text x="240" y="135" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#2c2520">Data 必須維持穩定</text>
+      <text x="375" y="148" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#6e5a4f">CLK 正緣後鎖入新值</text>
 
       <!-- 三條關鍵垂直基準虛線 -->
-      <!-- 1. Setup 起始線 (x=155) -->
-      <line x1="155" y1="15" x2="155" y2="195" stroke="#a66a3c" stroke-width="1.5" stroke-dasharray="4,3"/>
-      <!-- 2. CLK Rising Edge 基準線 (x=245) -->
-      <line x1="245" y1="15" x2="245" y2="195" stroke="#a66a3c" stroke-width="2" stroke-dasharray="5,3"/>
-      <!-- 3. Hold 結束線 (x=325) -->
-      <line x1="325" y1="15" x2="325" y2="195" stroke="#a66a3c" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="180" y1="12" x2="180" y2="222" stroke="#a66a3c" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="255" y1="12" x2="255" y2="222" stroke="#a66a3c" stroke-width="2" stroke-dasharray="5,3"/>
+      <line x1="320" y1="12" x2="320" y2="222" stroke="#a66a3c" stroke-width="1.5" stroke-dasharray="4,3"/>
 
       <!-- 底部 Setup Time 與 Hold Time 雙向箭頭標註 -->
-      <!-- Setup Time: 155 ~ 245 -->
-      <line x1="160" y1="182" x2="240" y2="182" stroke="#a66a3c" stroke-width="1.8" marker-start="url(#arrow-both)" marker-end="url(#arrow-both)"/>
-      <text x="200" y="202" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#a66a3c">Setup Time</text>
+      <line x1="185" y1="212" x2="250" y2="212" stroke="#a66a3c" stroke-width="1.8" marker-start="url(#arrow-both)" marker-end="url(#arrow-both)"/>
+      <text x="217.5" y="232" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#a66a3c">Setup Time</text>
 
-      <!-- Hold Time: 245 ~ 325 -->
-      <line x1="250" y1="182" x2="320" y2="182" stroke="#a66a3c" stroke-width="1.8" marker-start="url(#arrow-both)" marker-end="url(#arrow-both)"/>
-      <text x="285" y="202" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#a66a3c">Hold Time</text>
+      <line x1="260" y1="212" x2="315" y2="212" stroke="#a66a3c" stroke-width="1.8" marker-start="url(#arrow-both)" marker-end="url(#arrow-both)"/>
+      <text x="287.5" y="232" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#a66a3c">Hold Time</text>
     </g>
   </svg>
 </div>
