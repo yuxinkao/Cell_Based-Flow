@@ -24,13 +24,13 @@ nav_order: 4
 
 ### 1.2 Design Compiler 運作機制
 
-#### 1. DC 階段到底在做什麼？（Translation → Optimization → Mapping）
-Design Compiler 接收可合成的 RTL 程式碼，在指定的環境與設計限制條件（Constraints）下，透過三個核心引擎將行為級描述轉換為實體邏輯閘電路：
-1. **Translation（轉譯）：** 先將 Verilog RTL 語法轉譯為工具內部的通用布林邏輯（Generic Boolean / GTECH，與製程無關的理想邏輯閘網路）。
-2. **Logic & Architecture Optimization（架構與邏輯最佳化）：** 進行布林代數化簡（如共用子運算式消除、常數傳遞）、狀態機編碼最佳化，並調用 **DesignWare Library** 選擇最合適的運算電路結構，以滿足時脈（Timing）、面積（Area）與功耗（Power）限制。
-3. **Technology Mapping（技術映射）：** 將最佳化後的通用邏輯閘，一對一替換（Map）成目標標準元件庫（`target_library`）中實際存在的實體邏輯閘（如 `AND2`、`DFF`、`INV` 等），正式產生具備真實延遲與面積特性的 Gate-Level Netlist。
+#### 1. DC 階段在做什麼？（Translation → Optimization → Mapping）
+Design Compiler 接收可合成的 RTL Code，在指定的環境與 Constraints 下，依序透過以下三個階段將 RTL 轉換為 Gate-Level Netlist：
+1. **Translation：** 先將 Verilog RTL 語法轉譯為工具內部的通用布林邏輯（Generic Boolean / GTECH，與製程無關的理想 Generic Netlist）。
+2. **Logic & Architecture Optimization：** 依據設定的 Timing、Area 與 Power 條件，自動合併化簡多餘的邏輯電路，並透過 **DesignWare Library** 挑選最適合的運算單元，在滿足速度的前提下把面積與功耗壓到最低。
+3. **Technology Mapping：** 將最佳化後的 GTECH 邏輯，一對一 Map 成 `target_library` 中實際存在的 Standard Cell，正式產出具備 Standard Cell Library 估計延遲與 Cell 面積的 Gate-Level Netlist（各 Standard Cell 的詳細時序與延遲數據可參考對應之 Datasheet）。
 
-#### 2. 什麼是 Mapping（技術映射）？為什麼需要 DesignWare Library？
+#### 2. 什麼是 Mapping？為什麼需要 DesignWare Library？
 - **Technology Mapping（技術映射）：** 前端的 `always`、`if-else` 或布林運算在沒有指定標準元件庫之前，只是抽象的邏輯功能。Mapping 就是讓工具根據你設定的時序與面積限制，從 Standard Cell Library 中挑選驅動能力與延遲最匹配的實體 Cell（例如決定要用 `AND2X1` 還是驅動力較強的 `AND2X4`）來兜出完整電路。
 - **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等高階算術運算子時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的算術 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在最佳化階段能依據你的 Clock 週期動態挑選最適合的運算架構。
 
