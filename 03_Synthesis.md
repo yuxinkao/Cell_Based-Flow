@@ -28,7 +28,7 @@ flowchart LR
     subgraph Inputs ["輸入檔案（Inputs）"]
         direction TB
         A["<b>RTL 程式碼（含 IO Pad）</b><br>adder.v + adder_CHIP.v"]
-        B["<b>標準元件庫（Core & IO）</b><br>target / link (.db)"]
+        B["<b>標準元件庫（Core、IO）</b><br>target / link (.db)"]
         C["<b>設計限制條件與環境</b><br>Constraints (.sdc)"]
     end
 
