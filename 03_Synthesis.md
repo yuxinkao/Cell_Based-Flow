@@ -74,10 +74,26 @@ flowchart TD
 - **Technology Mapping：** 前端的 `always`、`if-else` 或布林運算在尚未指定 Standard Cell Library 之前，僅是抽象的邏輯功能（GTECH）。Mapping 就是讓工具根據設定的 Timing 與 Area Constraints，從 Standard Cell Library 中挑選驅動能力（Driving Strength）與延遲最匹配的 Standard Cell 來兜出完整電路。
 - **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等運算時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的運算 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在 Logic & Architecture Optimization 階段能依據 Clock 週期動態挑選最適合的運算架構。
 
+```mermaid
+%%{init: {'theme': 'base', 'flowchart': {'curve': 'stepAfter', 'useMaxWidth': true, 'nodeSpacing': 22, 'rankSpacing': 38}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
+flowchart LR
+    RTL(["<b>RTL 運算語法</b><br>assign sum = a + b"]) --> DW{"<b>DesignWare Library</b><br>依 Clock Period 條件挑選"}
+
+    DW -->|"Timing 寬鬆<br>（追求最小面積）"| RCA["<b>Ripple-Carry Adder (RCA)</b><br>Area 最小 / Delay 較長"]
+    DW -->|"Timing 嚴格<br>（追求最高速度）"| CLA["<b>Carry-Lookahead / Brent-Kung</b><br>Delay 最短 / Area 較大"]
+
+    RCA --> MAP["<b>Technology Mapping</b><br>Map 成對應 Driving Strength 的 Standard Cell"]
+    CLA --> MAP
+```
+
 #### 3. 什麼是 Setup Time 與 Hold Time？為什麼必須檢查？
-正反器（Flip-Flop）在時脈觸發緣（Clock Edge）取樣資料時，內部電晶體需要一段充放電穩定時間，因此資料訊號（`D` 端）必須在時脈緣前後維持一段穩定的視窗（Sampling Window）：
-- **Setup Time（建立時間，$T_{\text{setup}}$）：** 時脈觸發緣到達**之前**，資料必須提前抵達並保持穩定的最短時間。若組合邏輯延遲太長導致資料太晚到，就會發生 **Setup Violation**，造成取樣到錯誤的舊值或亞穩態（Metastability）。
-- **Hold Time（保持時間，$T_{\text{hold}}$）：** 時脈觸發緣到達**之後**，資料必須繼續維持不變的最短時間。若下一筆新資料跑得太快（路徑太短），在正反器還沒把當前資料鎖穩前就把 `D` 端覆蓋掉，就會發生 **Hold Violation**。
+Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，因此 Data 訊號（`D` 端）必須在 Clock Edge 前後維持一段穩定的取樣視窗（Sampling Window）：
+
+- **Setup Time：** Clock Edge 到達**之前**，Data 必須提前抵達並保持穩定的最短時間。若 Combinational Logic Delay 太長導致 Data 太晚到，就會發生 **Setup Violation**，造成取樣到錯誤的舊值或進入 **Metastability**（不穩定狀態）。
+- **Hold Time：** Clock Edge 到達**之後**，Data 必須繼續維持不變的最短時間。若下一筆新資料跑得太快（路徑太短），在 Flip-Flop 還沒把當前資料鎖穩前就把 `D` 端覆蓋掉，就會發生 **Hold Violation**。
+
+**為什麼必須在合成階段檢查？**
+Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下限），而 Hold Time 則關乎資料傳輸的正確性——一旦發生 Hold Violation，即便把 Clock 頻率降得再慢也無法解決，必須靠工具自動安插 Buffer（Delay Cell）來拉長資料路徑，否則晶片下線後將直接功能失效。
 
 #### 4. 什麼是 PVT？為什麼需要 Worst-Case（WC）與 Best-Case（BC）？
 **PVT（Process, Voltage, Temperature）** 是影響電晶體開關速度的三大物理變因——**製程偏移（Process：Slow / Typical / Fast）**、**操作電壓（Voltage）** 與 **環境溫度（Temperature）**。實際晶片出廠後不可能永遠處於理想的 `Typical`（常溫、標準電壓）狀態，因此必須針對兩個極端邊界進行雙重把關：
