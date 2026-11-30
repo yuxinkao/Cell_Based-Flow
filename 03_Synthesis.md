@@ -13,7 +13,7 @@ nav_order: 4
 ---
 
 <div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
-  ⚠️ 【網站管理員待辦提醒】CBDK 內目前沒有製程因此 Script 的 Path，dc.tcl & .synopsys_dc.setup 內的 script 皆未修，上課前待修正！
+  【網站管理員待辦提醒】CBDK 內目前沒有製程因此 Script 的 Path，dc.tcl & .synopsys_dc.setup 內的 script 皆未修，上課前待修正！
 </div>
 
 ## 1. 步驟目的與觀念說明
@@ -184,6 +184,9 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 1. **Cell Delay（邏輯閘延遲）：** 依據設定的 **WC / BC 操作條件**，去查詢 Standard Cell Library（`.db`）內建的二維查找表（Lookup Table），由「輸入訊號轉態時間（Input Transition）」與「輸出端總電容負載（Output Load）」查出每個邏輯閘的延遲時間。
 2. **Net Delay（連線預估延遲）：** 透過 **`wire_load_model`（線負載模型）**，預估金屬線的寄生電阻與電容（RC），換算延遲。
 
+<div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
+  當前做到這裡！
+</div>
 ---
 
 ### 1.2 前置準備：確認環境設定檔（`.synopsys_dc.setup`）與撰寫 `adder_CHIP.v`
