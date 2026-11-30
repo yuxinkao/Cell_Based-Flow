@@ -44,47 +44,68 @@ spyglass
 
 ### 步驟三：匯入設計檔案並執行 Lint 檢查
 
-<div style="background:#f7f2e9; border:1px solid #cbbba0; border-radius:8px; padding:12px; margin:16px 0; font-family:sans-serif; color:#2c2520; font-size:13px;">
-  <div style="background:#5c4d42; color:#fffdf9; padding:5px 12px; border-radius:5px 5px 0 0; font-weight:bold; display:flex; justify-content:space-between;">
-    <span>Lint 工具介面操作方位示意</span>
-    <span>操作順序：① → ② → ③ → ④</span>
-  </div>
+<div style="display:flex; gap:14px; flex-wrap:wrap; margin:16px 0; font-family:sans-serif; color:#2c2520; font-size:13px;">
 
-  <div style="border:1px solid #cbbba0; border-top:none; background:#fffdf9; border-radius:0 0 5px 5px; padding:10px;">
-    <div style="display:flex; gap:8px; flex-wrap:wrap; background:#efe6d8; padding:8px; border-radius:5px; margin-bottom:8px;">
-      <span style="padding:4px 8px; color:#6e5a4f;">上方功能分頁列：</span>
-      <span style="background:#fdfaf5; border:1.5px solid #a66a3c; color:#8b3a2b; font-weight:bold; padding:4px 10px; border-radius:4px;">① 設計匯入分頁（Add File）</span>
-      <span style="background:#fdfaf5; border:1.5px solid #a66a3c; color:#8b3a2b; font-weight:bold; padding:4px 10px; border-radius:4px;">② 檢查項目分頁（全選 lint）</span>
-      <span style="background:#e6f2e6; border:1.5px solid #4a7c4a; color:#2d5a2d; font-weight:bold; padding:4px 10px; border-radius:4px;">④ 結果分析分頁（執行後自動切換）</span>
+  <!-- 階段一：初始開啟畫面 -->
+  <div style="flex:1; min-width:300px; background:#f7f2e9; border:1px solid #cbbba0; border-radius:8px; padding:10px;">
+    <div style="background:#5c4d42; color:#fffdf9; padding:5px 10px; border-radius:5px 5px 0 0; font-weight:bold;">
+      畫面 A：剛開啟工具（設定與執行階段）
     </div>
-
-    <div style="display:flex; align-items:center; gap:8px; background:#f9f6f0; border:1px solid #d8cbb8; padding:6px 10px; border-radius:5px; margin-bottom:8px;">
-      <span style="background:#4a7c4a; color:#fff; font-weight:bold; padding:3px 10px; border-radius:4px;">▶ ③ 執行檢查按鈕</span>
-      <span style="color:#6e5a4f;">（位於上方工具列第二排左側）</span>
-    </div>
-
-    <div style="display:flex; gap:8px; margin-bottom:8px;">
-      <div style="flex:1; border:1px solid #d8cbb8; border-radius:4px; padding:8px; background:#fdfaf5;">
-        <div style="font-weight:bold; border-bottom:1px solid #e6dccf; padding-bottom:4px; margin-bottom:4px;">左側階層區</div>
-        <div style="color:#2d5a2d; font-weight:bold;">頂層模組：adder</div>
+    <div style="border:1px solid #cbbba0; border-top:none; background:#fffdf9; border-radius:0 0 5px 5px; padding:10px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; background:#efe6d8; padding:6px; border-radius:4px; margin-bottom:8px;">
+        <span style="background:#e6f2e6; border:1.5px solid #4a7c4a; color:#2d5a2d; font-weight:bold; padding:3px 8px; border-radius:4px;">Design Setup（預設開啟）</span>
+        <span style="background:#fdfaf5; border:1.5px solid #a66a3c; color:#8b3a2b; font-weight:bold; padding:3px 8px; border-radius:4px;">② Goal Setup</span>
+        <span style="background:#e8e4dc; color:#999; padding:3px 8px; border-radius:4px;">Analyze Results（反灰）</span>
       </div>
-      <div style="flex:3; border:1px solid #d8cbb8; border-radius:4px; padding:8px; background:#fff; font-family:monospace; color:#5c4d42;">
-        module adder ( input wire clk, arst_n, ... );<br>
-        &nbsp;&nbsp;// 中央程式碼檢視區 (adder.v)
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <div style="flex:1.2; border:1.5px solid #a66a3c; border-radius:4px; padding:8px; background:#fdfaf5;">
+          <div style="font-weight:bold; color:#8b3a2b; margin-bottom:4px;">① 左側邊欄</div>
+          <div>點擊 <b>Add File(s)</b><br>加入 <b>adder.v</b></div>
+        </div>
+        <div style="flex:1.8; border:1px solid #d8cbb8; border-radius:4px; padding:8px; background:#fff; display:flex; align-items:center; justify-content:center; color:#8c7d70;">
+          （中央檔案清單區）
+        </div>
+      </div>
+      <div style="border:1px solid #d8cbb8; border-radius:4px; padding:6px 8px; background:#f9f6f0; color:#6e5a4f;">
+        <b>操作提示：</b>加完檔案後切換至 <b>② Goal Setup</b> 全選 lint，再點擊工具列綠色 <b>③ Run Goal</b> 執行。
       </div>
     </div>
+  </div>
 
-    <div style="border:1.5px solid #a66a3c; border-radius:4px; padding:8px; background:#f4ece1;">
-      <div style="font-weight:bold; color:#8b3a2b; margin-bottom:3px;">④ 下方訊息視窗（檢查結果判讀）</div>
-      <div>展開檢查結果清單，確認無任何 <b>Error</b>（若有 <b>Warning</b> 需評估是否會產生非預期 Latch 或合成落差）。</div>
+  <!-- 階段二：執行完成後畫面 -->
+  <div style="flex:1; min-width:300px; background:#f7f2e9; border:1px solid #cbbba0; border-radius:8px; padding:10px;">
+    <div style="background:#5c4d42; color:#fffdf9; padding:5px 10px; border-radius:5px 5px 0 0; font-weight:bold;">
+      畫面 B：執行完畢（結果分析階段）
+    </div>
+    <div style="border:1px solid #cbbba0; border-top:none; background:#fffdf9; border-radius:0 0 5px 5px; padding:10px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; background:#efe6d8; padding:6px; border-radius:4px; margin-bottom:8px;">
+        <span style="background:#fdfaf5; border:1px solid #cbbba0; color:#6e5a4f; padding:3px 8px; border-radius:4px;">Design Setup</span>
+        <span style="background:#fdfaf5; border:1px solid #cbbba0; color:#6e5a4f; padding:3px 8px; border-radius:4px;">Goal Setup</span>
+        <span style="background:#e6f2e6; border:1.5px solid #4a7c4a; color:#2d5a2d; font-weight:bold; padding:3px 8px; border-radius:4px;">④ Analyze Results（自動跳轉）</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <div style="flex:1; border:1px solid #d8cbb8; border-radius:4px; padding:8px; background:#fdfaf5;">
+          <div style="font-weight:bold; font-size:12px; border-bottom:1px solid #e6dccf; padding-bottom:2px; margin-bottom:4px;">模組階層</div>
+          <div style="color:#2d5a2d; font-weight:bold;">adder</div>
+        </div>
+        <div style="flex:2; border:1px solid #d8cbb8; border-radius:4px; padding:8px; background:#fff; font-family:monospace; font-size:12px; color:#5c4d42;">
+          module adder (...);<br>// 程式碼檢視區
+        </div>
+      </div>
+      <div style="border:1.5px solid #a66a3c; border-radius:4px; padding:6px 8px; background:#f4ece1;">
+        <div style="font-weight:bold; color:#8b3a2b;">④ 下方訊息視窗（結果判讀）</div>
+        <div>展開結果清單確認 <b>Error = 0</b>，無誤即可關閉視窗。</div>
+      </div>
     </div>
   </div>
+
 </div>
 
-1. **匯入設計檔案：** 開啟 SpyGlass GUI 後，點擊左側 **add file**，加入位於 `RTL` 資料夾中的待測設計檔案（`adder.v`），點擊 **Add** 並按 **OK** 離開。
-2. **設定檢查目標：** 點擊上方的 **goal setup**，全選 **lint** 相關檢查項目後按下 **Run goal(s)**。
-3. **判讀檢查結果：** 檢視下方 **Message** 視窗中的 **Error** 與 **Warning** 項目（不可有任何 `Error`；若有 `Warning` 需評估是否會產生非預期元件），確認無誤後即可關閉視窗。
-4. **修改後重測規範：** 若有修改 RTL 程式碼，標準流程須重新執行一次 **VCS 功能模擬** 以確保修改後的電路行為仍正確無誤，確認通過後再進入下一階段（Synthesis）。
+1. **匯入設計檔案：** 開啟 SpyGlass GUI 後（預設停在 **Design Setup**），點擊左側邊欄的 **Add File(s)**，加入位於 `RTL` 資料夾中的 `adder.v`，點擊 **Add** 並按 **OK** 離開[cite: 10]。
+2. **設定檢查目標：** 點擊上方工具列的 **Goal Setup**，全選 **lint** 相關檢查項目。
+3. **執行檢查：** 點擊第二排工具列左側的綠色 **Run Goal** 按鈕開始檢查。
+4. **判讀檢查結果：** 執行完畢後畫面會自動切換至 **Analyze Results** 分頁，檢視下方訊息視窗中的 **Error** 與 **Warning** 項目（不可有任何 `Error`；若有 `Warning` 需評估是否會產生非預期 Latch 或合成落差），確認無誤後即可關閉視窗[cite: 9]。
+5. **修改後重測規範：** 若有修改 RTL 程式碼，標準流程須重新執行一次 **VCS 功能模擬** 以確保修改後的電路行為仍正確無誤，確認通過後再進入下一階段（Synthesis）。
 
 > **上機提醒：** 本次上機實作因課程時間關係，確認 Lint 檢查無誤後不再次進行 VCS 模擬，可直接進入下一階段。
 
