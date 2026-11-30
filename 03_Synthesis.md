@@ -23,32 +23,34 @@ nav_order: 4
 在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。在進入合成前，我們會先在原本的核心模組（`adder.v`）外層包一層 **Chip-Level 頂層檔案（`adder_CHIP.v`）**，將核心電路與實體 **IO Pad（Input / Output Pad）** 連接起來；接著將 `adder.v` 與 `adder_CHIP.v` 一同讀入 Design Compiler，結合 **標準元件庫（Core & IO Standard Cell Library）**、**操作環境設定（Design Environment）** 與 **設計限制條件（Design Constraints）**，進行轉譯、邏輯最佳化與技術映射（Technology Mapping），最終產出包含 IO Pad 的完整 **Gate-Level Netlist（`adder_CHIP_syn.v`）**。
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 25, 'rankSpacing': 55}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
+%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 22, 'rankSpacing': 55}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
     subgraph Inputs ["輸入檔案（Inputs）"]
         direction TB
         A["<b>RTL 程式碼（含 IO Pad）</b><br>adder.v + adder_CHIP.v"]
-        B["<b>標準元件庫（Core、IO）</b><br>target / link (.db)"]
-        C["<b>設計限制條件與環境</b><br>Constraints (.sdc)"]
+        B["<b>環境設定檔</b><br>.synopsys_dc.setup"]
+        C["<b>標準元件庫（Core、IO）</b><br>target / link (.db)"]
+        D["<b>設計限制條件</b><br>Constraints (.sdc / dc.tcl)"]
     end
 
     DC["<b>Design Compiler</b><br>──────────────<br>1. Translation (GTECH)<br>2. Logic Optimization<br>3. Technology Mapping"]
 
     subgraph Outputs ["輸出檔案（Outputs）"]
         direction TB
-        D["<b>Gate-Level Netlist</b><br>adder_CHIP_syn.v"]
-        E["<b>時序延遲檔</b><br>adder_CHIP_syn.sdf"]
-        F["<b>限制條件與資料庫</b><br>.sdc / .ddc"]
-        G["<b>驗證分析報告</b><br>timing / area / power (.rpt)"]
+        E["<b>Gate-Level Netlist</b><br>adder_CHIP_syn.v"]
+        F["<b>時序延遲檔</b><br>adder_CHIP_syn.sdf"]
+        G["<b>限制條件與資料庫</b><br>.sdc / .ddc"]
+        H["<b>驗證分析報告</b><br>timing / area / power (.rpt)"]
     end
 
     A --> DC
     B --> DC
     C --> DC
-    DC --> D
+    D --> DC
     DC --> E
     DC --> F
     DC --> G
+    DC --> H
 ```
 
 ---
