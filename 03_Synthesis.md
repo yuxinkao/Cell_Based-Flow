@@ -63,11 +63,11 @@ Design Compiler 接收可合成的 RTL Code，在指定的環境與 Constraints 
 flowchart TD
     RTL(["<b>RTL Code</b><br>可合成 Verilog"])
     T["<b>Step 1：Translation</b><br>轉為 GTECH Generic Netlist"]
-    O["<b>Step 2：Logic & Architecture Optimization</b><br>邏輯化簡與運算電路最佳化"]
+    O["<b>Step 2：Logic and Architecture Optimization</b><br>邏輯化簡與運算電路最佳化"]
     M["<b>Step 3：Technology Mapping</b><br>Map 成 Standard Cell"]
     GATE(["<b>Gate-Level Netlist</b><br>含初步估計延遲與 Cell 面積"])
 
-    DW["<b>DesignWare Library</b><br>內建算術 IP（加減乘除架構）"]
+    DW["<b>DesignWare Library</b><br>Synopsys 運算 IP（加法器、乘法器等）"]
     CON["<b>Design Constraints</b><br>Timing / Area / Power"]
     TLIB["<b>target_library (.db)</b><br>Mapping 目標 Standard Cell"]
     LLIB["<b>link_library (.db)</b><br>參考 IO Pad 與 BC 元件庫"]
