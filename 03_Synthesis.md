@@ -171,7 +171,7 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
 </div>
 
 **為什麼必須在合成階段檢查？**
-Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下限），而 Hold Time 則關乎資料傳輸的正確性，一旦發生 Hold Violation，即便把 Clock 頻率降得再慢也無法解決，必須靠 tool 自動安插 Buffer（Delay Cell）來拉長資料路徑，否則晶片下線後可能發生功能失效。
+Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下限），而 Hold Time 則關乎資料傳輸的正確性，一旦發生 Hold Violation，即便把 Clock 頻率降得再慢也無法解決，必須靠 Tool 自動安插 Buffer（Delay Cell）來拉長資料路徑，否則晶片下線後可能發生功能失效。
 
 #### 4. 什麼是 PVT？為什麼需要 Worst-Case（WC）與 Best-Case（BC）？
 **PVT（Process, Voltage, Temperature）** 是影響電晶體開關速度的三大物理變因——**製程偏移（Process：Slow / Typical / Fast）**、**操作電壓（Voltage）** 與 **環境溫度（Temperature）**。實際晶片出廠後不可能永遠處於理想的 `Typical`（常溫、標準電壓）狀態，因此必須針對兩個極端邊界進行雙重把關：
