@@ -59,7 +59,7 @@ Design Compiler 接收可合成的 RTL Code，在指定的環境與 Constraints 
 3. **Technology Mapping：** 將最佳化後的 GTECH 邏輯，一對一 Map 成 `target_library` 中實際存在的 Standard Cell，正式產出具備 Standard Cell Library 估計延遲與 Cell 面積的 Gate-Level Netlist（各 Standard Cell 的詳細時序與延遲數據可參考對應之 Datasheet）。
 
 ```mermaid
-%%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 20, 'rankSpacing': 42}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
+%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 18, 'rankSpacing': 36}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
 flowchart LR
     RTL(["<b>RTL Code</b><br>Verilog 行為描述"])
     T["<b>1. Translation</b><br>轉譯為 GTECH<br>Generic Netlist"]
@@ -67,14 +67,16 @@ flowchart LR
     M["<b>3. Technology Mapping</b><br>一對一替換為實體<br>Standard Cell"]
     GATE(["<b>Gate-Level Netlist</b><br>含初步估計延遲與面積"])
 
-    DW["<b>DesignWare Library</b><br>運算 IP 架構庫"]
+    DW["<b>DesignWare Library</b><br>運算 IP 架構"]
     CON["<b>Design Constraints</b><br>Timing / Area / Power"]
-    LIB["<b>Standard Cell Library</b><br>target_library (.db)"]
+    TLIB["<b>target_library (.db)</b><br>Core 邏輯閘映射來源"]
+    LLIB["<b>link_library (.db)</b><br>解析既有實例（IO Pad）<br>與 Best-Case 時序參考"]
 
     RTL --> T --> O --> M --> GATE
     DW -.-> O
     CON -.-> O
-    LIB -.-> M
+    TLIB -.-> M
+    LLIB -.-> M
 ```
 
 #### 2. 什麼是 Mapping？為什麼需要 DesignWare Library？
