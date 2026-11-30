@@ -44,19 +44,43 @@ spyglass
 
 ### 步驟三：匯入設計檔案並執行 Lint 檢查
 
-### 步驟三：匯入設計檔案並執行 Lint 檢查
+<div style="background:#f7f2e9; border:1px solid #cbbba0; border-radius:10px; padding:16px; margin:16px 0; font-family:sans-serif; color:#2c2520;">
+  <div style="background:#6e5a4f; color:#fffdf9; padding:6px 12px; border-radius:6px 6px 0 0; font-size:13px; font-weight:bold; display:flex; justify-content:space-between;">
+    <span>SpyGlass GUI 操作位置示意圖</span>
+    <span style="opacity:0.85;">點擊順序：① → ② → ③ → ④</span>
+  </div>
+  
+  <div style="border:1px solid #cbbba0; border-top:none; background:#fffdf9; border-radius:0 0 6px 6px; padding:12px;">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; border-bottom:1px dashed #cbbba0; padding-bottom:10px; margin-bottom:10px;">
+      <div style="flex:1; min-width:180px; background:#f4ece1; border:1.5px solid #a66a3c; border-radius:6px; padding:8px 12px;">
+        <div style="font-weight:bold; color:#8b3a2b;">② 上方頁籤：goal setup</div>
+        <div style="font-size:13px; margin-top:2px;">切換至此分頁並全選 <b>lint</b> 項目</div>
+      </div>
+      <div style="flex:1; min-width:180px; background:#f4ece1; border:1.5px solid #a66a3c; border-radius:6px; padding:8px 12px;">
+        <div style="font-weight:bold; color:#8b3a2b;">③ 執行按鈕：Run goal(s)</div>
+        <div style="font-size:13px; margin-top:2px;">點擊開始執行靜態語法與結構檢查</div>
+      </div>
+    </div>
 
-### 步驟三：匯入設計檔案並執行 Lint 檢查
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:180px; background:#fdfaf5; border:1.5px solid #a66a3c; border-radius:6px; padding:12px;">
+        <div style="font-weight:bold; color:#8b3a2b;">① 左側邊欄：add file</div>
+        <div style="font-size:13px; margin-top:4px;">加入 <b>RTL/adder.v</b><br>點擊 <b>Add</b> → 按 <b>OK</b> 離開</div>
+      </div>
+      <div style="flex:2.2; min-width:240px; background:#f9f6f0; border:1px solid #d8cbb8; border-radius:6px; padding:12px; display:flex; flex-direction:column; justify-content:center;">
+        <div style="font-weight:bold; color:#5c4d42;">主工作區（Design / Goal 檢視）</div>
+        <div style="font-size:13px; color:#6e5a4f; margin-top:4px;">載入檔案與設定完成後，主要觀察下方 Message 視窗結果即可</div>
+      </div>
+    </div>
 
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
-flowchart LR
-    A["1. 點擊左側 <b>add file</b><br>加入 <b>RTL/adder.v</b> → Add → OK"] --> B["2. 點擊上方 <b>goal setup</b><br>全選 <b>lint</b> 項目"]
-    B --> C["3. 點擊 <b>Run goal(s)</b><br>執行靜態語法與結構檢查"]
-    C --> D{"4. 檢視 <b>Message</b> 視窗<br>是否有 Error / Warning？"}
-    D -- "無 Error（通過）" --> E["關閉視窗<br>進入下一章 Synthesis"]
-    D -- "有 Error 或需修正" --> F["修改 RTL 程式碼<br>（標準流程需重跑 VCS 模擬）"]
-```
+    <div style="margin-top:10px; background:#f4ece1; border:1.5px solid #a66a3c; border-radius:6px; padding:10px 12px;">
+      <div style="font-weight:bold; color:#8b3a2b;">④ 下方視窗：Message（結果判讀）</div>
+      <div style="font-size:13px; margin-top:4px;">
+        確認 <b>Error = 0</b>（不可有 Error）；若有 <b>Warning</b> 需評估是否會產生非預期 Latch 或合成落差 → 確認無誤即可關閉視窗進入下一章。
+      </div>
+    </div>
+  </div>
+</div>
 
 1. **匯入設計檔案：** 開啟 SpyGlass GUI 後，點擊左側 **add file**，加入位於 `RTL` 資料夾中的待測設計檔案（`adder.v`），點擊 **Add** 並按 **OK** 離開。
 2. **設定檢查目標：** 點擊上方的 **goal setup**，全選 **lint** 相關檢查項目後按下 **Run goal(s)**。
