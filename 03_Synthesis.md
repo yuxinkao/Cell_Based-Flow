@@ -20,7 +20,7 @@ nav_order: 4
 
 ### 1.1 什麼是邏輯合成（Logic Synthesis）？
 
-在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。進入合成前，我們會先在核心模組（`adder.v`）外層包一層 **Chip-Level 頂層檔案（`adder_CHIP.v`）** 連接實體 **IO Pad**；實作時僅需透過合成主腳本 **`dc.tcl`** 統一驅動整個流程——由 `dc.tcl` 內部依序引入環境設定檔（`.synopsys_dc.setup` 載入 Core、IO 標準元件庫）、讀入 RTL 設計檔（`adder.v` 與 `adder_CHIP.v`），並套用操作環境、設計規則與時序限制條件，最終透過 Design Compiler 轉譯並最佳化為包含 IO Pad 的 **Gate-Level Netlist（`adder_CHIP_syn.v`）** 及後端所需檔案。
+在數位 ASIC 設計中，邏輯合成是銜接前端演算法行為描述（RTL）與後端實體繞線（APR）的樞紐。進入合成前，需要先在核心模組（`adder.v`）外層包一層 **Chip-Level 檔案（`adder_CHIP.v`）** 連接實體 **IO Pad**；實作時僅需透過合成主腳本 **`dc.tcl`** 統一驅動整個流程——由 `dc.tcl` 內部依序引入環境設定檔（`.synopsys_dc.setup` 載入 Core、IO 標準元件庫）、讀入 RTL 設計檔（`adder.v` 與 `adder_CHIP.v`），並套用操作環境、設計規則與時序限制條件，最終透過 Design Compiler 轉譯並最佳化為包含 IO Pad 的 **Gate-Level Netlist（`adder_CHIP_syn.v`）** 及後端所需檔案。
 
 ```mermaid
 %%{init: {'theme': 'base', 'flowchart': {'nodeSpacing': 24, 'rankSpacing': 50}, 'themeVariables': { 'fontSize': '15px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'clusterBkg': '#f3ebe0', 'clusterBorder': '#cbbba0', 'secondaryColor': '#efe6d8', 'tertiaryColor': '#f7f2e9' }}}%%
