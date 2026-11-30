@@ -71,8 +71,8 @@ flowchart TD
 ```
 
 #### 2. 什麼是 Mapping？為什麼需要 DesignWare Library？
-- **Technology Mapping：** 前端的 `always`、`if-else` 或布林運算在沒有指定標準元件庫之前，只是抽象的邏輯功能。Mapping 就是讓工具根據設定的時序與面積限制，從 Standard Cell Library 中挑選驅動能力與延遲最匹配的實體 Cell 來兜出完整電路。
-- **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等高階算術運算子時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的算術 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在最佳化階段能依據 Clock 週期動態挑選最適合的運算架構。
+- **Technology Mapping：** 前端的 `always`、`if-else` 或布林運算在尚未指定 Standard Cell Library 之前，僅是抽象的邏輯功能（GTECH）。Mapping 就是讓工具根據設定的 Timing 與 Area Constraints，從 Standard Cell Library 中挑選驅動能力（Driving Strength）與延遲最匹配的 Standard Cell 來兜出完整電路。
+- **為什麼需要 DesignWare Library（`dw_foundation.sldb`）：** 當 RTL 中出現加法（`+`）、減法（`-`）、乘法（`*`）或比較器（`>`）等運算時，若只靠工具從零開始用基本邏輯閘拼湊，效能往往不理想。DesignWare Library 內建了多種預先設計好、針對不同速度與面積需求最佳化的運算 IP 架構（例如加法器可自動切換成面積較小的 Ripple-Carry Adder，或速度較快的 Carry-Lookahead / Brent-Kung Adder），讓 DC 在 Logic & Architecture Optimization 階段能依據 Clock 週期動態挑選最適合的運算架構。
 
 #### 3. 什麼是 Setup Time 與 Hold Time？為什麼必須檢查？
 正反器（Flip-Flop）在時脈觸發緣（Clock Edge）取樣資料時，內部電晶體需要一段充放電穩定時間，因此資料訊號（`D` 端）必須在時脈緣前後維持一段穩定的視窗（Sampling Window）：
