@@ -92,6 +92,13 @@ Flip-Flop 在 Clock Edge 取樣資料時，需要一段充放電穩定時間，�
 - **Setup Time：** Clock Edge 到達**之前**，Data 必須提前抵達並保持穩定的最短時間。若 Combinational Logic Delay 太長導致 Data 太晚到，就會發生 **Setup Violation**，造成取樣到錯誤的舊值或進入 **Metastability**（不穩定狀態）。
 - **Hold Time：** Clock Edge 到達**之後**，Data 必須繼續維持不變的最短時間。若下一筆新資料跑得太快（路徑太短），在 Flip-Flop 還沒把當前資料鎖穩前就把 `D` 端覆蓋掉，就會發生 **Hold Violation**。
 
+```mermaid
+%%{init: {'theme': 'base', 'flowchart': {'useMaxWidth': true, 'nodeSpacing': 24, 'rankSpacing': 38}, 'themeVariables': { 'fontSize': '14px', 'primaryColor': '#fffdf9', 'primaryTextColor': '#2c2520', 'primaryBorderColor': '#a66a3c', 'lineColor': '#6e5a4f', 'secondaryColor': '#f3ebe0', 'tertiaryColor': '#f7f2e9' }}}%%
+flowchart LR
+    FF1["<b>Launch FF</b><br>（前級 Flip-Flop）"] -->|"CLK Edge 送出資料<br>(T<sub>ck2q</sub>)"| COMB["<b>Combinational Logic</b><br>（組合邏輯延遲 T<sub>comb</sub>）"]
+    COMB -->|"抵達 D 端"| FF2["<b>Capture FF</b><br>（後級 Flip-Flop 取樣）"]
+```
+
 **為什麼必須在合成階段檢查？**
 Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下限），而 Hold Time 則關乎資料傳輸的正確性——一旦發生 Hold Violation，即便把 Clock 頻率降得再慢也無法解決，必須靠工具自動安插 Buffer（Delay Cell）來拉長資料路徑，否則晶片下線後將直接功能失效。
 
