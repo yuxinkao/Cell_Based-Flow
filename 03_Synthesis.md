@@ -55,11 +55,26 @@ flowchart LR
 
 ---
 
-### 1.2 前置準備：撰寫 Chip-Level 包裝檔（`adder_CHIP.v`）
+### 1.2 前置準備：確認環境設定檔（`.synopsys_dc.setup`）與撰寫 `adder_CHIP.v`
 
-由於實體晶片必須透過晶片四周（North / West / East / South）的 **IO Pad** 與外部電路板溝通，合成前需先建立 `adder_CHIP.v`，在其中實例化核心模組 `adder`、高低電位綁定元件（`TIE0` / `TIE1`）以及輸入／輸出 Pad（例如 `XMD` 為 Input Pad、`YA2GSD` 為 Output Pad）：
+在執行 Design Compiler 進行邏輯合成前，需先完成以下兩項檔案準備：
+
+#### 1. 確認環境與標準元件庫設定檔（`.synopsys_dc.setup`）
+Design Compiler 啟動或透過 `dc.tcl` 執行 `source .synopsys_dc.setup` 時，會載入製程庫路徑與環境變數：
+* **`search_path`：** 指定標準元件庫（Core 與 IO Pad 的 `.db` 檔）與 DesignWare 庫所在的搜尋目錄。
+* **`target_library`：** 指定合成進行 Technology Mapping 時映射的目標標準元件庫（需同時包含 Core 與 IO Pad 元件庫）。
+* **`link_library`：** 指定連結階段（`link`）所需的所有參考元件庫（開頭須加上 `*` 代表優先搜尋已載入記憶體中的設計，接著放入 `$target_library` 與 DesignWare 基礎庫）。
+* **`synthetic_library`：** 指定高階運算子映射所使用的 DesignWare 元件庫（`dw_foundation.sldb`）。
+
+> **上機提醒：** 基於製程授權與保密規範，本頁面不公開製程庫路徑設定；上機實作時請直接使用課程工作目錄中已預先配置好的 `.synopsys_dc.setup` 檔案（無須手動修改路徑）。
+
+---
+
+#### 2. 撰寫 Chip-Level 包裝檔（`adder_CHIP.v`）
+實體晶片必須透過晶片四周（North / West / East / South）的 **IO Pad** 與外部電路板溝通，因此需建立 `adder_CHIP.v`，在其中實例化核心電路（`adder`）、高低電位綁定元件以及輸入／輸出 Pad（以下以通用命名示意架構）：
 
 ```verilog
+// Chip-Level 包裝架構示意（通用命名，實際 IO Cell 名稱與腳位請依課程範本填寫）
 module adder_CHIP (
     input        clk,
     input        arst_n,
@@ -73,7 +88,7 @@ module adder_CHIP (
     wire [4:0] i_sum;
     wire logic0, logic1;
 
-    // 1. 實例化核心電路（Core Top）
+    // 1. 實例化核心電路（Core）
     adder U_CORE (
         .clk    (i_clk),
         .arst_n (i_arst_n),
@@ -82,23 +97,23 @@ module adder_CHIP (
         .sum    (i_sum)
     );
 
-    // 2. 固定電位元件（供 IO Pad 控制腳位使用）
-    TIE0 U_TIE0 (.O(logic0));
-    TIE1 U_TIE1 (.O(logic1));
+    // 2. 固定電位元件（供 IO Pad 控制腳位綁定高低電位）
+    TIE_LO U_TIE0 (.O(logic0));
+    TIE_HI U_TIE1 (.O(logic1));
 
     // 3. 實例化 Input Pads（外部腳位 -> 內部核心）
-    XMD U_PAD_CLK    (.O(i_clk),    .I(clk),    .PU(logic0), .PD(logic0), .SMT(logic0));
-    XMD U_PAD_ARST_N (.O(i_arst_n), .I(arst_n), .PU(logic0), .PD(logic0), .SMT(logic0));
+    PAD_IN U_PAD_CLK    (.O(i_clk),    .I(clk)    /* , ... 控制腳位依課程範本連接 */);
+    PAD_IN U_PAD_ARST_N (.O(i_arst_n), .I(arst_n) /* , ... 控制腳位依課程範本連接 */);
     // ... 其餘 a[3:0]、b[3:0] Input Pads 依序連接 ...
 
     // 4. 實例化 Output Pads（內部核心 -> 外部腳位）
-    YA2GSD U_PAD_SUM_0 (.SR(logic0), .O(sum[0]), .I(i_sum[0]), .E(logic1), .E2(logic1), .E4(logic1), .E8(logic0));
+    PAD_OUT U_PAD_SUM_0 (.O(sum[0]), .I(i_sum[0]) /* , ... 控制腳位依課程範本連接 */);
     // ... 其餘 sum[4:1] Output Pads 依序連接 ...
 
 endmodule
 ```
 
-> **注意事項：** IO Pad 的驅動強度控制腳位（`E`、`E2`、`E4`、`E8`）、上拉／下拉電阻（`PU`、`PD`）與施密特觸發器（`SMT`）須依實際使用的 IO Pad Library 規格書接線。
+> **注意事項：** 上述 `TIE_LO`、`TIE_HI`、`PAD_IN`、`PAD_OUT` 為教學通用示意命名；上機實作時請依據課程提供的 `adder_CHIP.v` 範本或製程廠 IO Pad 規格，填入對應的實際 Cell 名稱與驅動控制腳位。
 
 ---
 
