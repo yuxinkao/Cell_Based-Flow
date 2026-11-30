@@ -2,6 +2,10 @@
 title: 03. Synthesis
 nav_order: 4
 ---
+# 03. Synthesis
+
+---
+
 **預計講解時長：** 15 分鐘  
 **預計實作時長：** 10 分鐘  
 **使用工具：** Design Compiler  
@@ -217,7 +221,7 @@ design_vision
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
-  <a href="{{ '/04_DFT.html' | relative_url }}" class="next-chapter-btn">
-    前往下一章：04. DFT  ➔
+  <a href="{{ '/04_Post_Sim.html' | relative_url }}" class="next-chapter-btn">
+    前往下一章：04. Post-Synthesis Simulation  ➔
   </a>
 </div>
