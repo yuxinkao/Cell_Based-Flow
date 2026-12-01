@@ -215,28 +215,31 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 
 在設定元件庫時，`target_library` 僅放入 **Worst-Case（Slow）** 元件庫，是因為合成階段主要依據最嚴苛的慢速操作條件進行 Technology Mapping，確保挑出的 Standard Cell 驅動強度（Driving Strength）足以滿足 **Setup Time** 限制；而 `link_library` 則需額外納入 **Best-Case（Fast）** 元件庫，以便在搭配 `set_min_library` 指令進行 **Hold Time** 檢查時，提供最快條件下的延遲數據來判斷資料訊號是否跑太快。由於這份 BC 元件庫僅用於時序比對參考，不會被工具拿來做 Logic Mapping，因此只需放在 `link_library` 中即可。
 
-{: .note }
-> **工作站檔案位置：** `~/202612VLSI/RTL/.synopsys_dc.setup`  
-> **說明：** 基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；本設定檔已預先配置好並放置於工作站專案目錄下的 `RTL` 資料夾中，上機實作時請直接使用。
+<div class="ws-path">
+  <strong>工作站檔案位置：</strong><code>~/202612VLSI/RTL/.synopsys_dc.setup</code><br>
+  <strong>說明：</strong>基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；本設定檔已預先配置好並放置於工作站專案目錄下的 <code>RTL</code> 資料夾中，上機實作時請直接使用。
+</div>
 
 ---
 
 #### 2. 撰寫 Chip-Level 包裝檔（`adder_CHIP.v`）
-{: .note }
-> **工作站檔案位置：** `~/202612VLSI/RTL/adder_CHIP.v`  
-> **說明：** 包含 IO Pad 例化的 Chip-Level 包裝檔放置於工作站專案目錄下的 `RTL` 資料夾中，檔名為 `adder_CHIP.v`（因內含製程相關 IO Cell 命名，實際完整檔案請直接於工作站開啟查閱）。
-
 由於設計電路（`adder.v`）跑在較低的 Core 電壓，沒辦法直接承受外部 PCB 板的高電壓擺幅、大負載（Loading）或 ESD 靜電衝擊，也無法直接打線（Wire Bonding）封裝，因此需要建立一層 Chip-Level 包裝檔（`adder_CHIP.v`），在晶片四周（North / West / East / South）包一圈 IO Pad，負責內外部訊號的電壓 Level Shift 與驅動介面。在架構上，`adder_CHIP.v` 主要把三個部分接在一起：設計模組（`adder`）、Tie-High / Tie-Low Cell，以及每根接腳對應的 Input / Output IO Pad。
 
 挑選 IO Pad 時，除了看訊號方向（Input 選輸入型、Output 選輸出型，並依外部 Loading 大小挑選合適的 Driving Strength，例如 4mA 或 8mA）與訊號特性（像是 Clock 或 Reset 這類關鍵訊號，通常會挑內建 Schmitt Trigger 抗雜訊功能的 Input Pad）之外，還必須配合封裝的打線密度，決定使用 **Inlined** 或 **Staggered** 系列的 IO Cell。**Inlined IO Pad** 是把所有 Bonding Pad 排成單一列，結構單純、占用的晶片邊緣寬度較窄，適合 Pin 數較少、晶片面積充裕的設計（本課程範例即採用此類型）；而 **Staggered IO Pad** 則是把 Bonding Pad 做成內外兩排交錯排列，能在同樣的晶片周長內塞進更多腳位，常用在高 Pin Count 的 Pad-Limited 晶片，但 Pad 高度比較深，對封裝廠打線的精度要求也較高。
+
+<div class="ws-path">
+  <strong>工作站檔案位置：</strong><code>~/202612VLSI/RTL/adder_CHIP.v</code><br>
+  <strong>說明：</strong>包含 IO Pad 例化的 Chip-Level 包裝檔放置於工作站專案目錄下的 <code>RTL</code> 資料夾中，檔名為 <code>adder_CHIP.v</code>（因內含製程相關 IO Cell 命名，實際完整檔案請直接於工作站開啟查閱）。
+</div>
 
 ---
 
 ## 2. 上機實作步驟
 
-{: .note }
-> **Synthesis 執行目錄：** `~/202612VLSI/dc/`  
-> **說明：** 本章節所需的環境設定檔（`.synopsys_dc.setup`）、執行腳本（`rundc`）與 `dc.tcl` 皆已預先配置於 `dc` 資料夾中；RTL 設計檔（`adder.v`、`adder_CHIP.v`）則直接由 `../RTL/` 目錄讀取。
+<div class="ws-path">
+  <strong>Synthesis 執行目錄：</strong><code>~/202612VLSI/dc/</code><br>
+  <strong>說明：</strong>本章節所需的環境設定檔（<code>.synopsys_dc.setup</code>）、執行腳本（<code>rundc</code>）與合成控制腳本（<code>dc.tcl</code>）皆已預先配置於 <code>dc</code> 資料夾中；RTL 設計檔（<code>adder.v</code>、<code>adder_CHIP.v</code>）則直接由 <code>../RTL/</code> 目錄讀取。
+</div>
 
 ### 步驟一：於 dc 資料夾開啟終端機並載入 EDA 環境
 
