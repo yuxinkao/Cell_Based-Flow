@@ -318,7 +318,82 @@ source rundc
     <line x1="615" y1="130" x2="615" y2="145" stroke="#047857" stroke-width="2"/>
     <line x1="598" y1="145" x2="632" y2="145" stroke="#047857" stroke-width="2.5"/>
     <line x1="598" y1="153" x2="632" y2="153" stroke="#047857" stroke-width="2.5"/>
-    <line x1="615" y1="153" x2="615" y2
+    <line x1="615" y1="153" x2="615" y2="167" stroke="#047857" stroke-width="2"/>
+    <line x1="603" y1="167" x2="627" y2="167" stroke="#047857" stroke-width="2"/>
+    <line x1="608" y1="172" x2="622" y2="172" stroke="#047857" stroke-width="1.5"/>
+    <line x1="612" y1="177" x2="618" y2="177" stroke="#047857" stroke-width="1.2"/>
+    <text x="652" y="153" font-size="12" font-weight="700" fill="#047857">C_load</text>
+    <text x="632" y="195" text-anchor="middle" font-size="10.5" fill="#475569">模擬 PCB 走線與下一級輸入電容</text>
+  </svg>
+</div>
+
+3. **設定 Design Rule 與 Netlist Protection：**
+   * `set_max_capacitance` / `set_max_transition` / `set_max_fanout`：限制訊號最大負載電容、最大 Transition Time 與最大 Fanout 數。
+   * `set high_fanout_net_threshold 0`：防止工具在合成階段對高 Fanout Net 隨意插入 Buffer。
+   * `uniquify` / `set_fix_multiple_port_nets -all -buffer_constants`：替重複例化（Instantiate）的子模組建立獨立命名，並自動插入 Buffer 隔離多重連接腳位或常數 Net。
+   * `set_dont_touch`：鎖定 `adder_CHIP` 內的 IO Pad 與 Tie Cell，避免在最佳化過程中被工具替換或誤刪。
+
+4. **設定 Timing 與 Area Constraints：**
+   * `create_clock -period 10 [get_ports clk] -waveform {0 5}`：定義週期為 `10 ns`（`100 MHz`）、Duty Cycle 50% 的系統時脈。
+   * `set_clock_uncertainty` / `set_clock_latency` / `set_clock_transition`：設定 Clock Uncertainty（`0.1 ns`）、Clock Latency（`0.5 ns`）與 Transition（`0.1 ns`）。
+   * `set_dont_touch_network` / `set_ideal_network`：將 `clk` 與非同步重置訊號 `arst_n` 設為理想網路，把實際的 Clock Tree 繞線留到後端 APR 階段再建立。
+   * `set_fix_hold` / `set_max_area 0`：指示工具在最佳化時兼顧 Hold Time 修復，並在滿足 Timing 的前提下盡量將 Area 壓到最小。
+   * `check_timing`：在正式 Compile 前檢查是否有遺漏的 Timing 設定。
+
+<div style="margin: 16px 0; padding: 16px; background: #ffffff; border: 1px solid #d8d2c5; border-radius: 8px; overflow-x: auto;">
+  <svg viewBox="0 0 760 275" width="100%" style="max-width: 760px; display: block; margin: 0 auto; font-family: sans-serif;">
+    <defs>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+      </marker>
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+      </marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+      </marker>
+    </defs>
+    <line x1="120" y1="30" x2="120" y2="255" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>
+    <line x1="210" y1="80" x2="210" y2="255" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4,4"/>
+    <line x1="190" y1="100" x2="190" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="230" y1="100" x2="230" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <rect x="175" y="185" width="70" height="55" fill="#fee2e2" opacity="0.65" rx="3"/>
+    <line x1="175" y1="180" x2="175" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="245" y1="180" x2="245" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <text x="15" y="55" font-size="13" font-weight="700" fill="#1e293b">Ideal Clock</text>
+    <text x="15" y="71" font-size="11" fill="#64748b">(Clock Source)</text>
+    <polyline points="85,68 120,68 120,35 340,35 340,68 560,68 560,35 720,35" fill="none" stroke="#475569" stroke-width="2.2"/>
+    <line x1="122" y1="85" x2="208" y2="85" stroke="#1d4ed8" stroke-width="1.6" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+    <rect x="255" y="73" width="290" height="22" fill="#eff6ff" stroke="#bfdbfe" rx="4"/>
+    <text x="263" y="88" font-size="12" font-weight="600" fill="#1d4ed8">1. Clock Latency (0.5 ns)：訊號到達 FF 的傳遞延遲</text>
+    <line x1="210" y1="85" x2="255" y2="85" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="2,2"/>
+    <text x="15" y="125" font-size="13" font-weight="700" fill="#1e293b">Actual Clock</text>
+    <text x="15" y="141" font-size="11" fill="#64748b">(到達 FF Clock Pin)</text>
+    <polyline points="85,138 190,138 230,105 410,105 450,138 630,138 670,105 720,105" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="210" cy="121.5" r="3.5" fill="#1d4ed8"/>
+    <line x1="190" y1="158" x2="230" y2="158" stroke="#047857" stroke-width="1.6" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <rect x="255" y="146" width="315" height="22" fill="#ecfdf5" stroke="#a7f3d0" rx="4"/>
+    <text x="263" y="161" font-size="12" font-weight="600" fill="#047857">2. Clock Transition (0.1 ns)：0→1 電位爬升斜率時間</text>
+    <line x1="230" y1="158" x2="255" y2="158" stroke="#047857" stroke-width="1" stroke-dasharray="2,2"/>
+    <text x="15" y="208" font-size="13" font-weight="700" fill="#1e293b">Uncertainty</text>
+    <text x="15" y="224" font-size="11" fill="#64748b">(Skew + Jitter 誤差區間)</text>
+    <polyline points="85,225 155,225 195,192 380,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <polyline points="85,225 225,225 265,192 440,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="175" y1="248" x2="245" y2="248" stroke="#b91c1c" stroke-width="1.6" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+    <rect x="255" y="236" width="380" height="22" fill="#fef2f2" stroke="#fecaca" rx="4"/>
+    <text x="263" y="251" font-size="12" font-weight="600" fill="#b91c1c">3. Clock Uncertainty (0.1 ns)：時脈邊緣提早/延後的不確定裕度</text>
+  </svg>
+</div>
+
+5. **命名規則轉換與編譯最佳化（Naming Rule & Compile）：**
+   * `define_name_rules` / `change_names -hierarchy -rules name_rule`：規範匯出 Netlist 的 Cell 與 Net 命名格式（僅允許英數字、底線與匯流排括號，並限制長度與大小寫），避免後端 APR 或 Post-Sim 工具讀檔報錯。
+   * `compile -boundary_optimization`：正式將 RTL 邏輯 Mapping 成 Standard Cell，並進行跨階層邊界最佳化。
+
+6. **匯出交付檔案與 Report（Write Output & Report）：**
+   * `write -format verilog` / `write -format ddc` / `write_sdc` / `write_sdf`：依序於 `output/` 資料夾產出 Gate-Level Netlist（`chip_syn.v`）、資料庫檔（`chip_syn.ddc`）、時序約束檔（`chip_syn.sdc`）與延遲檔（`chip_syn.sdf`）。
+   * `report_constraint` / `report_area` / `report_timing` / `report_power` / `report_qor`：於 `report/` 資料夾輸出 violation 總表（`violation.rpt`）、面積（`area.rpt`）、Setup / Hold 時序（`timing_max.log`、`timing_min.log`）、功耗（`power.log`）與設計摘要（`CHIP_syn.qor`）。
+
+> **上機提醒：** 本範例提供的 `dc.tcl` 著重於展示 Logic Synthesis 的標準執行流程（讀檔、環境設定、基本 Timing Constraints 與輸出檔案），方便同學快速跑完合成流程。實際進行晶片下線時，仍須依據電路規格與外部介面時序完整補齊各項 Constraints。
 
 ---
 
