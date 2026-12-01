@@ -198,9 +198,6 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 * 當後級接的閘數越多（**Output Load 變大**）或前級推力不夠（**Input Transition 變慢**），查出來的 Cell Delay 就會大幅增加。
 * 同一個邏輯閘通常還會提供不同驅動強度（Driving Strength）的版本，當某條路徑出現 Setup Violation 時，DC 就會自動把原本的 Cell 換成驅動能力更強、延遲更小的版本來縮短時間。
 
-<div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
-  當前做到這裡！
-</div>
 ---
 
 ### 1.2 前置準備：確認環境設定檔（`.synopsys_dc.setup`）與撰寫 `adder_CHIP.v`
@@ -237,19 +234,33 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 
 ## 2. 上機實作步驟
 
-<div class="ws-path">
-  <strong>Synthesis 執行目錄：</strong><code>~/202612VLSI/SYN/</code><br>
-  <strong>說明：</strong>請於 <code>SYN</code> 資料夾內開啟終端機，確認已備妥 <code>adder_CHIP.v</code>、<code>.synopsys_dc.setup</code> 與 <code>dc.tcl</code>，並於載入 <code>Design Compiler</code> 環境後執行合成。
-</div>
+{: .note }
+> **Synthesis 執行目錄：** `~/202612VLSI/dc/`  
+> **說明：** 本章節所需的環境設定檔（`.synopsys_dc.setup`）、執行腳本（`rundc`）與 `dc.tcl` 皆已預先配置於 `dc` 資料夾中；RTL 設計檔（`adder.v`、`adder_CHIP.v`）則直接由 `../RTL/` 目錄讀取。
 
-### 步驟一：於 SYN 資料夾開啟終端機並載入 EDA 環境
+### 步驟一：於 dc 資料夾開啟終端機並載入 EDA 環境
 
-請切換至 `~/202612VLSI/SYN` 目錄，開啟 C Shell（`csh`）並透過 `menu` 選擇載入 **Design Compiler**：
+請切換至 `~/202612VLSI/dc` 目錄，開啟 C Shell（`csh`）並透過 `menu` 選擇載入 **Design Compiler**：
 
 ```bash
 csh
 menu
 ```
+
+### 步驟二：執行邏輯合成（`source rundc`）
+
+載入 Design Compiler 環境後，確認目錄內已包含隱藏檔 `.synopsys_dc.setup` 與 `rundc`（可用 `ls -la` 檢視），接著直接執行 `source rundc` 啟動自動化邏輯合成：
+
+```bash
+source rundc
+```
+
+* **`rundc` 執行機制說明：**
+  * **`dc_shell-t -no_gui`：** 以純文字介面的 Tcl 模式（Batch Mode）啟動 Design Compiler，不開啟圖形視窗以加快執行速度。
+  * **`-f .../script/dc.tcl`：** 自動讀取 `script` 資料夾內的 `dc.tcl` 依序執行。
+  * **`| tee -i .../log/dc.log`：** 將終端機輸出的所有執行訊息同步寫入 `log` 資料夾下的 `dc.log` 中，方便合成完成後檢視 `Error` 與 `Warning`。
+ 
+> **上機提醒：** 執行 `source rundc` 前，須先開啟 `rundc`、`.synopsys_dc.setup` 以及 `script` 資料夾內的 `dc.tcl` 檔案，將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
 
 ### 步驟二：確認 CHIP 頂層檔、環境設定檔與合成主腳本
 
