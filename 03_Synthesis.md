@@ -287,6 +287,48 @@ source rundc
 2. **設定操作條件與外部環境：**
    * `set_operating_conditions`：同時指定 **Worst-Case（Max Library）** 與 **Best-Case（Min Library）** Corner，讓工具能一併檢查 Setup Time 與 Hold Time。
    * `set_driving_cell` / `set_load`：指定外部 Input Pin 的推動能力（Drive Strength）與 Output Pin 的電容 Loading，模擬晶片接上外部電路板的邊界條件。
+  
+<div style="margin: 16px 0; padding: 16px; background: #ffffff; border: 1px solid #d8d2c5; border-radius: 8px; overflow-x: auto;">
+  <svg viewBox="0 0 760 235" width="100%" style="max-width: 760px; display: block; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+    <defs>
+      <marker id="arrow-blk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+      </marker>
+    </defs>
+
+    <!-- 標題 -->
+    <text x="380" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">晶片邊界環境模型：set_driving_cell 與 set_load 示意圖</text>
+
+    <!-- 左側區塊：外部推動元件 (set_driving_cell) -->
+    <rect x="20" y="45" width="215" height="165" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="127" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">外部前級電路 (Off-Chip)</text>
+    <text x="127" y="85" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2563eb">set_driving_cell</text>
+
+    <!-- Buffer 符號 (Driving Cell) -->
+    <polygon points="75,105 75,155 125,130" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <line x1="45" y1="130" x2="75" y2="130" stroke="#1d4ed8" stroke-width="2"/>
+    <line x1="125" y1="130" x2="265" y2="130" stroke="#334155" stroke-width="2" marker-end="url(#arrow-blk)"/>
+    <text x="100" y="175" text-anchor="middle" font-size="11" fill="#1e40af">虛擬 Driving Cell</text>
+    <text x="100" y="191" text-anchor="middle" font-size="10.5" fill="#475569">提供真實推動能力與 Transition</text>
+
+    <!-- 中間區塊：待合成設計 (adder_CHIP) -->
+    <rect x="268" y="45" width="224" height="165" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+    <text x="380" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Current Design</text>
+    <text x="380" y="88" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">(adder_CHIP)</text>
+
+    <!-- Input / Output Port 方塊 -->
+    <rect x="262" y="122" width="12" height="16" fill="#1d4ed8"/>
+    <text x="282" y="134" font-size="11" font-weight="600" fill="#1e293b">Input Port</text>
+
+    <rect x="486" y="122" width="12" height="16" fill="#047857"/>
+    <text x="415" y="134" font-size="11" font-weight="600" fill="#1e293b">Output Port</text>
+
+    <!-- 內部核心示意方塊 -->
+    <rect x="330" y="148" width="100" height="44" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+    <text x="380" y="174" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Core Logic</text>
+
+    <!-- 右側區塊：外部負載電容 (set_load) -->
+    <rect x="525" y="45" width="215" height
 
 3. **設定 Design Rule 與 Netlist Protection：**
    * `set_max_capacitance` / `set_max_transition` / `set_max_fanout`：限制訊號最大負載電容、最大 Transition Time 與最大 Fanout 數。
@@ -300,6 +342,72 @@ source rundc
    * `set_dont_touch_network` / `set_ideal_network`：將 `clk` 與非同步重置訊號 `arst_n` 設為理想網路，把實際的 Clock Tree 繞線留到後端 APR 階段再建立。
    * `set_fix_hold` / `set_max_area 0`：指示工具在最佳化時兼顧 Hold Time 修復，並在滿足 Timing 的前提下盡量將 Area 壓到最小。
    * `check_timing`：在正式 Compile 前檢查是否有遺漏的 Timing 設定。
+  
+<div style="margin: 16px 0; padding: 16px; background: #ffffff; border: 1px solid #d8d2c5; border-radius: 8px; overflow-x: auto;">
+  <svg viewBox="0 0 760 275" width="100%" style="max-width: 760px; display: block; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+    <defs>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+      </marker>
+      <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+      </marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+      </marker>
+    </defs>
+
+    <!-- 背景虛線輔助線 -->
+    <!-- Ideal Clock Rising Edge at x=120 -->
+    <line x1="120" y1="30" x2="120" y2="255" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>
+    <!-- Actual Clock 50% point at x=210 (Latency = 90px) -->
+    <line x1="210" y1="80" x2="210" y2="255" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4,4"/>
+    <!-- Transition start/end around x=210 (x=190 to x=230) -->
+    <line x1="190" y1="100" x2="190" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="230" y1="100" x2="230" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <!-- Uncertainty window around x=210 (x=175 to x=245) -->
+    <rect x="175" y="185" width="70" height="55" fill="#fee2e2" opacity="0.65" rx="3"/>
+    <line x1="175" y1="180" x2="175" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="245" y1="180" x2="245" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+    <!-- Row 1: Ideal Clock (Clock Source) -->
+    <text x="15" y="55" font-size="13" font-weight="700" fill="#1e293b">Ideal Clock</text>
+    <text x="15" y="71" font-size="11" fill="#64748b">(Clock Source)</text>
+    <polyline points="85,68 120,68 120,35 340,35 340,68 560,68 560,35 720,35" fill="none" stroke="#475569" stroke-width="2.2"/>
+
+    <!-- Latency 標註 -->
+    <line x1="122" y1="85" x2="208" y2="85" stroke="#1d4ed8" stroke-width="1.6" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+    <rect x="255" y="73" width="250" height="22" fill="#eff6ff" stroke="#bfdbfe" rx="4"/>
+    <text x="263" y="88" font-size="12" font-weight="600" fill="#1d4ed8">1. Clock Latency (0.5 ns)：訊號到達 FF 的傳遞延遲</text>
+    <line x1="210" y1="85" x2="255" y2="85" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="2,2"/>
+
+    <!-- Row 2: Clock at FF Pin (Transition) -->
+    <text x="15" y="125" font-size="13" font-weight="700" fill="#1e293b">Actual Clock</text>
+    <text x="15" y="141" font-size="11" fill="#64748b">(到達 FF Clock Pin)</text>
+    <!-- 帶有斜率的波形：190(低) -> 230(高) -->
+    <polyline points="85,138 190,138 230,105 410,105 450,138 630,138 670,105 720,105" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="210" cy="121.5" r="3.5" fill="#1d4ed8"/>
+
+    <!-- Transition 標註 -->
+    <line x1="190" y1="158" x2="230" y2="158" stroke="#047857" stroke-width="1.6" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <rect x="255" y="146" width="275" height="22" fill="#ecfdf5" stroke="#a7f3d0" rx="4"/>
+    <text x="263" y="161" font-size="12" font-weight="600" fill="#047857">2. Clock Transition (0.1 ns)：0→1 電位爬升斜率時間</text>
+    <line x1="230" y1="158" x2="255" y2="158" stroke="#047857" stroke-width="1" stroke-dasharray="2,2"/>
+
+    <!-- Row 3: Clock Uncertainty (Skew + Jitter) -->
+    <text x="15" y="208" font-size="13" font-weight="700" fill="#1e293b">Uncertainty</text>
+    <text x="15" y="224" font-size="11" fill="#64748b">(Skew + Jitter 誤差區間)</text>
+    <!-- 最早到達波形 (虛線) -->
+    <polyline points="85,225 155,225 195,192 380,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <!-- 最晚到達波形 (虛線) -->
+    <polyline points="85,225 225,225 265,192 440,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+    <!-- Uncertainty 標註 -->
+    <line x1="175" y1="248" x2="245" y2="248" stroke="#b91c1c" stroke-width="1.6" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+    <rect x="255" y="236" width="335" height="22" fill="#fef2f2" stroke="#fecaca" rx="4"/>
+    <text x="263" y="251" font-size="12" font-weight="600" fill="#b91c1c">3. Clock Uncertainty (0.1 ns)：時脈邊緣提早/延後的不確定裕度</text>
+  </svg>
+</div>
 
 5. **命名規則轉換與編譯最佳化（Naming Rule & Compile）：**
    * `define_name_rules` / `change_names -hierarchy -rules name_rule`：規範匯出 Netlist 的 Cell 與 Net 命名格式（僅允許英數字、底線與匯流排括號，並限制長度與大小寫），避免後端 APR 或 Post-Sim 工具讀檔報錯。
