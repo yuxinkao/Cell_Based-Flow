@@ -265,35 +265,20 @@ source rundc
  
 > **上機提醒：** 執行 `source rundc` 前，須先開啟 `rundc`、 `script` 資料夾內的 `.synopsys_dc.setup` 以及 `dc.tcl` 檔案，將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
 
-### 步驟二：確認 CHIP 頂層檔、環境設定檔與合成主腳本
+### 步驟三：檢視 Log 與合成報告（Report）
 
-在執行合成前，請先確認資料夾內已備妥以下檔案：
-- `adder_CHIP.v`：已將核心電路 `adder` 與外部 IO Pad（Input / Output Pad 與 Tie Cell）完成連接的 Chip-Level 頂層檔案。
-- `.synopsys_dc.setup`：環境與元件庫設定檔，定義 `search_path` 以及 Core、IO Pad 的 `target_library` 與 `link_library`（由 `dc.tcl` 自動載入）。
-- `dc.tcl`：合成主腳本，透過 `source .synopsys_dc.setup` 載入環境後，讀入 `adder.v` 與 `adder_CHIP.v`、設定操作環境、DRC 與時脈限制條件、執行 `compile -boundary_optimization` 並輸出報告與交付檔案。
+合成完成並回到終端機提示字元後，請依序確認執行紀錄與時序報告：
 
-### 步驟三：執行 Design Compiler 進行邏輯合成
+1. **檢查執行 Log 是否有 Error：** 以 vim 開啟 `log/dc.log`（輸入 `/Error` 進行關鍵字搜尋），確認合成過程中沒有出現找不到 `.db` 檔案、語法錯誤或模組未連接（Unresolved Reference）等 `Error` 訊息。
+2. **開啟 Timing Report 確認 Slack：** 檢視產出的時序報告，確認 Critical Path 的結果顯示為 **`slack (MET)`**（無 `VIOLATED`）。在 Logic Synthesis 階段，主要以確認 **Setup Time（Max Delay）** 通過為優先；至於 **Hold Time（Min Delay）** 若有違規，實務上通常會留到後端 **APR（Layout）** 階段建完 Clock Tree（CTS）後再一併修復。
 
-```bash
-# 方式 A：執行 dc.tcl 進行合成並將過程存成 log
-dc_shell -f dc.tcl | tee syn.log
-
-# 方式 B：開啟 Design Vision 圖形化介面操作
-design_vision
-```
-
-### 步驟四：檢視合成報告與確認產出檔案
-
-合成完成後，請檢查終端機或產出的報告檔（`.rpt` / `.log`），確認以下指標皆正常：
-1. **Timing Report（`timing_max.rpt` / `timing_min.rpt`）：** 確認 Setup（Max）與 Hold（Min）Critical Path 的 `slack (MET)` 皆為正值（無 `VIOLATED`）。
-2. **Violation & Area Report（`violation.rpt` / `area.rpt`）：** 確認無 DRC 或時序違規，且 `Total cell area` 正常輸出。
-3. **輸出檔案檢查：** 確認目錄下已成功產生包含 IO Pad 的 `adder_CHIP_syn.v`、`adder_CHIP_syn.sdf`、`adder_CHIP_syn.sdc` 與 `adder_CHIP_syn.ddc`。
+> **上機提醒：** 由於 Logic Synthesis 階段尚未進行實際的元件擺放（Placement）與金屬繞線（Routing），目前的 Net Delay 僅是透過 Wire Load Model 統計推估的近似值，因此 DC 報出的 Timing 只能作為**初步估計參考**；晶片正式 Tape-out 前的時序簽核（Sign-off），仍須以 APR 完成並萃取出實際寄生電阻電容（RC）後的 **STA（Static Timing Analysis）** 報告為準。
 
 ---
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
-  <a href="{{ '/04_Post_Sim.html' | relative_url }}" class="next-chapter-btn">
-    前往下一章：04. Post-Synthesis Simulation  ➔
+  <a href="{{ '/04_DFT.html' | relative_url }}" class="next-chapter-btn">
+    前往下一章：04. DFT  ➔
   </a>
 </div>
