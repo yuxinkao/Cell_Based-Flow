@@ -218,7 +218,9 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 
 在設定元件庫時，`target_library` 僅放入 **Worst-Case（Slow）** 元件庫，是因為合成階段主要依據最嚴苛的慢速操作條件進行 Technology Mapping，確保挑出的 Standard Cell 驅動強度（Driving Strength）足以滿足 **Setup Time** 限制；而 `link_library` 則需額外納入 **Best-Case（Fast）** 元件庫，以便在搭配 `set_min_library` 指令進行 **Hold Time** 檢查時，提供最快條件下的延遲數據來判斷資料訊號是否跑太快。由於這份 BC 元件庫僅用於時序比對參考，不會被工具拿來做 Logic Mapping，因此只需放在 `link_library` 中即可。
 
-> **上機提醒：** 基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；上機實作時請直接使用 `202612VLSI` 已預先配置好的 `.synopsys_dc.setup` 檔案。
+{: .note }
+> **工作站檔案位置：** `~/202612VLSI/RTL/.synopsys_dc.setup`  
+> **說明：** 基於授權與保密規範，本頁面不公開 Cell Library 路徑與實際檔名設定；本設定檔已預先配置好並放置於工作站專案目錄下的 `RTL` 資料夾中，上機實作時請直接使用。
 
 ---
 
