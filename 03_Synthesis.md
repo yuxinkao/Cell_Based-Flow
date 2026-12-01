@@ -225,49 +225,13 @@ Setup Time 決定了電路能跑到的**最高工作頻率**（Clock Period 下�
 ---
 
 #### 2. 撰寫 Chip-Level 包裝檔（`adder_CHIP.v`）
-實體晶片必須透過晶片四周（North / West / East / South）的 **IO Pad** 與外部電路板溝通，因此需建立 `adder_CHIP.v`，在其中實例化核心電路（`adder`）、高低電位綁定元件以及輸入／輸出 Pad（以下以通用命名示意架構）：
+{: .note }
+> **工作站檔案位置：** `~/202612VLSI/RTL/adder_CHIP.v`  
+> **說明：** 包含 IO Pad 例化的 Chip-Level 包裝檔放置於工作站專案目錄下的 `RTL` 資料夾中，檔名為 `adder_CHIP.v`（因內含製程相關 IO Cell 命名，實際完整檔案請直接於工作站開啟查閱）。
 
-```verilog
-// Chip-Level 包裝架構示意（通用命名，實際 IO Cell 名稱與腳位請依課程範本填寫）
-module adder_CHIP (
-    input        clk,
-    input        arst_n,
-    input  [3:0] a,
-    input  [3:0] b,
-    output [4:0] sum
-);
-    // 連接 IO Pad 與 Core 之間的內部訊號線
-    wire i_clk, i_arst_n;
-    wire [3:0] i_a, i_b;
-    wire [4:0] i_sum;
-    wire logic0, logic1;
+由於設計電路（`adder.v`）跑在較低的 Core 電壓，沒辦法直接承受外部 PCB 板的高電壓擺幅、大負載（Loading）或 ESD 靜電衝擊，也無法直接打線（Wire Bonding）封裝，因此需要建立一層 Chip-Level 包裝檔（`adder_CHIP.v`），在晶片四周（North / West / East / South）包一圈 IO Pad，負責內外部訊號的電壓 Level Shift 與驅動介面。在架構上，`adder_CHIP.v` 主要把三個部分接在一起：設計模組（`adder`）、Tie-High / Tie-Low Cell，以及每根接腳對應的 Input / Output IO Pad。
 
-    // 1. 實例化核心電路（Core）
-    adder U_CORE (
-        .clk    (i_clk),
-        .arst_n (i_arst_n),
-        .a      (i_a),
-        .b      (i_b),
-        .sum    (i_sum)
-    );
-
-    // 2. 固定電位元件（供 IO Pad 控制腳位綁定高低電位）
-    TIE_LO U_TIE0 (.O(logic0));
-    TIE_HI U_TIE1 (.O(logic1));
-
-    // 3. 實例化 Input Pads（外部腳位 -> 內部核心）
-    PAD_IN U_PAD_CLK    (.O(i_clk),    .I(clk)    /* , ... 控制腳位依課程範本連接 */);
-    PAD_IN U_PAD_ARST_N (.O(i_arst_n), .I(arst_n) /* , ... 控制腳位依課程範本連接 */);
-    // ... 其餘 a[3:0]、b[3:0] Input Pads 依序連接 ...
-
-    // 4. 實例化 Output Pads（內部核心 -> 外部腳位）
-    PAD_OUT U_PAD_SUM_0 (.O(sum[0]), .I(i_sum[0]) /* , ... 控制腳位依課程範本連接 */);
-    // ... 其餘 sum[4:1] Output Pads 依序連接 ...
-
-endmodule
-```
-
-> **注意事項：** 上述 `TIE_LO`、`TIE_HI`、`PAD_IN`、`PAD_OUT` 為教學通用示意命名；上機實作時請依據課程提供的 `adder_CHIP.v` 範本或製程廠 IO Pad 規格，填入對應的實際 Cell 名稱與驅動控制腳位。
+挑選 IO Pad 時，除了看訊號方向（Input 選輸入型、Output 選輸出型，並依外部 Loading 大小挑選合適的 Driving Strength，例如 4mA 或 8mA）與訊號特性（像是 Clock 或 Reset 這類關鍵訊號，通常會挑內建 Schmitt Trigger 抗雜訊功能的 Input Pad）之外，還必須配合封裝的打線密度，決定使用 **Inlined** 或 **Staggered** 系列的 IO Cell。**Inlined IO Pad** 是把所有 Bonding Pad 排成單一列，結構單純、占用的晶片邊緣寬度較窄，適合 Pin 數較少、晶片面積充裕的設計（本課程範例即採用此類型）；而 **Staggered IO Pad** 則是把 Bonding Pad 做成內外兩排交錯排列，能在同樣的晶片周長內塞進更多腳位，常用在高 Pin Count 的 Pad-Limited 晶片，但 Pad 高度比較深，對封裝廠打線的精度要求也較高。
 
 ---
 
