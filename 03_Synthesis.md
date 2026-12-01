@@ -353,35 +353,35 @@ source rundc
         <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
       </marker>
     </defs>
-    <line x1="120" y1="30" x2="120" y2="255" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>
-    <line x1="210" y1="80" x2="210" y2="255" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4,4"/>
-    <line x1="190" y1="100" x2="190" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
-    <line x1="230" y1="100" x2="230" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
-    <rect x="175" y="185" width="70" height="55" fill="#fee2e2" opacity="0.65" rx="3"/>
-    <line x1="175" y1="180" x2="175" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
-    <line x1="245" y1="180" x2="245" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="155" y1="30" x2="155" y2="255" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>
+    <line x1="235" y1="80" x2="235" y2="255" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4,4"/>
+    <line x1="215" y1="100" x2="215" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="255" y1="100" x2="255" y2="165" stroke="#047857" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <rect x="200" y="185" width="70" height="55" fill="#fee2e2" opacity="0.65" rx="3"/>
+    <line x1="200" y1="180" x2="200" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="270" y1="180" x2="270" y2="255" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,3"/>
     <text x="15" y="55" font-size="13" font-weight="700" fill="#1e293b">Ideal Clock</text>
     <text x="15" y="71" font-size="11" fill="#64748b">(Clock Source)</text>
-    <polyline points="85,68 120,68 120,35 340,35 340,68 560,68 560,35 720,35" fill="none" stroke="#475569" stroke-width="2.2"/>
-    <line x1="122" y1="85" x2="208" y2="85" stroke="#1d4ed8" stroke-width="1.6" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
-    <rect x="255" y="73" width="290" height="22" fill="#eff6ff" stroke="#bfdbfe" rx="4"/>
-    <text x="263" y="88" font-size="12" font-weight="600" fill="#1d4ed8">1. Clock Latency (0.5 ns)：訊號到達 FF 的傳遞延遲</text>
-    <line x1="210" y1="85" x2="255" y2="85" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="2,2"/>
+    <polyline points="125,68 155,68 155,35 375,35 375,68 595,68 595,35 735,35" fill="none" stroke="#475569" stroke-width="2.2"/>
+    <line x1="157" y1="85" x2="233" y2="85" stroke="#1d4ed8" stroke-width="1.6" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+    <rect x="280" y="73" width="295" height="22" fill="#eff6ff" stroke="#bfdbfe" rx="4"/>
+    <text x="288" y="88" font-size="12" font-weight="600" fill="#1d4ed8">1. Clock Latency (0.5 ns)：訊號到達 FF 的傳遞延遲</text>
+    <line x1="235" y1="85" x2="280" y2="85" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="2,2"/>
     <text x="15" y="125" font-size="13" font-weight="700" fill="#1e293b">Actual Clock</text>
     <text x="15" y="141" font-size="11" fill="#64748b">(到達 FF Clock Pin)</text>
-    <polyline points="85,138 190,138 230,105 410,105 450,138 630,138 670,105 720,105" fill="none" stroke="#0f172a" stroke-width="2.4"/>
-    <circle cx="210" cy="121.5" r="3.5" fill="#1d4ed8"/>
-    <line x1="190" y1="158" x2="230" y2="158" stroke="#047857" stroke-width="1.6" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
-    <rect x="255" y="146" width="315" height="22" fill="#ecfdf5" stroke="#a7f3d0" rx="4"/>
-    <text x="263" y="161" font-size="12" font-weight="600" fill="#047857">2. Clock Transition (0.1 ns)：0→1 電位爬升斜率時間</text>
-    <line x1="230" y1="158" x2="255" y2="158" stroke="#047857" stroke-width="1" stroke-dasharray="2,2"/>
+    <polyline points="125,138 215,138 255,105 435,105 475,138 655,138 695,105 735,105" fill="none" stroke="#0f172a" stroke-width="2.4"/>
+    <circle cx="235" cy="121.5" r="3.5" fill="#1d4ed8"/>
+    <line x1="215" y1="158" x2="255" y2="158" stroke="#047857" stroke-width="1.6" marker-start="url(#arrow-green)" marker-end="url(#arrow-green)"/>
+    <rect x="280" y="146" width="320" height="22" fill="#ecfdf5" stroke="#a7f3d0" rx="4"/>
+    <text x="288" y="161" font-size="12" font-weight="600" fill="#047857">2. Clock Transition (0.1 ns)：0→1 電位爬升斜率時間</text>
+    <line x1="255" y1="158" x2="280" y2="158" stroke="#047857" stroke-width="1" stroke-dasharray="2,2"/>
     <text x="15" y="208" font-size="13" font-weight="700" fill="#1e293b">Uncertainty</text>
-    <text x="15" y="224" font-size="11" fill="#64748b">(Skew + Jitter 誤差區間)</text>
-    <polyline points="85,225 155,225 195,192 380,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <polyline points="85,225 225,225 265,192 440,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <line x1="175" y1="248" x2="245" y2="248" stroke="#b91c1c" stroke-width="1.6" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
-    <rect x="255" y="236" width="380" height="22" fill="#fef2f2" stroke="#fecaca" rx="4"/>
-    <text x="263" y="251" font-size="12" font-weight="600" fill="#b91c1c">3. Clock Uncertainty (0.1 ns)：時脈邊緣提早/延後的不確定裕度</text>
+    <text x="15" y="224" font-size="11" fill="#64748b">(Skew + Jitter 誤差)</text>
+    <polyline points="135,225 180,225 220,192 405,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <polyline points="135,225 250,225 290,192 465,192" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="200" y1="248" x2="270" y2="248" stroke="#b91c1c" stroke-width="1.6" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+    <rect x="280" y="236" width="395" height="22" fill="#fef2f2" stroke="#fecaca" rx="4"/>
+    <text x="288" y="251" font-size="12" font-weight="600" fill="#b91c1c">3. Clock Uncertainty (0.1 ns)：預留給 Skew / Jitter 的 Margin</text>
   </svg>
 </div>
 
