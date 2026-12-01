@@ -263,7 +263,7 @@ source rundc
   * **`-f .../script/dc.tcl`：** 自動讀取 `script` 資料夾內的 `dc.tcl` 依序執行。
   * **`| tee -i .../log/dc.log`：** 將終端機輸出的所有執行訊息同步寫入 `log` 資料夾下的 `dc.log` 中，方便合成完成後檢視 `Error` 與 `Warning`。
  
-> **上機提醒：** 執行 `source rundc` 前，須先開啟 `rundc`、`.synopsys_dc.setup` 以及 `script` 資料夾內的 `dc.tcl` 檔案，將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
+> **上機提醒：** 執行 `source rundc` 前，須先開啟 `rundc`、 `script` 資料夾內的 `.synopsys_dc.setup` 以及 `dc.tcl` 檔案，將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
 
 ### 步驟二：確認 CHIP 頂層檔、環境設定檔與合成主腳本
 
