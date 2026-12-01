@@ -270,9 +270,46 @@ source rundc
 合成完成並回到終端機提示字元後，請依序確認執行紀錄與時序報告：
 
 1. **檢查執行 Log 是否有 Error：** 以 vim 開啟 `log/dc.log`（輸入 `/Error` 進行關鍵字搜尋），確認合成過程中沒有出現找不到 `.db` 檔案、語法錯誤或模組未連接（Unresolved Reference）等 `Error` 訊息。
-2. **開啟 Timing Report 確認 Slack：** 檢視產出的時序報告，確認 Critical Path 的結果顯示為 **`slack (MET)`**（無 `VIOLATED`）。在 Logic Synthesis 階段，主要以確認 **Setup Time（Max Delay）** 通過為優先；至於 **Hold Time（Min Delay）** 若有違規，實務上通常會留到後端 **APR（Layout）** 階段建完 Clock Tree（CTS）後再一併修復。
+2. **先檢視 `violation.rpt` ：** 在看細部時序前，先開啟 `violation.rpt` 快速掃描整體設計是否違反 DRC（如 `max_transition`、`max_fanout`、`max_capacitance`）限制；若該報告內容為空或無違規項目，代表全晶片已初步通過各項限制。
+3. **開啟 Timing Report 確認 Slack：** 接著檢視時序報告，確認 Critical Path 的結果顯示為 **`slack (MET)`**（無 `VIOLATED`）。在 Logic Synthesis 階段，主要以確認 **Setup Time（Max Delay）** 通過為優先；至於 **Hold Time（Min Delay）** 若有違規，實務上通常會留到後端 **APR（Layout）** 階段建完 Clock Tree（CTS）後再一併修復。
 
 > **上機提醒：** 由於 Logic Synthesis 階段尚未進行實際的元件擺放（Placement）與金屬繞線（Routing），目前的 Net Delay 僅是透過 Wire Load Model 統計推估的近似值，因此 DC 報出的 Timing 只能作為**初步估計參考**；晶片正式 Tape-out 前的時序簽核（Sign-off），仍須以 APR 完成並萃取出實際寄生電阻電容（RC）後的 **STA（Static Timing Analysis）** 報告為準。
+
+## 3. `dc.tcl` 合成指令說明
+
+`dc.tcl` 負責控制整個 Logic Synthesis 的讀檔、環境設定、Timing Constraints 與最佳化流程，以下依腳本實際執行順序說明各區塊指令：
+
+1. **環境路徑設定與讀入 RTL：**
+   * `source .../script/.synopsys_dc.setup`：設定工作站檔案搜尋路徑（`search_path`）以及 Core 與 IO Pad 元件庫（`.db`）的對應路徑變數。
+   * `read_file -format verilog`：依序讀入電路 `adder.v` 與 Chip-Level 包裝檔 `adder_CHIP.v`。
+   * `current_design [get_designs adder_CHIP]` / `link`：指定 `adder_CHIP` 為 Top Module，並依路徑設定將所有子模組與 Standard Cell Library 正式連結起來。
+
+2. **設定操作條件與外部環境：**
+   * `set_operating_conditions`：同時指定 **Worst-Case（Max Library）** 與 **Best-Case（Min Library）** Corner，讓工具能一併檢查 Setup Time 與 Hold Time。
+   * `set_driving_cell` / `set_load`：指定外部 Input Pin 的推動能力（Drive Strength）與 Output Pin 的電容 Loading，模擬晶片接上外部電路板的邊界條件。
+
+3. **設定 Design Rule 與 Netlist Protection：**
+   * `set_max_capacitance` / `set_max_transition` / `set_max_fanout`：限制訊號最大負載電容、最大 Transition Time 與最大 Fanout 數。
+   * `set high_fanout_net_threshold 0`：防止工具在合成階段對高 Fanout Net 隨意插入 Buffer。
+   * `uniquify` / `set_fix_multiple_port_nets -all -buffer_constants`：替重複例化（Instantiate）的子模組建立獨立命名，並自動插入 Buffer 隔離多重連接腳位或常數 Net。
+   * `set_dont_touch`：鎖定 `adder_CHIP` 內的 IO Pad 與 Tie Cell，避免在最佳化過程中被工具替換或誤刪。
+
+4. **設定 Timing 與 Area Constraints：**
+   * `create_clock -period 10 [get_ports clk] -waveform {0 5}`：定義週期為 `10 ns`（`100 MHz`）、Duty Cycle 50% 的系統時脈。
+   * `set_clock_uncertainty` / `set_clock_latency` / `set_clock_transition`：設定 Clock Uncertainty（`0.1 ns`）、Clock Latency（`0.5 ns`）與 Transition（`0.1 ns`）。
+   * `set_dont_touch_network` / `set_ideal_network`：將 `clk` 與非同步重置訊號 `arst_n` 設為理想網路，把實際的 Clock Tree 繞線留到後端 APR 階段再建立。
+   * `set_fix_hold` / `set_max_area 0`：指示工具在最佳化時兼顧 Hold Time 修復，並在滿足 Timing 的前提下盡量將 Area 壓到最小。
+   * `check_timing`：在正式 Compile 前檢查是否有遺漏的 Timing 設定。
+
+5. **命名規則轉換與編譯最佳化（Naming Rule & Compile）：**
+   * `define_name_rules` / `change_names -hierarchy -rules name_rule`：規範匯出 Netlist 的 Cell 與 Net 命名格式（僅允許英數字、底線與匯流排括號，並限制長度與大小寫），避免後端 APR 或 Post-Sim 工具讀檔報錯。
+   * `compile -boundary_optimization`：正式將 RTL 邏輯 Mapping 成 Standard Cell，並進行跨階層邊界最佳化。
+
+6. **匯出交付檔案與 Report（Write Output & Report）：**
+   * `write -format verilog` / `write -format ddc` / `write_sdc` / `write_sdf`：依序於 `output/` 資料夾產出 Gate-Level Netlist（`chip_syn.v`）、資料庫檔（`chip_syn.ddc`）、時序約束檔（`chip_syn.sdc`）與延遲檔（`chip_syn.sdf`）。
+   * `report_constraint` / `report_area` / `report_timing` / `report_power` / `report_qor`：於 `report/` 資料夾輸出 violation 總表（`violation.rpt`）、面積（`area.rpt`）、Setup / Hold 時序（`timing_max.log`、`timing_min.log`）、功耗（`power.log`）與設計摘要（`CHIP_syn.qor`）。
+  
+> **上機提醒：** 本範例提供的 `dc.tcl` 著重於展示 Logic Synthesis 的標準執行流程（讀檔、環境設定、基本 Timing Constraints 與輸出檔案），方便同學快速跑完合成流程。實際進行晶片下線時，仍須依據電路規格與外部介面時序完整補齊各項 Constraints。
 
 ---
 
