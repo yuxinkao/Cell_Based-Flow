@@ -1,6 +1,6 @@
 ---
-title: 10. Physical Verification
-nav_order: 11
+title: 06. Physical Verification
+nav_order: 7
 ---
 
 <div class="page-end-nav">
