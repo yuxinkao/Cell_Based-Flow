@@ -16,7 +16,7 @@ nav_order: 5
 
 晶片在晶圓廠完成製造後，可能因製程微影偏差、金屬短路或斷路等物理瑕疵導致功能異常。**可測性設計（DFT）** 的目的，就是在設計階段預先植入測試輔助電路，讓晶片下線製作完成後，能透過自動測試機台（如 **Advantest V93000**）快速篩檢出製造瑕疵。進入 DFT 流程前，會使用額外包含測試腳位（`SI`、`SE`、`SO`）的 **Chip-Level 檔案（`adder_CHIP.v`）** 包裝設計模組（`adder.v`），並由 `dft.tcl` 統一驅動整個流程——讀入邏輯合成後的 Netlist、設定 Scan 用的 Clock 與 Reset 條件、將一般 Flip-Flop 替換為可測試的 Scan Flip-Flop 並串接成 **Scan Chain**，最後輸出加入 Scan Chain 的 Netlist 與測試協定檔（`.spf`）。
 
-### 1.2 Scan Chain（掃描鏈）運作原理
+### 1.2 Scan Chain 運作原理
 
 在標準數位設計中，內部的 Flip-Flop 層層相連，外部腳位無法直接控制或觀察深層暫存器的狀態。**Scan Chain** 透過將電路中的一般 D Flip-Flop 替換為 **Scan Flip-Flop**，並將所有 Flip-Flop 串接成一條或多條，讓測試機台能直接從 `SI` 灌入 Pattern 做測試（**可控制性，Controllability**），並從 `SO` 讀出內部運算結果（**可觀察性，Observability**）：
 
