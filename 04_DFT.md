@@ -186,8 +186,9 @@ nav_order: 5
   2. **Capture（`SE = 0`）：** `SEL` 切回正常資料端 `D`，打 **1 個 Clock** 讓資料跑過組合邏輯電路，並將運算結果存進各級 Scan FF 中。
   3. **Shift-Out（`SE = 1`）：** 再次將 `SE` 切回 `1`，連續打入 N 個 Clock，將擷取結果由 `SO` 依序移出並與預期值比對（同時可流水線式移入下一組測試 Pattern）。
 
-{: .warning }
-> **進度提醒：** 目前完成到這裡。
+<div style="background-color: #fef2f2; border-left: 5px solid #dc2626; color: #991b1b; padding: 14px 18px; border-radius: 6px; margin: 20px 0;">
+  <strong>進度提醒：</strong> 目前完成到這裡。
+</div>
 
 ---
 
