@@ -389,7 +389,7 @@ source rundc
    * `write -format verilog` / `write -format ddc` / `write_sdc` / `write_sdf`：依序於 `output/` 資料夾產出 Gate-Level Netlist（`chip_syn.v`）、資料庫檔（`chip_syn.ddc`）、時序約束檔（`chip_syn.sdc`）與延遲檔（`chip_syn.sdf`）。
    * `report_constraint` / `report_area` / `report_timing` / `report_power` / `report_qor`：於 `report/` 資料夾輸出 violation 總表（`violation.rpt`）、面積（`area.rpt`）、Setup / Hold 時序（`timing_max.log`、`timing_min.log`）、功耗（`power.log`）與設計摘要（`CHIP_syn.qor`）。
 
-> **上機提醒：** 本範例提供的 `dc.tcl` 著重於展示 Logic Synthesis 的標準執行流程（讀檔、環境設定、基本 Timing Constraints 與輸出檔案），方便同學快速跑完合成流程。實際進行晶片下線時，仍須依據電路規格與外部介面時序完整補齊各項 Constraints。
+> **上機提醒：** 本範例提供的 `dc.tcl` 著重於展示 Logic Synthesis 的標準執行流程，方便同學快速跑完合成流程。由於 tcl 為教學使用省略部分設定因此出現 Warning 皆屬正常現象，不影響本範例合成結果；實際進行晶片下線時，仍須依據電路規格與外部介面時序完整補齊各項 Constraints。
 
 ---
 
