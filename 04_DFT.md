@@ -176,15 +176,15 @@ nav_order: 5
 </svg>
 </div>
 
-* **完整測試運作三步驟（Shift → Capture → Shift）：**
-  1. **Shift-In（`SE = 1`）：** `SEL` 選擇 `TD`（Test Data）輸入端，機台由 `SI` 連續打入 $N$ 個 Clock，將測試向量序列移入所有 SFF 中。
-  2. **Capture（`SE = 0`）：** `SEL` 切回正常資料端 `D`，給定 Primary Input 訊號後打 **1 個 Clock**，讓各級 SFF 擷取組合邏輯的實際運算結果。
-  3. **Shift-Out（`SE = 1`）：** 再次將 `SE` 切回 `1`，連續打入 $N$ 個 Clock，將方才擷取到的結果由 `SO` 依序移出並與預期值比對（同時可流水線式移入下一組測試向量）。
-
 * **新增之三組測試腳位（Test Pins）：**
-  * **`SI`（Scan Data In）：** 測試向量（Test Pattern）序列移入的輸入端。
-  * **`SE`（Scan Enable）：** 模式切換訊號。當 `SE = 1` 時進入 **Shift Mode**，資料沿著藍色路徑由 `SI` 依序移入各級正反器；當 `SE = 0` 時切回 **Capture Mode**，接收組合邏輯的運算結果並於下一個時脈正緣擷取。
-  * **`SO`（Scan Data Out）：** 擷取結果序列移出並供機台比對的輸出端。
+  * **`SI`（Scan Data In）：** 測試 Pattern 序列移入的輸入端。
+  * **`SE`（Scan Enable）：** 模式切換訊號，控制 Scan FF 內部 `SEL` 腳位在 **Shift Mode（`SE = 1`）** 與 **Capture Mode（`SE = 0`）** 之間切換。
+  * **`SO`（Scan Data Out）：** 擷取結果序列移出並供測試機台比對的輸出端。
+
+* **完整測試運作三步驟（Shift-In → Capture → Shift-Out）：**
+  1. **Shift-In（`SE = 1`）：** `SEL` 選擇 `TD` 輸入端，機台由 `SI` 連續打入 N 個 Clock，將測試 Pattern 依序移入所有 Scan FF 中。
+  2. **Capture（`SE = 0`）：** `SEL` 切回正常資料端 `D`，打 **1 個 Clock** 讓資料跑過組合邏輯電路，並將運算結果存進各級 Scan FF 中。
+  3. **Shift-Out（`SE = 1`）：** 再次將 `SE` 切回 `1`，連續打入 N 個 Clock，將擷取結果由 `SO` 依序移出並與預期值比對（同時可流水線式移入下一組測試 Pattern）。
 
 ---
 
