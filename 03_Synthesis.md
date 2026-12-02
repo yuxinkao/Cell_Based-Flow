@@ -10,10 +10,6 @@ nav_order: 4
 
 ---
 
-<div style="background:#fdf3f2; border:1.5px solid #d9534f; border-left:5px solid #d9534f; border-radius:6px; padding:12px 16px; margin:16px 0; color:#8b2622; font-weight:bold;">
-  【網站管理員待辦提醒】CBDK 內目前沒有製程因此 Script 的 Path，dc.tcl & .synopsys_dc.setup 內的 script 皆未修，上課前待修正！
-</div>
-
 ## 1. 步驟目的與觀念說明
 
 ### 1.1 什麼是邏輯合成（Logic Synthesis）？
