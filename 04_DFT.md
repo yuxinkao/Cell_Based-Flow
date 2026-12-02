@@ -21,81 +21,165 @@ nav_order: 5
 在標準數位設計中，內部的 Flip-Flop 層層相連，外部腳位無法直接控制或觀察深層暫存器的狀態。**Scan Chain** 透過將電路中的一般 D Flip-Flop 替換為 **Scan Flip-Flop**，並將所有 Flip-Flop 串接成一條或多條，讓測試機台能直接從 `SI` 灌入 Pattern 做測試（**可控制性，Controllability**），並從 `SO` 讀出內部運算結果（**可觀察性，Observability**）：
 
 <div style="text-align: center; margin: 24px 0;">
-<svg width="100%" height="210" viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" style="max-width: 760px; font-family: sans-serif;">
+<svg width="100%" height="495" viewBox="0 0 760 495" xmlns="http://www.w3.org/2000/svg" style="max-width: 760px; font-family: sans-serif;">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
     </marker>
     <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
     </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
   </defs>
 
-  <!-- Background -->
-  <rect x="4" y="4" width="752" height="202" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <!-- ==================== 1. SHIFT MODE (SE = 1) ==================== -->
+  <rect x="4" y="4" width="752" height="234" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="18" y="14" width="250" height="24" rx="5" fill="#2563eb"/>
+  <text x="28" y="30" font-size="12.5" font-weight="bold" fill="#ffffff">1. Shift Mode（SE = 1）：串接移位路徑</text>
+  <text x="280" y="30" font-size="12" fill="#1e40af">SEL 選擇 TD 腳位，測試向量由 SI 依序移入，或將結果由 SO 移出</text>
 
-  <!-- SI Input -->
-  <text x="20" y="65" font-size="13" font-weight="bold" fill="#2563eb">SI (Scan In)</text>
-  <line x1="95" y1="60" x2="145" y2="60" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <!-- SFF 1 (Shift) -->
+  <text x="218" y="54" font-size="12.5" font-weight="bold" fill="#1e3a8a">SFF 1</text>
+  <rect x="195" y="60" width="84" height="102" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="203" y="79" font-size="11.5" fill="#94a3b8">D</text>
+  <text x="203" y="102" font-size="12" font-weight="bold" fill="#2563eb">TD</text>
+  <text x="203" y="125" font-size="11.5" font-weight="bold" fill="#dc2626">SEL</text>
+  <polyline points="195,141 204,147 195,153" fill="none" stroke="#334155" stroke-width="1.8"/>
+  <text x="207" y="152" font-size="11.5" font-weight="bold" fill="#334155">CK</text>
+  <text x="228" y="155" font-size="11" fill="#64748b">RB</text>
+  <circle cx="237" cy="166.5" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="260" y="81" font-size="12" font-weight="bold" fill="#2563eb">Q</text>
 
-  <!-- Normal Data 1 -->
-  <text x="68" y="102" font-size="12" fill="#475569">Data_1</text>
-  <line x1="112" y1="98" x2="145" y2="98" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- Inactive Data_1 -> D -->
+  <text x="112" y="79" font-size="11.5" fill="#94a3b8">Data_1</text>
+  <line x1="154" y1="75" x2="190" y2="75" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-gray)"/>
 
-  <!-- MUX 1 -->
-  <polygon points="150,45 182,58 182,102 150,115" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
-  <text x="157" y="68" font-size="10" font-weight="bold" fill="#0369a1">1</text>
-  <text x="157" y="102" font-size="10" font-weight="bold" fill="#0369a1">0</text>
-  <line x1="182" y1="80" x2="212" y2="80" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- Active SI -> TD -->
+  <text x="22" y="102" font-size="13" font-weight="bold" fill="#2563eb">SI (Scan In)</text>
+  <line x1="98" y1="98" x2="190" y2="98" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
 
-  <!-- DFF 1 -->
-  <rect x="217" y="45" width="76" height="80" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
-  <text x="226" y="84" font-size="12" font-weight="bold" fill="#0f172a">D</text>
-  <text x="275" y="84" font-size="12" font-weight="bold" fill="#0f172a">Q</text>
-  <polyline points="245,125 255,113 265,125" fill="none" stroke="#334155" stroke-width="1.8"/>
-  <text x="234" y="36" font-size="12" font-weight="bold" fill="#334155">SDFF 1</text>
+  <!-- Inactive Comb Logic -->
+  <rect x="335" y="56" width="98" height="42" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="351" y="74" font-size="11" fill="#94a3b8">Combinational</text>
+  <text x="368" y="89" font-size="11" fill="#94a3b8">Logic</text>
 
-  <!-- Comb Logic -->
-  <rect x="330" y="55" width="96" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
-  <text x="346" y="77" font-size="11" font-weight="bold" fill="#92400e">Combinational</text>
-  <text x="362" y="93" font-size="11" font-weight="bold" fill="#92400e">Logic</text>
+  <!-- Q1 -> Comb (Inactive) & SFF2 TD (Active) -->
+  <line x1="279" y1="77" x2="330" y2="77" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-gray)"/>
+  <circle cx="305" cy="77" r="4" fill="#2563eb"/>
+  <polyline points="305,77 305,112 452,112 452,98 475,98" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
 
-  <!-- Q1 to Comb & MUX2 SI -->
-  <line x1="293" y1="80" x2="325" y2="80" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
-  <circle cx="308" cy="80" r="3.5" fill="#2563eb"/>
-  <polyline points="308,80 308,30 442,30 442,60 462,60" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <!-- SFF 2 (Shift) -->
+  <text x="503" y="54" font-size="12.5" font-weight="bold" fill="#1e3a8a">SFF 2</text>
+  <rect x="480" y="60" width="84" height="102" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="488" y="79" font-size="11.5" fill="#94a3b8">D</text>
+  <text x="488" y="102" font-size="12" font-weight="bold" fill="#2563eb">TD</text>
+  <text x="488" y="125" font-size="11.5" font-weight="bold" fill="#dc2626">SEL</text>
+  <polyline points="480,141 489,147 480,153" fill="none" stroke="#334155" stroke-width="1.8"/>
+  <text x="492" y="152" font-size="11.5" font-weight="bold" fill="#334155">CK</text>
+  <text x="513" y="155" font-size="11" fill="#64748b">RB</text>
+  <circle cx="522" cy="166.5" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="545" y="81" font-size="12" font-weight="bold" fill="#2563eb">Q</text>
 
-  <!-- Comb to MUX2 Data -->
-  <line x1="426" y1="80" x2="462" y2="98" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- Comb -> SFF2 D (Inactive) -->
+  <line x1="433" y1="75" x2="475" y2="75" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-gray)"/>
 
-  <!-- MUX 2 -->
-  <polygon points="467,45 499,58 499,102 467,115" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
-  <text x="474" y="68" font-size="10" font-weight="bold" fill="#0369a1">1</text>
-  <text x="474" y="102" font-size="10" font-weight="bold" fill="#0369a1">0</text>
-  <line x1="499" y1="80" x2="529" y2="80" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- Active Q2 -> SO -->
+  <line x1="564" y1="77" x2="625" y2="77" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <text x="633" y="81" font-size="13" font-weight="bold" fill="#2563eb">SO (Scan Out)</text>
 
-  <!-- DFF 2 -->
-  <rect x="534" y="45" width="76" height="80" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
-  <text x="543" y="84" font-size="12" font-weight="bold" fill="#0f172a">D</text>
-  <text x="592" y="84" font-size="12" font-weight="bold" fill="#0f172a">Q</text>
-  <polyline points="562,125 572,113 582,125" fill="none" stroke="#334155" stroke-width="1.8"/>
-  <text x="551" y="36" font-size="12" font-weight="bold" fill="#334155">SDFF 2</text>
-
-  <!-- SO Output -->
-  <line x1="610" y1="80" x2="655" y2="80" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
-  <text x="662" y="84" font-size="13" font-weight="bold" fill="#2563eb">SO (Scan Out)</text>
-
-  <!-- SE Control Line -->
-  <text x="20" y="156" font-size="13" font-weight="bold" fill="#dc2626">SE (Scan Enable)</text>
-  <polyline points="135,152 166,152 166,113" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow)"/>
-  <polyline points="166,152 483,152 483,113" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <!-- SE = 1 Control Line -->
+  <text x="22" y="196" font-size="12.5" font-weight="bold" fill="#dc2626">SE = 1 (Shift)</text>
+  <polyline points="118,192 172,192 172,121 190,121" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <circle cx="172" cy="192" r="3" fill="#dc2626"/>
+  <polyline points="172,192 460,192 460,121 475,121" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
 
   <!-- CLK Control Line -->
-  <text x="20" y="186" font-size="13" font-weight="bold" fill="#334155">CLK (Scan Clock)</text>
-  <polyline points="135,182 255,182 255,130" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
-  <polyline points="255,182 572,182 572,130" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="22" y="220" font-size="12.5" font-weight="bold" fill="#334155">CLK (Pulse)</text>
+  <polyline points="118,216 158,216 158,147 190,147" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-dark)"/>
+  <circle cx="158" cy="216" r="3" fill="#334155"/>
+  <polyline points="158,216 446,216 446,147 475,147" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-dark)"/>
+
+
+  <!-- ==================== 2. CAPTURE MODE (SE = 0) ==================== -->
+  <rect x="4" y="254" width="752" height="234" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+  <rect x="18" y="264" width="275" height="24" rx="5" fill="#059669"/>
+  <text x="28" y="280" font-size="12.5" font-weight="bold" fill="#ffffff">2. Capture Mode（SE = 0）：正常邏輯擷取</text>
+  <text x="305" y="280" font-size="12" fill="#065f46">SEL 切回 D 腳位，打 1 個 Clock 擷取組合邏輯運算結果</text>
+
+  <!-- SFF 1 (Capture) -->
+  <text x="218" y="304" font-size="12.5" font-weight="bold" fill="#064e3b">SFF 1</text>
+  <rect x="195" y="310" width="84" height="102" rx="4" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+  <text x="203" y="329" font-size="12" font-weight="bold" fill="#059669">D</text>
+  <text x="203" y="352" font-size="11.5" fill="#94a3b8">TD</text>
+  <text x="203" y="375" font-size="11.5" font-weight="bold" fill="#059669">SEL</text>
+  <polyline points="195,391 204,397 195,403" fill="none" stroke="#334155" stroke-width="1.8"/>
+  <text x="207" y="402" font-size="11.5" font-weight="bold" fill="#334155">CK</text>
+  <text x="228" y="405" font-size="11" fill="#64748b">RB</text>
+  <circle cx="237" cy="416.5" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="260" y="331" font-size="12" font-weight="bold" fill="#059669">Q</text>
+
+  <!-- Active Data_1 -> D -->
+  <text x="108" y="329" font-size="12" font-weight="bold" fill="#059669">Data_1</text>
+  <line x1="154" y1="325" x2="190" y2="325" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Inactive SI -> TD -->
+  <text x="22" y="352" font-size="12" fill="#94a3b8">SI (Scan In)</text>
+  <line x1="98" y1="348" x2="190" y2="348" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-gray)"/>
+
+  <!-- Active Comb Logic -->
+  <rect x="335" y="306" width="98" height="42" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="351" y="324" font-size="11" font-weight="bold" fill="#92400e">Combinational</text>
+  <text x="368" y="339" font-size="11" font-weight="bold" fill="#92400e">Logic</text>
+
+  <!-- Q1 -> Comb (Active) & SFF2 TD (Inactive) -->
+  <line x1="279" y1="327" x2="330" y2="327" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <polyline points="305,327 305,362 452,362 452,348 475,348" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-gray)"/>
+
+  <!-- SFF 2 (Capture) -->
+  <text x="503" y="304" font-size="12.5" font-weight="bold" fill="#064e3b">SFF 2</text>
+  <rect x="480" y="310" width="84" height="102" rx="4" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+  <text x="488" y="329" font-size="12" font-weight="bold" fill="#059669">D</text>
+  <text x="488" y="352" font-size="11.5" fill="#94a3b8">TD</text>
+  <text x="488" y="375" font-size="11.5" font-weight="bold" fill="#059669">SEL</text>
+  <polyline points="480,391 489,397 480,403" fill="none" stroke="#334155" stroke-width="1.8"/>
+  <text x="492" y="402" font-size="11.5" font-weight="bold" fill="#334155">CK</text>
+  <text x="513" y="405" font-size="11" fill="#64748b">RB</text>
+  <circle cx="522" cy="416.5" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="545" y="331" font-size="12" font-weight="bold" fill="#059669">Q</text>
+
+  <!-- Active Comb -> SFF2 D -->
+  <line x1="433" y1="325" x2="475" y2="325" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+  <!-- Q2 -> SO (Inactive during capture) -->
+  <line x1="564" y1="327" x2="625" y2="327" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-gray)"/>
+  <text x="633" y="331" font-size="12" fill="#94a3b8">SO (Scan Out)</text>
+
+  <!-- SE = 0 Control Line -->
+  <text x="22" y="446" font-size="12.5" font-weight="bold" fill="#059669">SE = 0 (Capture)</text>
+  <polyline points="132,442 172,442 172,371 190,371" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+  <circle cx="172" cy="442" r="3" fill="#059669"/>
+  <polyline points="172,442 460,442 460,371 475,371" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)"/>
+
+  <!-- CLK Control Line -->
+  <text x="22" y="470" font-size="12.5" font-weight="bold" fill="#334155">CLK (1 Cycle)</text>
+  <polyline points="132,466 158,466 158,397 190,397" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-dark)"/>
+  <circle cx="158" cy="466" r="3" fill="#334155"/>
+  <polyline points="158,466 446,466 446,397 475,397" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow-dark)"/>
 </svg>
 </div>
+
+* **完整測試運作三步驟（Shift → Capture → Shift）：**
+  1. **Shift-In（`SE = 1`）：** `SEL` 選擇 `TD`（Test Data）輸入端，機台由 `SI` 連續打入 $N$ 個 Clock，將測試向量序列移入所有 SFF 中。
+  2. **Capture（`SE = 0`）：** `SEL` 切回正常資料端 `D`，給定 Primary Input 訊號後打 **1 個 Clock**，讓各級 SFF 擷取組合邏輯的實際運算結果。
+  3. **Shift-Out（`SE = 1`）：** 再次將 `SE` 切回 `1`，連續打入 $N$ 個 Clock，將方才擷取到的結果由 `SO` 依序移出並與預期值比對（同時可流水線式移入下一組測試向量）。
 
 * **新增之三組測試腳位（Test Pins）：**
   * **`SI`（Scan Data In）：** 測試向量（Test Pattern）序列移入的輸入端。
