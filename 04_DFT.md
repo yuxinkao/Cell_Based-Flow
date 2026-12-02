@@ -18,7 +18,7 @@ nav_order: 5
 
 ### 1.2 Scan Chain（掃描鏈）運作原理
 
-在標準數位設計中，內部的正反器（Flip-Flop）層層相連，外部腳位無法直接控制或觀察深層暫存器的狀態。**Scan Chain** 透過將電路中的一般 D Flip-Flop 替換為 **Scan Flip-Flop（SDFF，在輸入端多加一顆多工器 MUX）**，並將所有正反器串接成一條長移位暫存器（Shift Register），實現內部節點的可控制性（Controllability）與可觀察性（Observability）：
+在標準數位設計中，內部的 Flip-Flop 層層相連，外部腳位無法直接控制或觀察深層暫存器的狀態。**Scan Chain** 透過將電路中的一般 D Flip-Flop 替換為 **Scan Flip-Flop**，並將所有 Flip-Flop 串接成一條或多條，讓測試機台能直接從 `SI` 灌入 Pattern 做測試（**可控制性，Controllability**），並從 `SO` 讀出內部運算結果（**可觀察性，Observability**）：
 
 <div style="text-align: center; margin: 24px 0;">
 <svg width="100%" height="210" viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" style="max-width: 760px; font-family: sans-serif;">
