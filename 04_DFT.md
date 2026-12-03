@@ -186,10 +186,6 @@ nav_order: 5
   2. **Capture（`SE = 0`）：** `SEL` 切回正常資料端 `D`，打 **1 個 Clock** 讓資料跑過組合邏輯電路，並將運算結果存進各級 Scan FF 中。
   3. **Shift-Out（`SE = 1`）：** 再次將 `SE` 切回 `1`，連續打入 N 個 Clock，將擷取結果由 `SO` 依序移出並與預期值比對（同時可流水線式移入下一組測試 Pattern）。
 
-<div style="background-color: #fef2f2; border-left: 5px solid #dc2626; color: #991b1b; padding: 14px 18px; border-radius: 6px; margin: 20px 0;">
-  <strong>進度提醒：</strong> 目前完成到這裡。
-</div>
-
 ---
 
 ## 2. 上機實作步驟
@@ -197,13 +193,8 @@ nav_order: 5
 ### 2.1 工作目錄結構
 
 <div class="ws-path">
-~/202612VLSI/DFT/<br>
-├── rundft &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 啟動 DFT Compiler 之執行腳本<br>
-├── script/<br>
-│ &nbsp;&nbsp;└── dft.tcl &nbsp;&nbsp;&nbsp;# DFT Scan Chain 設定與插入控制腳本<br>
-├── log/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 存放工具執行紀錄 (dft.log)<br>
-├── report/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 存放 DFT DRC 檢查、Scan DEF 與測試協定檔 (.spf)<br>
-└── output/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# 存放插入 Scan Chain 後之網表 (*_scan.v) 與延遲檔 (.sdf)
+<strong>DFT 執行目錄：</strong> <code>~/202612VLSI/DFT/</code><br>
+<strong>說明：</strong> 本章節所需的執行腳本（<code>rundft</code>）與測試插入控制腳本（<code>dft.tcl</code>）皆已預先配置於 <code>DFT</code> 資料夾中；邏輯合成後的 Netlist 檔（<code>chip_syn.v</code>）則直接由 <code>../dc/output/</code> 目錄讀取。
 </div>
 
 ### 2.2 執行指令與結果確認
