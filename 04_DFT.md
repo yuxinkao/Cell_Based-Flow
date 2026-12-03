@@ -258,7 +258,7 @@ source rundft
 > **關於本教學腳本的適用範圍**
 > * **教學目的：** 本網頁內容僅聚焦於可測試性設計（DFT）的入門觀念與基本流程串接，**核心目標在於讓大家理解 Scan In（SI）、Scan Out（SO）與 Scan Enable（SE）等訊號的個別功用與運作原理**。
 > * **實作差異：** 範例中的測試架構與腳本設定經過高度簡化，**無法直接滿足實際晶片下線（Tape-out）的測試品質與簽核（Sign-off）要求**。
-> * **進階調整：** 實際執行設計專案時，請依據 Chip 架構與測試機台規範，自行查閱相關 **DFT Compiler Manpage** 與 **PDK Datasheet**，針對 **Fault Coverage**、**Scan Chain 串接規則**  與 DRC 檢查等項目，對 Tcl Script 進行客製化新增與修改。
+> * **進階調整：** 實際執行設計專案時，請依據 Chip 架構與測試機台規範，自行查閱相關資料，針對 **Fault Coverage**、**Scan Chain 串接規則**  與 DRC 檢查等項目，對 Tcl Script 進行客製化新增與修改。
 
 ## 4. 後續銜接：ATPG 產生測試 Pattern 與機台驗證
 
