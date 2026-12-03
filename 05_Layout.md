@@ -46,9 +46,9 @@ nav_order: 6
 
 1. **Design Setup：** 建立 Milkyway Library 並掛載製程檔、TLU+ 與 Cell Library，吃進 DFT 後的 Netlist 與 `.sdc` 完成 Link。
 2. **Floorplan & Power Plan：** 設定 Core 面積與長寬比、擺放四周 **IO Pad**，並鋪設 **Power Ring** 與 **Power Strap** 建立供電網路。
-3. **Placement：** 將 Standard Cell 擺放至 Core 內的 Row 上，同步執行 **Scan Chain Reordering** 縮短繞線長度。
-4. **CTS（Clock Tree Synthesis）：** 建立平衡的 Clock Tree 以壓低 **Clock Skew**，並開始修正 Hold Time Violation。
-5. **Routing：** 完成所有 Signal Net 的 Metal 實體繞線，並進行 Post-Route Timing 與 DRC 優化。
+3. **Placement：** 將 Standard Cell 擺放至 Core 內的 Row 上。
+4. **CTS（Clock Tree Synthesis）：** 建立平衡的 Clock Tree ，並開始修正 Hold Time Violation。
+5. **Routing：** 完成所有 Signal Net 的 Metal 實體繞線。
 6. **DFM & Stream Out：** 填入 **Filler Cell**、加上 **Bond Pad**，最後輸出交付 Foundry 的 **GDSII** 檔與 Post-Layout Netlist / `.sdf`。
 
 > **上機提醒：** 執行 `source runICC` 前，須先開啟 `runICC` 與 `script` 資料夾內的相關腳本及設定檔（包含 `01_Design_setup.tcl`、`02_Design_planning.tcl`、`create_phy_cell.tcl`、`io.tdf`、`03_Placement.tcl`、`add_tie.tcl`、`04_cts.tcl`、`05_route.tcl`、`06_dfm.tcl` 與 `07_output.tcl`），將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
