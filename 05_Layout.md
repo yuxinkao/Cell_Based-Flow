@@ -67,13 +67,24 @@ nav_order: 6
 > * **進階調整：** 實際執行設計專案時，請依據 Chip 規模、時脈架構與製程規範，自行查閱相關資料，對 Tcl Script 進行客製化新增與修改。
 
 ### 前置動作：開啟終端機並啟動 ICC GUI
-請切換至 `~/202612VLSI/APR` 目錄，開啟 C Shell（`csh`）透過 `menu` 載入 **Synopsys IC Compiler（ICC）**，並執行 `source runICC` 開啟 ICC 視窗：
+#### 步驟一：於 ICC 資料夾開啟終端機並載入 EDA 環境
+請切換至 `~/202612VLSI/ICC` 目錄，開啟 C Shell（`csh`）並透過 `menu` 選擇載入 **Synopsys IC Compiler（ICC）**：
 
 ```csh
 csh
 menu
+```
+
+#### 步驟二：啟動 ICC 圖形介面（`source runICC`）
+載入 IC Compiler 環境後，確認目錄內已包含 `runICC`（可用 `ls -la` 檢視），接著執行 `source runICC` 開啟 ICC GUI 視窗：
+
+```csh
 source runICC
 ```
+
+* `runICC` 說明：
+  * `icc_shell -gui`：啟動 IC Compiler 並開啟圖形介面（GUI），方便在每個 APR 階段即時觀察 Layout 變化。
+  * `| tee -i .../log/icc.log`：將終端機輸出的所有執行訊息同步寫入 `log` 資料夾下的 `icc.log` 中，方便後續檢視 `Error` 與 `Warning`。
 
 進入 `icc_shell` 並開啟圖形介面後，請依序在終端機（或 GUI 下方的指令列）逐一 `source` 各階段腳本，每完成一步確認無 `Error` 且版圖顯示正常後，再進行下一個階段：
 
