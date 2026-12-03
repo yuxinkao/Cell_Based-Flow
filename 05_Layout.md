@@ -53,6 +53,12 @@ nav_order: 6
 
 > **上機提醒：** 執行 `source runICC` 前，須先開啟 `runICC` 與 `script` 資料夾內的相關腳本及設定檔（包含 `01_Design_setup.tcl`、`02_Design_planning.tcl`、`create_phy_cell.tcl`、`io.tdf`、`03_Placement.tcl`、`add_tie.tcl`、`04_cts.tcl`、`05_route.tcl`、`06_dfm.tcl` 與 `07_output.tcl`），將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
 
+{: .warning }
+> **關於本教學腳本的適用範圍**
+> * **教學目的：** 本網頁內容僅聚焦於 Physical Design 的入門觀念與基本流程（包含基礎 Floorplan、Placement、CTS 與 Routing 示範）。
+> * **實作差異：** 範例中的參數設定經過高度簡化，**無法直接滿足實際晶片下線（Tape-out）的 PPA 與簽核（Sign-off）要求**。
+> * **進階調整：** 實際執行設計專案時，請依據 Chip 規模、時脈架構與製程規範，自行查閱相關資料，對 Tcl Script 進行客製化新增與修改。
+
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
   <a href="{{ '/06_Physical Verification.html' | relative_url }}" class="next-chapter-btn">
