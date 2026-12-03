@@ -215,6 +215,8 @@ source rundft
   * `-f .../script/dft.tcl`：自動讀取 `script` 資料夾內的 `dft.tcl` 依序執行。
   * `| tee -i .../log/dft.log`：將終端機輸出的所有執行訊息同步寫入 `log` 資料夾下的 `dft.log` 中，方便執行完成後檢視 `Error` 與 `Warning`。
 
+> **上機提醒：** 執行 `source rundft` 前，須先開啟 `rundft`、 `script` 資料夾內的 `dft.tcl` 檔案，將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
+
 ### 步驟三：檢查執行紀錄（`log/dft.log`）
 執行完成後，請開啟 `log/dft.log` 確認以下項目，確保 Scan Chain 插入成功且無錯誤發生：
 * **確認無 `Error` 訊息：** 搜尋並檢查檔內是否有 `Error`，確認掃描用的 Clock、Reset 與測試腳位皆正常受控。
