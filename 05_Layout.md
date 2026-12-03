@@ -53,11 +53,125 @@ nav_order: 6
 
 > **上機提醒：** 執行 `source runICC` 前，須先開啟 `runICC` 與 `script` 資料夾內的相關腳本及設定檔（包含 `01_Design_setup.tcl`、`02_Design_planning.tcl`、`create_phy_cell.tcl`、`io.tdf`、`03_Placement.tcl`、`add_tie.tcl`、`04_cts.tcl`、`05_route.tcl`、`06_dfm.tcl` 與 `07_output.tcl`），將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
 
+## 2. 上機實作與各階段指令說明
+
+<div class="ws-path">
+<strong>APR 執行目錄：</strong> <code>~/202612VLSI/ICC/</code><br>
+<strong>說明：</strong> 本章節所需的腳本（<code>runICC</code>）與各階段 Tcl <code>01_Design_setup.tcl</code> ~ <code>07_output.tcl</code>、<code>io.tdf</code> 等皆已預先配置於 <code>ICC</code> 資料夾中；輸入之 Gate-Level Netlist 與 <code>.sdc</code> 則直接由 <code>../DFT/</code> 對應目錄讀取。
+</div>
+
 {: .warning }
 > **關於本教學腳本的適用範圍**
 > * **教學目的：** 本網頁內容僅聚焦於 Physical Design 的入門觀念與基本流程（包含基礎 Floorplan、Placement、CTS 與 Routing 示範）。
 > * **實作差異：** 範例中的參數設定經過高度簡化，**無法直接滿足實際晶片下線（Tape-out）的 PPA 與簽核（Sign-off）要求**。
 > * **進階調整：** 實際執行設計專案時，請依據 Chip 規模、時脈架構與製程規範，自行查閱相關資料，對 Tcl Script 進行客製化新增與修改。
+
+### 前置動作：開啟終端機並啟動 ICC GUI
+請切換至 `~/202612VLSI/APR` 目錄，開啟 C Shell（`csh`）透過 `menu` 載入 **Synopsys IC Compiler（ICC）**，並執行 `source runICC` 開啟 ICC 視窗：
+
+```csh
+csh
+menu
+source runICC
+```
+
+進入 `icc_shell` 並開啟圖形介面後，請依序在終端機（或 GUI 下方的指令列）逐一 `source` 各階段腳本，每完成一步確認無 `Error` 且版圖顯示正常後，再進行下一個階段：
+
+---
+
+### 階段一：`01_Design_setup.tcl`（環境建置與讀檔）
+
+1. **執行指令：**
+   ```tcl
+   source ./script/01_Design_setup.tcl
+   ```
+2. **核心指令說明：**
+   * `create_mw_lib`：建立 **Milkyway Library**，並掛載製程 Tech File（`.tf`）以及 Core、IO Pad 與 Bond Pad 的 FRAM View 參考庫。
+   * `read_verilog` / `current_design` / `link`：吃進 DFT 後的 Gate-Level Netlist（`.v`），指定 Top Module 並將所有 Sub-module 與 Cell Library 連結（Link）起來。
+   * `set_tlu_plus_files`：掛載 Worst-Case（`rcmax`）與 Best-Case（`rcmin`）的 **TLU+** 寄生參數模型與 Layer Mapping 檔（`.map`）。
+   * `read_sdc`：讀入修改後的 `.sdc` 檔，建立 Clock 與 I/O Timing 限制。
+3. **結果確認：** 確認終端機無 `Error`、Design 成功 Link 且順利儲存 `design_setup` CEL。
+
+---
+
+### 階段二：`02_Design_planning.tcl`（Floorplan 與 Power Plan）
+
+1. **執行指令：**
+   ```tcl
+   source ./script/02_Design_planning.tcl
+   ```
+2. **核心指令說明：**
+   * `read_pin_pad_physical_constraints`（讀取 `io.tdf`）：依據 `io.tdf` 定義的上下左右順序與間距，固定四周 **IO Pad** 與 Corner Pad 的位置。
+   * `create_floorplan`：設定 Core 面積使用率（Utilization）、長寬比（Aspect Ratio）以及 Core 到 IO Pad 之間的邊界距離。
+   * `source create_phy_cell.tcl`：在晶片四角與 IO Pad 之間填入 **Corner Cell** 與 **IO Filler**，確保 Pad Ring 的電源軌連續導通。
+   * `create_rectangular_rings` / `create_power_straps`：在 Core 外圍鋪設 `VDD` / `VSS` **Power Ring**，並於 Core 內部拉出 **Power Strap**，避免全晶片 IR Drop 過大。
+   * `preroute_standard_cells`：將每列 Standard Cell Row 的 `VDD` / `VSS` Followpin 連接至兩側的 Power Ring，完成基礎 Power Net。
+3. **結果確認：** 觀察 GUI 畫面，確認四周 IO Pad 排列整齊、Core 位於中央，且 `VDD` / `VSS` Power Ring 與橫跨 Core 的 Power Strap 皆已鋪設完成。
+
+---
+
+### 階段三：`03_Placement.tcl`（標準元件擺放與 Tie Cell 插入）
+
+1. **執行指令：**
+   ```tcl
+   source ./script/03_Placement.tcl
+   ```
+2. **核心指令說明：**
+   * `place_opt`：執行 Timing-Driven 與 Congestion-Driven 的自動化元件擺放，將所有 Standard Cell 對齊至 Core 內的 Row 上，並執行 **Scan Chain Reordering** 縮短掃描鏈繞線長度。
+   * `source add_tie.tcl`（`add_tie_cells`）：在需要固定接 `1'b1` 或 `1'b0` 的輸入端旁插入 **Tie-High / Tie-Low Cell**，避免閘極直接連接電源軌造成 ESD 損壞。
+3. **結果確認：** 觀察 GUI 中 Core 區域已填滿緊密排列的 Standard Cell，且報告中無嚴重繞線壅塞（Congestion）。
+
+---
+
+### 階段四：`04_cts.tcl`（Clock Tree Synthesis 時脈樹合成）
+
+1. **執行指令：**
+   ```tcl
+   source ./script/04_cts.tcl
+   ```
+2. **核心指令說明：**
+   * `set_clock_tree_options`：設定 Clock Tree 允許使用的 Clock Buffer / Inverter 型號，以及目標 **Clock Skew** 與最大 Transition Time 限制。
+   * `clock_opt`：從 Clock Root 自動長出平衡的 Clock Tree 結構（CTS），並啟動真實 Hold Time 檢查，同步插入 Delay Buffer 修補 Hold Violation。
+3. **結果確認：** 檢視 Clock Tree Report，確認 **Clock Skew** 收斂在規範內，且 Setup / Hold Timing 皆無異常。
+
+---
+
+### 階段五：`05_route.tcl`（實體繞線與優化）
+
+1. **執行指令：**
+   ```tcl
+   source ./script/05_route.tcl
+   ```
+2. **核心指令說明：**
+   * `route_opt`：依序執行 **Global Route**、**Track Assign** 與 **Detail Route**，完成全晶片所有 Signal Net 的 Metal 實體連接，並依據真實繞線寄生參數（Post-Route RC）修補剩餘的 Timing 與 DRC 違規。
+3. **結果確認：** 觀察 GUI 畫面中所有金屬線層（Metal 1 ~ Metal 6）已完整連通，無未繞線（Open Net）殘留。
+
+---
+
+### 階段六：`06_dfm.tcl`（可製造性設計與 Bond Pad 連接）
+
+1. **執行指令：**
+   ```tcl
+   source ./script/06_dfm.tcl
+   ```
+2. **核心指令說明：**
+   * `insert_stdcell_filler`：在 Core 內所有空白處填入 **Filler Cell**，使 N-Well 與電源軌保持完整連續，滿足晶圓代工廠的製程密度規範。
+   * `create_bond_pads`（或 Bond Pad 擺放腳本）：在四周 IO Pad 外側對應位置擺放 **Bond Pad**（打線墊），供後續封裝廠進行打線（Wire Bonding）。
+3. **結果確認：** 確認 Core 內已無空白間隙，且四周 IO Pad 外圈皆已正確掛上 Bond Pad。
+
+---
+
+### 階段七：`07_output.tcl`（驗證檢查與檔案輸出）
+
+1. **執行指令：**
+   ```tcl
+   source ./script/07_output.tcl
+   ```
+2. **核心指令說明：**
+   * `verify_zrt_route` / `verify_lvs`：執行最終繞線 DRC 與實體連接性（LVS）快速檢查，確認無 Short 或 Open 違規。
+   * `write_stream`：匯出最終實體版圖檔 **GDSII**（`.gds`），供下一章節 Calibre DRC / LVS 驗證與最終 Tape-out 使用。
+   * `write_verilog` / `write_sdf`：輸出 Post-Layout Netlist（`.v`）與標準延遲檔（`.sdf`），供 Post-Layout Gate-Level Simulation 與 STA 使用。
+3. **結果確認：** 確認 `output/` 資料夾內已順利產出 `.gds`、`.v` 與 `.sdf` 檔案，且 Log 檔無 `Error` 訊息，即可關閉 ICC 進入下一章節。
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
