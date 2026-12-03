@@ -45,7 +45,7 @@ nav_order: 6
 </div>
 
 1. **Design Setup：** 建立 Milkyway Library 並掛載製程檔、TLU+ 與 Cell Library，吃進 DFT 後的 Netlist 與 `.sdc` 完成 Link。
-2. **Floorplan & Power Plan：** 設定 Core 面積與長寬比、擺放四周 **IO Pad**，並鋪設 **Power Ring** 與 **Power Strap** 建立供電網路。
+2. **Floorplan & Power Plan：** 設定 Core 面積與長寬比、擺放四周 **IO Pad**，並鋪設 **Power Ring** 與 **Power Strap** 建立 Power Net。
 3. **Placement：** 將 Standard Cell 擺放至 Core 內的 Row 上。
 4. **CTS（Clock Tree Synthesis）：** 建立平衡的 Clock Tree ，並開始修正 Hold Time Violation。
 5. **Routing：** 完成所有 Signal Net 的 Metal 實體繞線。
