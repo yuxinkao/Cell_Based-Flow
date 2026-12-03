@@ -389,7 +389,11 @@ source rundc
    * `write -format verilog` / `write -format ddc` / `write_sdc` / `write_sdf`：依序於 `output/` 資料夾產出 Gate-Level Netlist（`chip_syn.v`）、資料庫檔（`chip_syn.ddc`）、時序約束檔（`chip_syn.sdc`）與延遲檔（`chip_syn.sdf`）。
    * `report_constraint` / `report_area` / `report_timing` / `report_power` / `report_qor`：於 `report/` 資料夾輸出 violation 總表（`violation.rpt`）、面積（`area.rpt`）、Setup / Hold 時序（`timing_max.log`、`timing_min.log`）、功耗（`power.log`）與設計摘要（`CHIP_syn.qor`）。
 
-> **上機提醒：** 本範例提供的 `dc.tcl` 著重於展示 Logic Synthesis 的標準執行流程，方便同學快速跑完合成流程。由於 tcl 為教學使用省略部分設定因此出現 Warning 皆屬正常現象，不影響本範例合成結果；實際進行晶片下線時，仍須依據電路規格與外部介面時序完整補齊各項 Constraints。
+{: .warning }
+> **關於本教學腳本的適用範圍**
+> * **教學目的：** 本網頁內容僅聚焦於邏輯合成（Logic Synthesis）的入門觀念與基本流程串接（包含讀取 RTL、套用基礎時脈限制與產生 Gate-level Netlist 示範）。
+> * **實作差異：** 範例中的 SDC 約束條件（Constraints）與編譯指令經過高度簡化，**無法直接滿足實際晶片下線（Tape-out）的時序收斂（Timing Closure）、面積功耗（PPA）與簽核（Sign-off）要求**。
+> * **進階調整：** 實際執行設計專案時，請依據 Chip 規模與 Cell Library 規範，自行查閱相關資料，對 Tcl Script 與 SDC 檔案進行客製化新增與修改。
 
 ---
 
