@@ -215,11 +215,10 @@ source rundft
   * `-f .../script/dft.tcl`：自動讀取 `script` 資料夾內的 `dft.tcl` 依序執行。
   * `| tee -i .../log/dft.log`：將終端機輸出的所有執行訊息同步寫入 `log` 資料夾下的 `dft.log` 中，方便執行完成後檢視 `Error` 與 `Warning`。
 
-### 步驟三：檢查執行紀錄與輸出檔案
-執行完成後，請依序確認以下項目，確保 Scan Chain 已正確插入且無規則違規：
-* **確認 DRC 零違規：** 開啟 `report/dft_drc_pre` 與 `report/dft_drc`，確認顯示 `Test Design rule checking did not find violations`，確保掃描用的 Clock、Reset 與測試腳位皆受控。
-* **確認 Scan FF 替換成功：** 檢視 `output/adder_chip_scan.v`，確認內部暫存器已由一般 D Flip-Flop 替換為具備 `.SI` 與 `.SE` 腳位的 Scan FF，且首尾已正確串接至 `SI` 與 `SO`。
-* **確認交付檔案齊全：** 確認 `output/` 與 `report/` 中已順利產出後續 Gate-Level Simulation、ATPG 與 APR 所需的 Netlist（`.v`）、延遲檔（`.sdf`）、時序限制檔（`.sdc`）、掃描鏈順序檔（`.def`）與測試協定檔（`.spf`）。
+### 步驟三：檢查執行紀錄（`log/dft.log`）
+執行完成後，請開啟 `log/dft.log` 確認以下項目，確保 Scan Chain 插入成功且無錯誤發生：
+* **確認無 `Error` 訊息：** 搜尋並檢查檔內是否有 `Error`，確認掃描用的 Clock、Reset 與測試腳位皆正常受控。
+* **確認檔案順利輸出：** 確認日誌末尾有正常執行 `write`、`write_sdf`、`write_sdc`、`write_scan_def` 與 `write_test_protocol` 並無報錯中斷。
 
 ---
 
