@@ -10,22 +10,46 @@ nav_order: 6
 
 ### 1.1 APR 六大標準執行階段
 
-完整的 Chip-Level APR 流程依序包含以下六個主要步驟：
+完整的 Chip-Level APR 流程依序分為以下六個階段（詳細指令操作將於後方章節逐一拆解）：
 
-> **Design Setup** ➔ **Floorplan & Power Plan** ➔ **Placement** ➔ **CTS** ➔ **Routing** ➔ **DFM & Stream Out**
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 20px 0; padding: 16px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;">
+  <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
+    <div style="font-weight: bold; color: #1e40af; font-size: 13px;">1. Design Setup</div>
+    <div style="color: #475569; font-size: 11px;">建置環境與讀檔</div>
+  </div>
+  <div style="color: #64748b; font-weight: bold;">➔</div>
+  <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
+    <div style="font-weight: bold; color: #1e40af; font-size: 13px;">2. Floorplan</div>
+    <div style="color: #475569; font-size: 11px;">IO 與 Power Plan</div>
+  </div>
+  <div style="color: #64748b; font-weight: bold;">➔</div>
+  <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
+    <div style="font-weight: bold; color: #1e40af; font-size: 13px;">3. Placement</div>
+    <div style="color: #475569; font-size: 11px;">元件擺放與重排</div>
+  </div>
+  <div style="color: #64748b; font-weight: bold;">➔</div>
+  <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
+    <div style="font-weight: bold; color: #1e40af; font-size: 13px;">4. CTS</div>
+    <div style="color: #475569; font-size: 11px;">長 Clock Tree</div>
+  </div>
+  <div style="color: #64748b; font-weight: bold;">➔</div>
+  <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
+    <div style="font-weight: bold; color: #1e40af; font-size: 13px;">5. Routing</div>
+    <div style="color: #475569; font-size: 11px;">訊號繞線與優化</div>
+  </div>
+  <div style="color: #64748b; font-weight: bold;">➔</div>
+  <div style="background: #ecfdf5; border: 1.5px solid #059669; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
+    <div style="font-weight: bold; color: #065f46; font-size: 13px;">6. DFM &amp; Out</div>
+    <div style="color: #475569; font-size: 11px;">補 Filler 與輸出</div>
+  </div>
+</div>
 
-1. **Design Setup（環境與 Milkyway 建置）：**
-   建立 **Milkyway Library** 並掛載製程 Tech File（`.tf`）、Cell 與 IO Pad 的 FRAM View 以及 RC 寄生參數檔（TLU+），接著吃進 DFT 後的 Netlist 與修改版 `.sdc`，把整個 Design Link 起來。
-2. **Floorplan & Power Plan（平面規劃與電源網路建置）：**
-   決定 Core 面積大小（Utilization）與長寬比（Aspect Ratio），擺放四周的 **IO Pad** 位置，並鋪設圍繞 Core 的 **Power Ring**（`VDD` / `VSS`）與橫跨 Core 的 **Power Strap**，確保全晶片供電穩定、避免 IR Drop 過大。
-3. **Placement（標準元件擺放）：**
-   將數以千計的 Standard Cell 自動擺放至 Core 內的 Row 上，並依據實際實體位置執行 **Scan Chain Reordering**，大幅縮短 Scan Chain 的繞線長度並降低繞線壅塞（Congestion）。
-4. **CTS（Clock Tree Synthesis）：**
-   在所有 Flip-Flop 的 Clock Pin 之間長出 Clock Buffer / Inverter 樹狀結構，把 **Clock Skew** 與 Clock Latency 控制在規格內，並在此階段開始檢查真實的 Hold Time。
-5. **Routing（實體繞線）：**
-   依據 Metal Layer 繞線規則（1P6M）完成所有 Signal Net 的實體連接（Global Route → Track Assign → Detail Route），同步進行 Post-Route Timing Optimization，修掉 Setup / Hold Violation 與繞線 DRC 違規。
-6. **DFM & Stream Out（可製造性處理與版圖輸出）：**
-   填入 **Filler Cell** 補齊空隙使 N-Well 連續、加上 **Bond Pad**（打線墊）與 Antenna Diode 等 DFM 結構，最後輸出交給 Foundry（晶圓代工廠）Tape-out 的 **GDSII** 檔，以及供後續驗證使用的 Post-Layout Netlist（`.v`）與延遲檔（`.sdf`）。
+1. **Design Setup：** 建立 Milkyway Library 並掛載製程檔、TLU+ 與 Cell Library，吃進 DFT 後的 Netlist 與 `.sdc` 完成 Link。
+2. **Floorplan & Power Plan：** 設定 Core 面積與長寬比、擺放四周 **IO Pad**，並鋪設 **Power Ring** 與 **Power Strap** 建立供電網路。
+3. **Placement：** 將 Standard Cell 擺放至 Core 內的 Row 上，同步執行 **Scan Chain Reordering** 縮短繞線長度。
+4. **CTS（Clock Tree Synthesis）：** 建立平衡的 Clock Tree 以壓低 **Clock Skew**，並開始修正 Hold Time Violation。
+5. **Routing：** 完成所有 Signal Net 的 Metal 實體繞線，並進行 Post-Route Timing 與 DRC 優化。
+6. **DFM & Stream Out：** 填入 **Filler Cell**、加上 **Bond Pad**，最後輸出交付 Foundry 的 **GDSII** 檔與 Post-Layout Netlist / `.sdf`。
 
 > **上機提醒：** 執行 `source runICC` 前，須先開啟 `runICC` 與 `script` 資料夾內的相關腳本及設定檔（包含 `01_Design_setup.tcl`、`02_Design_planning.tcl`、`create_phy_cell.tcl`、`io.tdf`、`03_Placement.tcl`、`add_tie.tcl`、`04_cts.tcl`、`05_route.tcl`、`06_dfm.tcl` 與 `07_output.tcl`），將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
 
