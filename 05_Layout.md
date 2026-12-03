@@ -2,7 +2,7 @@
 title: 05. Layout
 nav_order: 6
 ---
-# 05. Layout（APR 實體設計）
+# 05. Layout（APR）
 
 ## 1. 步驟目的與 APR 流程總覽
 
