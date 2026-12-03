@@ -25,7 +25,7 @@ nav_order: 6
   <div style="color: #64748b; font-weight: bold;">➔</div>
   <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
     <div style="font-weight: bold; color: #1e40af; font-size: 13px;">3. Placement</div>
-    <div style="color: #475569; font-size: 11px;">元件擺放與重排</div>
+    <div style="color: #475569; font-size: 11px;">元件擺放</div>
   </div>
   <div style="color: #64748b; font-weight: bold;">➔</div>
   <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 105px;">
