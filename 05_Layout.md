@@ -88,10 +88,6 @@ source runICC
 
 進入 `icc_shell` 並開啟圖形介面後，請依序在終端機（或 GUI 下方的指令列）逐一 `source` 各階段腳本，每完成一步確認無 `Error` 且版圖顯示正常後，再進行下一個階段：
 
-<div style="background-color: #fef2f2; border-left: 5px solid #dc2626; color: #991b1b; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px;">
-  【編輯進度標註】目前寫到這裡，<strong>尚未於工作站實際上機執行驗證</strong>，實際執行時可以補上執行階段 GUI 示意圖。
-</div>
-
 ---
 
 ### 階段一：`01_Design_setup.tcl`（環境建置與讀檔）
@@ -101,11 +97,16 @@ source runICC
    source ./script/01_Design_setup.tcl
    ```
 2. **核心指令說明：**
-   * `create_mw_lib`：建立 **Milkyway Library**，並掛載製程 Tech File（`.tf`）以及 Core、IO Pad 與 Bond Pad 的 FRAM View 參考庫。
-   * `read_verilog` / `current_design` / `link`：吃進 DFT 後的 Gate-Level Netlist（`.v`），指定 Top Module 並將所有 Sub-module 與 Cell Library 連結（Link）起來。
-   * `set_tlu_plus_files`：掛載 Worst-Case（`rcmax`）與 Best-Case（`rcmin`）的 **TLU+** 寄生參數模型與 Layer Mapping 檔（`.map`）。
-   * `read_sdc`：讀入修改後的 `.sdc` 檔，建立 Clock 與 I/O Timing 限制。
-3. **結果確認：** 確認終端機無 `Error`、Design 成功 Link 且順利儲存 `design_setup` CEL。
+   * `create_mw_lib`：建立並開啟名為 `adder_CHIP` 的 **Milkyway Library**，同時掛載製程 Tech File（`.tf`）以及 Core、IO Pad 與 Bond Pad 的 FRAM View Reference Library。
+   * `import_designs`：吃進 DFT 階段產出的 Scan Netlist（`adder_chip_scan.v`），指定 Top Module 為 `adder_CHIP` 並建立初始 `adder_CHIP.CEL`。
+   * `set_tlu_plus_files`：掛載 **TLU+** RC 參數檔（`-max_tluplus`）與 Layer Mapping 檔（`-tech2itf_map`），供後續計算真實繞線 RC Delay。
+   * `read_sdc`：讀入 DFT 後的 Timing Constraint（`adder_chip_scan.sdc`），設定 Clock 與 Timing 條件。
+   * `save_mw_cel`：將完成環境建置的 Design 存為 `adder_CHIP.CEL;1`，並另存一份名為 `design_setup` 的備份（`-as "design_setup"`），方便後續若步驟有誤時可直接開這份重跑。
+3. **結果確認：** 確認 Terminal 無 `Error`、GUI 視窗成功載入 Design（且 Milkyway 目錄下已產生 `design_setup` CEL），即可進入下一階段。
+
+<div style="background-color: #fef2f2; border-left: 5px solid #dc2626; color: #991b1b; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px;">
+  【編輯進度標註】目前寫到這裡，<strong>尚未於工作站實際上機執行驗證</strong>，實際執行時可以補上執行階段 GUI 示意圖。
+</div>
 
 ---
 
