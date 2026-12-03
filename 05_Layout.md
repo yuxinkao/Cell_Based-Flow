@@ -96,7 +96,7 @@ source runICC
    ```tcl
    source ./script/01_Design_setup.tcl
    ```
-2. **核心指令說明：**
+2. **指令說明：**
    * `create_mw_lib`：建立並開啟名為 `adder_CHIP` 的 **Milkyway Library**，同時掛載製程 Tech File（`.tf`）以及 Core、IO Pad 與 Bond Pad 的 FRAM View Reference Library。
    * `import_designs`：吃進 DFT 階段產出的 Scan Netlist（`adder_chip_scan.v`），指定 Top Module 為 `adder_CHIP` 並建立初始 `adder_CHIP.CEL`。
    * `set_tlu_plus_files`：掛載 **TLU+** RC 參數檔（`-max_tluplus`）與 Layer Mapping 檔（`-tech2itf_map`），供後續計算真實繞線 RC Delay。
