@@ -89,7 +89,7 @@ source runICC
 進入 `icc_shell` 並開啟圖形介面後，請依序在終端機（或 GUI 下方的指令列）逐一 `source` 各階段腳本，每完成一步確認無 `Error` 且版圖顯示正常後，再進行下一個階段：
 
 <div style="background-color: #fef2f2; border-left: 5px solid #dc2626; color: #991b1b; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px;">
-  【編輯進度標註】目前寫到這裡，<strong>尚未於工作站實際上機執行驗證</strong>，實際執行時可以附上執行階段 GUI 示意圖。
+  【編輯進度標註】目前寫到這裡，<strong>尚未於工作站實際上機執行驗證</strong>，實際執行時可以補上執行階段 GUI 示意圖。
 </div>
 
 ---
