@@ -77,6 +77,7 @@ nav_order: 6
 6. **DFM & Stream Out（可製造性設計與版圖輸出）：**
    填入 **Filler Cell** 補齊空隙使 N-Well 連續、加上 **Bond Pad**（打線銲墊）與 Antenna Diode 等 DFM 結構，最後輸出交給晶圓代工廠的 **GDSII** 檔，以及供後續驗證使用的 Post-Layout Netlist（`.v`）與延遲檔（`.sdf`）。
 
+> **上機提醒：** 執行 `source runICC` 前，須先開啟 `runICC` 與 `script` 資料夾內的相關腳本及設定檔（包含 `01_Design_setup.tcl`、`02_Design_planning.tcl`、`create_phy_cell.tcl`、`io.tdf`、`03_Placement.tcl`、`add_tie.tcl`、`04_cts.tcl`、`05_route.tcl`、`06_dfm.tcl` 與 `07_output.tcl`），將路徑中含有 `Erica` 的部分皆改為自己的工作站帳號名稱（預設為個人學號）並存檔。
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
