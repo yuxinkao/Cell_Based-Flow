@@ -190,36 +190,36 @@ nav_order: 5
 
 ## 2. 上機實作步驟
 
-### 2.1 工作目錄結構
-
 <div class="ws-path">
 <strong>DFT 執行目錄：</strong> <code>~/202612VLSI/DFT/</code><br>
 <strong>說明：</strong> 本章節所需的執行腳本（<code>rundft</code>）與測試插入控制腳本（<code>dft.tcl</code>）皆已預先配置於 <code>DFT</code> 資料夾中；邏輯合成後的 Netlist 檔（<code>chip_syn.v</code>）則直接由 <code>../dc/output/</code> 目錄讀取。
 </div>
 
-### 2.2 執行指令與結果確認
-
-1. **切換至 DFT 工作目錄並確認檔案結構：**
+### 步驟一：於 DFT 資料夾開啟終端機並載入 EDA 環境
+請切換至 `~/202612VLSI/DFT` 目錄，開啟 C Shell（`csh`）並透過 `menu` 選擇載入 Design Compiler：
 
 ```csh
-cd ~/202612VLSI/DFT
-ls -la
+csh
+menu
 ```
 
-確認 `rundft` 與 `script/dft.tcl` 已存在，且 `log/`、`report/`、`output/` 三個輸出資料夾皆已建立。
-
-2. **執行 DFT Scan Chain 插入流程：**
+### 步驟二：執行 Scan Chain 插入（`source rundft`）
+載入 Design Compiler 環境後，確認目錄內已包含 `rundft`（可用 `ls -la` 檢視），接著直接執行 `source rundft` 啟動自動化 Scan Chain 插入流程：
 
 ```csh
 source rundft
 ```
 
-該腳本會以無圖形介面模式啟動 Design Compiler（`dc_shell-t -no_gui`）讀取 `script/dft.tcl`，並將完整執行過程同步輸出至 `log/dft.log`。
+* `rundft` 執行機制說明：
+  * `dc_shell-t -no_gui`：以純文字介面的 Tcl 模式（Batch Mode）啟動 Design Compiler，不開啟圖形視窗以加快執行速度。
+  * `-f .../script/dft.tcl`：自動讀取 `script` 資料夾內的 `dft.tcl` 依序執行。
+  * `| tee -i .../log/dft.log`：將終端機輸出的所有執行訊息同步寫入 `log` 資料夾下的 `dft.log` 中，方便執行完成後檢視 `Error` 與 `Warning`。
 
-3. **檢查執行紀錄與輸出檔案：**
-   * **確認 DRC 零違規：** 開啟 `report/dft_drc_pre` 與 `report/dft_drc`，確認顯示 `Test Design rule checking did not find violations`，確保時脈、非同步重置與掃描腳位皆受控。
-   * **確認 Scan Cell 替換成功：** 檢視 `output/adder_chip_scan.v`，確認內部暫存器已由一般 DFF 替換為具備 `.SI` 與 `.SE` 腳位的 Scan Flip-Flop，且首尾已正確串接至 `SI` 與 `SO`。
-   * **確認交付檔案齊全：** 確認 `output/` 與 `report/` 中已順利產出後續 Gate-Level 模擬、ATPG 與 APR 所需的網表（`.v`）、延遲檔（`.sdf`）、時序限制檔（`.sdc`）、掃描鏈順序檔（`.def`）與測試協定檔（`.spf`）。
+### 步驟三：檢查執行紀錄與輸出檔案
+執行完成後，請依序確認以下項目，確保 Scan Chain 已正確插入且無規則違規：
+* **確認 DRC 零違規：** 開啟 `report/dft_drc_pre` 與 `report/dft_drc`，確認顯示 `Test Design rule checking did not find violations`，確保掃描用的 Clock、Reset 與測試腳位皆受控。
+* **確認 Scan FF 替換成功：** 檢視 `output/adder_chip_scan.v`，確認內部暫存器已由一般 D Flip-Flop 替換為具備 `.SI` 與 `.SE` 腳位的 Scan FF，且首尾已正確串接至 `SI` 與 `SO`。
+* **確認交付檔案齊全：** 確認 `output/` 與 `report/` 中已順利產出後續 Gate-Level Simulation、ATPG 與 APR 所需的 Netlist（`.v`）、延遲檔（`.sdf`）、時序限制檔（`.sdc`）、掃描鏈順序檔（`.def`）與測試協定檔（`.spf`）。
 
 ---
 
