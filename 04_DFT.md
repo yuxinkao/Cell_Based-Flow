@@ -224,35 +224,50 @@ source rundft
 
 ## 3. `dft.tcl` 測試指令說明
 
-`dft.tcl` 負責控制整個 DFT 流程的讀檔、時脈與環境設定、Scan Chain 組態宣告、DRC 檢查、掃描鏈插入與檔案輸出，以下依腳本實際執行順序說明各區塊指令：
+`dft.tcl` 負責控制整個 DFT 流程的讀檔、時脈與環境設定、Scan Chain 宣告、DRC 檢查、Scan Chain 插入與檔案輸出，以下依腳本實際執行順序說明各區塊指令：
 
 1. **環境路徑設定與讀入合成後 Netlist：**
-   * `set_app_var search_path / target_library / link_library`：設定工作站搜尋路徑，以及 Worst-Case（Max Library）與 Best-Case（Min Library）的 Core 與 IO Pad 標準元件庫（`.db`）。
-   * `read_verilog -netlist`：讀入前級 Logic Synthesis 產出的 Gate-Level Netlist（`.v`）。
-   * `current_design` / `link`：指定 `adder_DFT_CHIP` 為 Top Module，並將所有子模組與 Standard Cell Library 正式連結起來。
+   * `target_library / link_library`：指定 Worst-Case（Max Library）與 Best-Case（Min Library）的 Core 與 IO Pad `.db` 檔。
+   * `read_verilog -netlist`：讀入邏輯合成後的 Gate-Level Netlist（`.v`）。
+   * `current_design` / `link`：指定 `adder_CHIP` 為 Top Module，並將所有 Sub-module 與 Cell Library 連結（Link）起來。
 
-2. **設定時脈、理想網路與外部負載：**
-   * `create_clock`：定義主時脈 `clk` 週期為 `10 ns`（工作週期 50%），作為後續掃描與擷取操作的時序基準。
-   * `set_ideal_network` / `set_dont_touch_network`：將 `clk` 與非同步重置訊號 `arst_n` 設為理想網路並鎖定保護，避免工具在插入 Scan Chain 過程中誤動到 Clock Tree 或 Reset 路徑的緩衝器結構。
-   * `set_load`：設定所有 Output Pin 的外部電容負載（`MAX_LOAD = 80`），模擬晶片接上外部電路板的邊界條件。
+2. **設定 Clock、Ideal Network 與外部 Loading：**
+   * `create_clock`：定義 Clock `clk` 的週期為 `10 ns`（Duty Cycle 50%），作為後續 Shift 與 Capture 操作的 Timing 基準。
+   * `set_ideal_network` / `set_dont_touch_network`：將 `clk` 與 Reset 訊號 `arst_n` 設為 Ideal Network 並鎖定（Don't Touch），避免工具在插入 Scan Chain 的過程中動到 Clock 或 Reset 路徑上的 Buffer 結構。
+   * `set_load`：設定所有 Output Pin 的外部電容 Loading（`MAX_LOAD = 80`），模擬晶片接上外部電路板的邊界條件。
 
 3. **Scan Chain 架構與測試腳位宣告：**
-   * `set_scan_configuration -style multiplexed_flip_flop`：指定採用業界最通用的 MUX-D 型 Scan Flip-Flop（在原 D Flip-Flop 資料輸入端前加入多工器，由 `SE` 切換資料來源）。
-   * `set_dft_signal -view existing_dft`：宣告電路中既有的控制訊號——將 `clk` 設為 `ScanClock`（`-timing {4.5 5.5}` 設定為符合 Return-to-Zero 規範的測試脈衝，於 `4.5 ns` 升緣觸發、`5.5 ns` 降緣歸零）；將 `arst_n` 設為低態有效（`-active_state 0`）的 `Reset`，確保移位測試期間重置訊號維持非致能狀態。
-   * `set_scan_state test_ready`：告知工具目前讀入的網表已完成邏輯合成、尚未包含掃描鏈，後續需由工具自動替換一般 Flip-Flop。
-   * `set_dft_signal -view spec`：宣告新增的三組測試腳位角色，分別將 `SI` 設為 `ScanDataIn`、`SO` 設為 `ScanDataOut`、`SE` 設為 `ScanEnable`。
-   * `set_scan_configuration` / `set_scan_path`：設定全晶片串接為 `1` 條掃描鏈（`-chain_count 1`），指定 `chain1` 由 `SI` 進、`SO` 出，並加上 `-clock_mixing no_mix` 禁止不同時脈域的 Flip-Flop 混串在同一條鏈上，避免 Clock Skew 造成移位錯誤。
+   * `set_scan_configuration -style multiplexed_flip_flop`：指定 Scan Flip-Flop（類似於在原本的 D Flip-Flop 輸入端前加上 MUX，由 `SE` 切換資料來源）。
+   * `set_dft_signal -view existing_dft`：宣告電路中既有的控制訊號——將 `clk` 設為 `ScanClock`（`-timing {4.5 5.5}` 設定於 `4.5 ns` Rising Edge 觸發、`5.5 ns` 降回 `0`）；將 `arst_n` 設為 Active-Low（`-active_state 0`）的 `Reset`，確保 Shift 期間 Reset 訊號維持在非觸發狀態（維持 `1`）。
+   * `set_scan_state test_ready`：告訴工具目前讀入的 Netlist 已完成邏輯合成、尚未接上 Scan Chain，後續需由工具自動替換一般 Flip-Flop。
+   * `set_dft_signal -view spec`：宣告新增的三組測試腳位，分別將 `SI` 設為 `ScanDataIn`、`SO` 設為 `ScanDataOut`、`SE` 設為 `ScanEnable`。
+   * `set_scan_configuration` / `set_scan_path`：設定全晶片串成 `1` 條 Scan Chain（`-chain_count 1`），指定 `chain1` 由 `SI` 進、`SO` 出。
 
-4. **建立測試協定、DRC 檢查與插入 Scan Chain：**
-   * `create_test_protocol` / `dft_drc`：依據前述腳位宣告建立測試協定，並在插入掃描鏈前先執行一次 Design Rule Check（輸出至 `dft_drc_pre`），確認無時脈或重置可控性違規。
-   * `compile -scan`：執行 Scan-Aware 編譯，將電路中的一般 D Flip-Flop 正式替換為具備 `TD` 與 `SEL` 腳位的 Scan FF。
-   * `preview_dft` / `insert_dft`：先預覽掃描鏈的串接順序與結構，確認無誤後正式將所有 Scan FF 首尾串接成完整的 Scan Chain，並再次執行 `dft_drc` 驗證插入後的電路完全符合可測性規範。
+4. **建立 Test Protocol、DRC 檢查與插入 Scan Chain：**
+   * `create_test_protocol` / `dft_drc`：依據前述腳位宣告建立 Test Protocol，並在插入 Scan Chain 前先跑一次 DFT DRC（輸出至 `dft_drc_pre`），確認 `clk` 與 `arst_n` 皆正常受控、沒有違規（Violation）。
+   * `compile -scan`：執行 Scan-Aware 編譯，將電路中的一般 D Flip-Flop 替換為具備 `TD` 與 `SEL` 腳位的 Scan FF。
+   * `preview_dft` / `insert_dft`：先預覽 Scan Chain 的串接順序與結構，確認無誤後正式將所有 Scan FF 首尾串接成完整的 Scan Chain，並再次執行 `dft_drc` 驗證插入後的電路沒有任何 DRC 違規。
 
-5. **輸出 Scan Netlist 與後端／測試交付檔案：**
-   * `write -format verilog` / `write_sdf`：輸出加入 Scan Chain 後的 Gate-Level Netlist（`adder_chip_scan.v`）與標準延遲檔（`adder_chip_scan.sdf`），供 Post-DFT Gate-Level Simulation 與後續 APR 使用。
-   * `write_sdc`：匯出更新後的時序限制檔（`.sdc`），提供後端實體繞線階段進行時序分析。
-   * `write_scan_def`：匯出記錄 Scan Chain 元件連接順序的 SCANDEF 檔（`.def`），讓 APR 工具能依據實際擺放位置執行 **Scan Chain Reordering** 以縮短繞線長度。
-   * `write_test_protocol`：匯出 STIL 格式的測試協定檔（`.spf`），可直接匯入 ATPG 工具自動產生高涵蓋率的測試 Pattern 供機台測試使用。
+5. **輸出 Scan Netlist 與後端／測試相關檔案：**
+   * `write -format verilog` / `write_sdf`：輸出加入 Scan Chain 後的 Gate-Level Netlist（`adder_chip_scan.v`）與延遲資訊檔（`adder_chip_scan.sdf`），供 Post-DFT Gate-Level Simulation 與後續 APR 使用。
+   * `write_sdc`：匯出更新後的時序限制檔（`.sdc`），提供後端 APR 階段做 Timing Analysis。
+   * `write_scan_def`：匯出記錄 Scan Chain 元件連接順序的 SCANDEF 檔（`.def`）。
+   * `write_test_protocol`：匯出 STIL 格式的測試設定檔（`.spf`），可直接匯入 ATPG 工具自動產生高涵蓋率的測試 Pattern 供機台測試使用。
+
+{: .warning }
+> **關於本教學腳本的適用範圍**
+> * **教學目的：** 本網頁內容僅聚焦於可測試性設計（DFT）的入門觀念與基本流程串接，**核心目標在於讓大家理解 Scan In（SI）、Scan Out（SO）與 Scan Enable（SE）等訊號的個別功用與運作原理**。
+> * **實作差異：** 範例中的測試架構與腳本設定經過高度簡化，**無法直接滿足實際晶片下線（Tape-out）的測試品質與簽核（Sign-off）要求**。
+> * **進階調整：** 實際執行設計專案時，請依據 Chip 架構與測試機台規範，自行查閱相關 **DFT Compiler Manpage** 與 **PDK Datasheet**，針對 **Fault Coverage**、**Scan Chain 串接規則**  與 DRC 檢查等項目，對 Tcl Script 進行客製化新增與修改。
+
+## 4. 後續銜接：ATPG 產生測試 Pattern 與機台驗證
+
+> **課程範圍提醒：** 本次教學實作僅進行至 DFT Scan Chain 插入為止，以下 ATPG 產 Pattern 與上機台驗證屬於後續測試流程概念補充，本次課程不會實際操作。
+
+完成 DFT Scan Chain 插入並取得含掃描鏈的 Gate-Level Netlist（`adder_chip_scan.v`）與測試設定檔（`.spf`）後，下一步會進入 **ATPG（Automatic Test Pattern Generation）** 階段：
+
+* **透過 Synopsys TetraMAX 產生 Pattern：** 將 Scan Netlist、Cell Library（`.v`）與 `.spf` 檔匯入 **TetraMAX**，針對 Stuck-at Fault（或 Transition Fault）模型自動運算並產生高錯誤涵蓋率（Fault Coverage）的測試向量，輸出成標準 **STIL（`.stil`）** 格式。
+* **轉檔並送入 Advantest V93000 測試：** 晶片下線封裝完成後，將 TetraMAX 產出的 STIL Pattern 透過機台轉換工具轉為 V93000 可讀取的測試檔，即可在 **Advantest V93000** 機台上執行 `SI` 灌入與 `SO` 波形比對，快速篩檢出晶片內部的製程瑕疵。
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
