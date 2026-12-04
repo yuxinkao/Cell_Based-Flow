@@ -147,10 +147,13 @@ source runICC
    ```tcl
    source ./script/04_cts.tcl
    ```
-2. **核心指令說明：**
-   * `set_clock_tree_options`：設定 Clock Tree 允許使用的 Clock Buffer / Inverter 型號，以及目標 **Clock Skew** 與最大 Transition Time 限制。
-   * `clock_opt`：從 Clock Root 自動長出平衡的 Clock Tree 結構（CTS），並啟動真實 Hold Time 檢查，同步插入 Delay Buffer 修補 Hold Violation。
-3. **結果確認：** 檢視 Clock Tree Report，確認 **Clock Skew** 收斂在規範內，且 Setup / Hold Timing 皆無異常。
+2. **指令說明：**
+   * `check_physical_design -stage pre_clock_opt` / `report_constraint` / `report_timing`：在長 Clock Tree 前先執行 `pre_clock_opt` 實體設計檢查，並輸出 `constraint.rpt_beforects`、`timing.rpt_beforects`。
+   * `set_fix_hold [all_clocks]`：設定工具在後續 CTS 最佳化階段必須針對所有 Clock Domain 檢查並修補 **Hold Time Violation**。
+   * `clock_opt -optimize_dft -fix_hold_all_clocks -no_clock_route`：從 Clock Root 出發自動長出平衡的 Clock Tree 結構（CTS），將原本理想的 Ideal Clock 切換為真實傳播延遲（Propagated Clock），同步修補 Setup / Hold Timing 違規並最佳化 Scan Chain 繞線。
+   * `report_timing`（`timing.rpt_aftercts`）：輸出更新真實 Clock Latency 與 Skew 後的時序報告，供比對 CTS 前後的 Timing 收斂情形。
+   * `derive_pg_connection` / `save_mw_cel`：為 CTS 過程中新插入的 Clock Buffer / Delay Buffer 綁定 `VCC` 與 `GND` 電源連接關係，並將進度存為 `adder_CHIP.CEL;1` 及備份檔 `cts`。
+3. **結果確認：** 比對 `timing.rpt_beforects` 與 `timing.rpt_aftercts`，確認 **Clock Skew** 收斂在規範內、Setup / Hold Timing 皆無異常，且 Terminal 無 `Error` 訊息即可進入下一階段。
 
 ---
 
@@ -160,9 +163,14 @@ source runICC
    ```tcl
    source ./script/05_route.tcl
    ```
-2. **核心指令說明：**
-   * `route_opt`：依序執行 **Global Route**、**Track Assign** 與 **Detail Route**，完成全晶片所有 Signal Net 的 Metal 實體連接，並依據真實繞線寄生參數（Post-Route RC）修補剩餘的 Timing 與 DRC 違規。
-3. **結果確認：** 觀察 GUI 畫面中所有金屬線層（Metal 1 ~ Metal 6）已完整連通，無未繞線（Open Net）殘留。
+2. **指令說明：**
+   * `report_timing`（`timing.rpt_beforeroute`）/ `check_zrt_routability`：在正式繞線前先輸出 Pre-Route Timing 基準報告，並透過 Zroute 檢查繞線可行性（Routability），確認無阻擋繞線的障礙或 Pin 存取問題。
+   * `set_route_zrt_common_options`：設定 Zroute 繞線規則，啟用 **Redundant Via（雙通孔 / 冗餘通孔）** 插入機制，提高晶片製造的良率（Yield）與可靠性。
+   * `route_zrt_group -all_clock_nets`：優先針對所有 **Clock Net** 進行實體繞線，確保上一階段剛長好的 Clock Tree 擁有最佳金屬走線路徑，避免被一般 Signal Net 擠壓而破壞 Clock Skew。
+   * `route_zrt_auto`：依序執行 **Global Route**、**Track Assign**與 **Detail Route**，完成全晶片所有 Signal Net 的 Metal 實體連接。
+   * `verify_zrt_route` / `report_timing`（`timing.rpt_afterroute`）：檢查繞線後是否存在 Short、Open 或 Spacing 等 DRC 違規，並輸出加入真實繞線 RC 延遲後的 Post-Route Timing 報告。
+   * `derive_pg_connection` / `save_mw_cel`：重新確認全晶片 `VCC` 與 `GND` 電源連接關係，並將完成繞線的進度存為 `adder_CHIP.CEL;1` 及備份檔 `route`。
+3. **結果確認：** 觀察 GUI 畫面中所有金屬線層（Metal 1 ~ Metal 6）已完整連通，比對 `timing.rpt_beforeroute` 與 `timing.rpt_afterroute` 確認 Setup / Hold Timing 皆無異常，且 Terminal 無 `Error` 訊息即可進入下一階段。
 
 ---
 
@@ -179,17 +187,19 @@ source runICC
 
 ---
 
-### 階段七：`07_output.tcl`（驗證檢查與檔案輸出）
+### 階段七：`07_output.tcl`（Sign-off 報告與檔案輸出）
 
 1. **執行指令：**
    ```tcl
    source ./script/07_output.tcl
    ```
-2. **核心指令說明：**
-   * `verify_zrt_route` / `verify_lvs`：執行最終繞線 DRC 與實體連接性（LVS）快速檢查，確認無 Short 或 Open 違規。
-   * `write_stream`：匯出最終實體版圖檔 **GDSII**（`.gds`），供下一章節 Calibre DRC / LVS 驗證與最終 Tape-out 使用。
-   * `write_verilog` / `write_sdf`：輸出 Post-Layout Netlist（`.v`）與標準延遲檔（`.sdf`），供 Post-Layout Gate-Level Simulation 與 STA 使用。
-3. **結果確認：** 確認 `output/` 資料夾內已順利產出 `.gds`、`.v` 與 `.sdf` 檔案，且 Log 檔無 `Error` 訊息，即可關閉 ICC 進入下一章節。
+2. **指令說明：**
+   * `set_write_stream_options` / `write_stream`：設定 GDS Layer Mapping 檔（`-map_layer`），匯出最終的 **GDSII**（`CHIP_lab.gds`），供下一章節 Calibre DRC / LVS 驗證使用。
+   * `write_verilog`（搭配 `-no_physical_only_cells`）：輸出 Post-Layout Gate-Level Netlist（`CHIP_pr.v`）。
+   * `write_sdf`：輸出包含真實繞線 RC 延遲資訊的 `CHIP_pr.sdf`，供 Post-Layout Gate-Level Simulation 與 STA 使用。
+   * `report_timing` / `report_power` / `report_area`：輸出最終 Sign-off 階段的時序、功耗與面積報告（`timing.rpt_final`、`power.rpt_final`、`area.rpt_final`）。
+   * `save_mw_cel`：儲存最終完成的 `adder_CHIP.CEL;1` 。
+3. **結果確認：** 確認 `output/` 目錄下已順利產出 `CHIP_lab.gds`、`CHIP_pr.v` 與 `CHIP_pr.sdf`，`report/` 目錄下皆有完整的 `*_final` 報告且 Terminal 無 `Error` 訊息，即可關閉 ICC 進入下一章節。
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
