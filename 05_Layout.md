@@ -711,7 +711,7 @@ source runICC
           <span class="icc-dot blue"></span>
           <div>
             <strong>3. 右側 PNA Voltage Drop（IR Drop 分佈檢視）：</strong><br>
-            顯示當前電源網（<code>VCC</code>）的靜態電壓降分佈。長條圖絕大多數集中在底部<strong>藍色與青色區間（壓降極小。
+            顯示當前電源網（<code>VCC</code>）的靜態電壓降分佈。長條圖絕大多數集中在底部<strong>藍色與青色區間（壓降極小)。
           </div>
         </div>
       </div>
@@ -720,7 +720,7 @@ source runICC
     <!-- 底部完成確認 -->
     <div class="icc-bar icc-bar-bottom">
       <strong>4. 階段完成確認：</strong><br>
-      確認四周 Power Ring 閉合、所有 Power Pad 皆已接通且最大 IR Drop <strong>小於供應電壓（1.8 V）的 10%（即小於 180 mV / 0.18 V）</strong>後，即可儲存此階段成果並進入 <strong>Placement（元件擺放）</strong> 階段。
+      確認四周 Power Ring 閉合、所有 Power Pad 皆已接通且最大 IR Drop <strong>小於供應電壓（1.8 V）的 10%（即小於 180 mV / 0.18 V）</strong>後，即可儲存此階段成果並進入 <strong>Placement（元件擺放）</strong> 階段。  
     </div>
   </div>
 </div>
