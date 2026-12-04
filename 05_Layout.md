@@ -141,75 +141,114 @@ source runICC
    * `save_mw_cel`：將完成環境建置的 Design 存為 `adder_CHIP.CEL;1`，並另存一份名為 `design_setup` 的備份（`-as "design_setup"`），方便後續若步驟有誤時可直接開這份重跑。
 3. **結果確認：** 確認 Terminal 無 `Error`、GUI 視窗成功載入 Design（且 Milkyway 目錄下已產生 `design_setup` CEL），即可進入下一階段。
 
-<!-- 階段一：01_Design_setup.tcl 結果示意卡片 -->
+<!-- 階段一：01_Design_setup.tcl 結果示意卡片（去識別化＋完整版面結構） -->
 <div class="icc-preview-card">
   <div class="icc-preview-header">
-    結果示意：執行 <code>01_Design_setup.tcl</code> 後之 Layout 畫面（<code>adder_CHIP.CEL;1</code>）
+    介面與結果示意：執行 <code>01_Design_setup.tcl</code> 後之初始視窗（<code>adder_CHIP.CEL;1</code>）
   </div>
 
   <div class="icc-preview-body">
-    <!-- 頂部工具列 -->
+    <!-- 頂部工具列與標題確認 -->
     <div class="icc-bar">
-      <strong>標題列與選單：</strong>確認上方視窗標題已顯示 <code>adder_CHIP.CEL;1 [write]</code> 與 <code>Lib:adder_CHIP [write]</code>
+      <strong>1. 頂部標題列與選單（Menu Bar / Tool Bar）：</strong><br>
+      確認視窗標題已顯示 <code>adder_CHIP.CEL;1 [write]</code> 與 <code>Lib:adder_CHIP [write]</code>；上方選單提供 <code>File</code>、<code>Edit</code>、<code>View</code>、<code>Floorplan</code>、<code>Placement</code>、<code>Route</code> 等各階段功能。
     </div>
 
-    <!-- 中間 Layout View 視覺模擬區（包含實際畫面結構） -->
+    <!-- 中間雙欄主畫面模擬（左側面板 + 右側 Layout View） -->
     <div class="icc-layout-stage">
-      <div class="icc-canvas-sim">
-        <!-- 青綠色外框與模擬畫面 -->
-        <svg viewBox="0 0 260 320" class="icc-chip-svg" aria-label="ICC Design Setup 初始畫面示意">
-          <!-- Chip 外框 -->
-          <rect x="45" y="12" width="170" height="296" fill="none" stroke="#00e5e5" stroke-width="1.5" />
-          
-          <!-- 上方重疊的 Instance 標籤模擬 -->
-          <g fill="#00ffff" font-family="monospace" font-weight="bold" font-size="13" text-anchor="middle">
-            <text x="128" y="64">U_ENCODE</text>
-            <text x="132" y="65" opacity="0.85">U_DECODE</text>
-            <text x="130" y="63" opacity="0.85">U_ADDER</text>
-          </g>
-
-          <!-- 下方重疊的 Macro / FRAM 標籤模擬 -->
-          <g fill="#00ffff" font-family="monospace" font-weight="bold" font-size="13" text-anchor="middle">
-            <text x="126" y="258">XMD_FRAM</text>
-            <text x="133" y="259" opacity="0.85">XMD_CORE</text>
-          </g>
-
-          <!-- 左下角原點 (0,0) 重疊的 I/O Pad 與 Standard Cell -->
-          <g stroke="#d870e8" stroke-width="1" fill="none">
-            <rect x="47" y="294" width="6" height="12" />
-            <rect x="53" y="294" width="6" height="12" />
-            <rect x="59" y="294" width="6" height="12" />
-            <rect x="65" y="294" width="8" height="12" />
-            <rect x="73" y="294" width="12" height="12" />
-          </g>
-          <!-- 底部小 Port 標記 -->
-          <rect x="126" y="300" width="8" height="7" fill="none" stroke="#00ffff" stroke-width="1.2" />
-          <circle cx="130" cy="303.5" r="1.2" fill="#00ffff" />
-        </svg>
-
-        <!-- 右側說明標註 -->
-        <div class="icc-stage-notes">
-          <div class="icc-note-item">
-            <span class="icc-dot cyan"></span>
-            <div>
-              <strong>青綠色外框與重疊文字標籤：</strong><br>
-              代表 Netlist 與 Milkyway Library 已成功連結，系統已讀入所有模組階層名稱。
+      <div class="icc-window-mockup">
+        
+        <!-- 左側控制與對象管理區 -->
+        <div class="icc-left-sidebar">
+          <div class="icc-panel-box">
+            <div class="icc-panel-title">鳥瞰導覽窗（Overview）</div>
+            <div class="icc-overview-mini">
+              <div class="icc-mini-outline">
+                <div class="icc-mini-cells"></div>
+              </div>
             </div>
           </div>
-          <div class="icc-note-item">
-            <span class="icc-dot magenta"></span>
-            <div>
-              <strong>左下角原點 <code>(0, 0)</code> 密集方塊：</strong><br>
-              因為尚未執行 Floorplan 與 I/O Pad 擺放，所有 Standard Cell 與 Pad 預設重疊在左下角，<strong>屬於完全正常的初始狀態</strong>。
+
+          <div class="icc-panel-box icc-panel-grow">
+            <div class="icc-panel-tabs">
+              <span class="active">Objects</span>
+              <span>Layers</span>
+              <span>Settings</span>
             </div>
+            <div class="icc-panel-table">
+              <div class="icc-table-head">
+                <span>Object Type</span>
+                <span>Vis.</span>
+                <span>Sel.</span>
+              </div>
+              <div class="icc-table-row"><span>Die Area</span><span>☐</span><span>☐</span></div>
+              <div class="icc-table-row"><span>Core Area</span><span>☑</span><span>☐</span></div>
+              <div class="icc-table-row"><span>Port</span><span>☑</span><span>☑</span></div>
+              <div class="icc-table-row"><span>Cell</span><span>☑</span><span>☑</span></div>
+              <div class="icc-table-row"><span>Pin</span><span>☐</span><span>☑</span></div>
+              <div class="icc-table-row"><span>Site Row</span><span>☐</span><span>☑</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側 Layout View 畫布 -->
+        <div class="icc-right-canvas">
+          <svg viewBox="0 0 260 310" class="icc-chip-svg" aria-label="ICC 初始匯入抽象示意圖">
+            <!-- 抽象晶片邊界框 -->
+            <rect x="40" y="14" width="180" height="282" fill="none" stroke="#00e5e5" stroke-width="1.5" />
+
+            <!-- 抽象通用邏輯階層標籤（無任何 PDK 資訊） -->
+            <g fill="#00ffff" font-family="monospace" font-weight="bold" font-size="12" text-anchor="middle">
+              <text x="130" y="68">TOP_MODULE</text>
+              <text x="130" y="84" opacity="0.8">CORE_LOGIC</text>
+            </g>
+
+            <g fill="#00ffff" font-family="monospace" font-weight="bold" font-size="12" text-anchor="middle">
+              <text x="130" y="248">IO_PAD_GROUP</text>
+            </g>
+
+            <!-- 左下角原點 (0,0) 未擺放元件示意 -->
+            <g stroke="#d870e8" stroke-width="1.2" fill="rgba(216, 112, 232, 0.15)">
+              <rect x="43" y="280" width="8" height="13" />
+              <rect x="52" y="280" width="8" height="13" />
+              <rect x="61" y="280" width="8" height="13" />
+              <rect x="70" y="280" width="14" height="13" />
+            </g>
+            <!-- 原點座標標記 -->
+            <text x="43" y="274" fill="#a8a8a8" font-family="monospace" font-size="9">(0, 0)</text>
+          </svg>
+        </div>
+
+      </div>
+
+      <!-- 下方雙欄版面說明 -->
+      <div class="icc-stage-notes">
+        <div class="icc-note-item">
+          <span class="icc-dot brown"></span>
+          <div>
+            <strong>2. 左側控制與對象管理區（Objects / Layers / Settings）：</strong><br>
+            上方為全晶片縮圖導覽；下方可切換分頁，勾選 <code>Objects</code>（如 <code>Cell</code>、<code>Port</code>、<code>Core Area</code>）與 <code>Layers</code>（各層金屬與 Via）的可見度（<code>Vis.</code>）與可選取性（<code>Sel.</code>），方便在後續繞線後單獨檢視特定圖層。
+          </div>
+        </div>
+        <div class="icc-note-item">
+          <span class="icc-dot cyan"></span>
+          <div>
+            <strong>3. 右側 Layout View（顯示區域）：</strong><br>
+            出現外框與模組名稱，代表 Netlist 與 Milkyway Library 已成功連結。因尚未執行 Floorplan 與位置規劃，所有 Standard Cell 與 I/O Pad 預設重疊在<strong>左下角原點 <code>(0, 0)</code></strong>，屬於完全正常的初始狀態。
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 底部狀態確認 -->
+    <!-- 底部訊息區與指令列 -->
+    <div class="icc-bar">
+      <strong>4. 執行訊息輸出區（Log / History）：</strong><br>
+      即時顯示指令執行進度，並以不同顏色標註 <code>Information</code>、<code>Warning</code> 與 <code>Error</code> 訊息。
+    </div>
+
     <div class="icc-bar icc-bar-bottom">
-      <strong>完成確認：</strong>看到左側 <code>Objects</code> 面板出現 <code>Cell</code>、<code>Port</code> 且左下角有元件方塊，即可繼續執行 <code>02_Floorplan.tcl</code>。
+      <strong>5. 底部指令輸入列（<code>icc_shell</code>）：</strong><br>
+      確認上方畫面無誤且無 <code>Error</code> 後，即可於此處（或原終端機）繼續輸入 <code>source ./script/02_Floorplan.tcl</code> 進入下一階段。
     </div>
   </div>
 </div>
@@ -257,7 +296,7 @@ source runICC
     border-radius: 6px;
     padding: 10px 14px;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   .icc-bar-bottom {
@@ -279,32 +318,157 @@ source runICC
     border-radius: 8px;
     background-color: #fcfaf5;
     padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
-  .icc-canvas-sim {
+  .icc-window-mockup {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 12px;
+    flex-wrap: wrap;
+    max-width: 560px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* 左側控制面板模擬 */
+  .icc-left-sidebar {
+    width: 195px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icc-panel-box {
+    border: 1px solid #c9bba6;
+    border-radius: 6px;
+    background-color: #f4efe6;
+    overflow: hidden;
+    font-size: 12px;
+  }
+
+  .icc-panel-grow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .icc-panel-title {
+    background-color: #e3d8c6;
+    padding: 4px 8px;
+    font-weight: 600;
+    color: #4a3b2c;
+    text-align: center;
+    border-bottom: 1px solid #c9bba6;
+  }
+
+  .icc-overview-mini {
+    background-color: #0a0a0a;
+    height: 76px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 28px;
-    flex-wrap: wrap;
   }
 
-  .icc-chip-svg {
-    width: 210px;
-    height: 255px;
-    background-color: #050505;
-    border-radius: 6px;
-    border: 1px solid #333;
-    flex-shrink: 0;
-    box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.08);
+  .icc-mini-outline {
+    width: 36px;
+    height: 60px;
+    border: 1px solid #00e5e5;
+    position: relative;
   }
 
-  .icc-stage-notes {
+  .icc-mini-cells {
+    position: absolute;
+    bottom: 1px;
+    left: 1px;
+    width: 10px;
+    height: 4px;
+    border: 1px solid #d870e8;
+  }
+
+  .icc-panel-tabs {
+    display: flex;
+    background-color: #e3d8c6;
+    border-bottom: 1px solid #c9bba6;
+  }
+
+  .icc-panel-tabs span {
+    flex: 1;
+    text-align: center;
+    padding: 4px 2px;
+    font-size: 11px;
+    color: #6b5844;
+    border-right: 1px solid #c9bba6;
+  }
+
+  .icc-panel-tabs span:last-child {
+    border-right: none;
+  }
+
+  .icc-panel-tabs span.active {
+    background-color: #fbf8f1;
+    color: #3d3124;
+    font-weight: 700;
+  }
+
+  .icc-panel-table {
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+  }
+
+  .icc-table-head,
+  .icc-table-row {
+    display: grid;
+    grid-template-columns: 1fr 28px 28px;
+    align-items: center;
+    padding: 2px 4px;
+    border-bottom: 1px solid #e6dccb;
+  }
+
+  .icc-table-head {
+    font-weight: 700;
+    color: #4a3b2c;
+    background-color: #ebe2d3;
+    border-radius: 3px;
+  }
+
+  .icc-table-row span:nth-child(2),
+  .icc-table-row span:nth-child(3),
+  .icc-table-head span:nth-child(2),
+  .icc-table-head span:nth-child(3) {
+    text-align: center;
+  }
+
+  /* 右側畫布模擬 */
+  .icc-right-canvas {
     flex: 1;
     min-width: 240px;
     display: flex;
-    flex-direction: column;
-    gap: 14px;
+    justify-content: center;
+  }
+
+  .icc-chip-svg {
+    width: 100%;
+    max-width: 280px;
+    height: 295px;
+    background-color: #050505;
+    border-radius: 6px;
+    border: 1px solid #333;
+  }
+
+  /* 說明區塊 */
+  .icc-stage-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
     font-size: 14px;
     line-height: 1.65;
   }
@@ -327,14 +491,14 @@ source runICC
     flex-shrink: 0;
   }
 
+  .icc-dot.brown {
+    background-color: #8c6239;
+    border: 1px solid #4a3b2c;
+  }
+
   .icc-dot.cyan {
     background-color: #00d8d8;
     border: 1px solid #008b8b;
-  }
-
-  .icc-dot.magenta {
-    background-color: #d870e8;
-    border: 1px solid #8b3a96;
   }
 </style>
 
