@@ -2143,7 +2143,7 @@ source runICC
 <div class="icc-preview-body">
 <div class="icc-bar">
 <strong>1. 階段狀態確認（Bonding Pad 與 Port Label）：</strong><br>
-在完成 Filler 填充後，於四周 I/O Pad 外側擺放打線焊墊（Bonding Pad）並透過 <code>create_text</code> 在頂層金屬打上對應的紅色 Pin Text Label，確保後續實體驗證（LVS）能正確識別所有對外接腳。
+在完成 Filler 填充後，於四周 I/O Pad 外側擺放 Bonding Pad 並透過 <code>create_text</code> 在頂層金屬打上對應的紅色 Pin Text Label，確保後續實體驗證（LVS）能正確識別所有對外接腳。
 </div>
 <div class="icc-layout-stage">
 <div style="display:grid; grid-template-columns: 185px minmax(0, 1fr); gap: 14px; width: 100%; align-items: stretch; box-sizing: border-box;">
@@ -2311,22 +2311,22 @@ source runICC
 <div class="icc-note-item">
 <span class="icc-dot" style="background-color:#22d3ee; border:1px solid #0e7490;"></span>
 <div>
-<strong>2. 外圈 Bonding Pad 陣列（打線焊墊）：</strong><br>
-四邊 I/O Pad Ring 外側各新增一排與內部 I/O 腳位一對一對齊的 Bonding Pad（四個角落 Corner 不放打線墊），作為晶片封裝時打金線（Wire Bonding）的金屬接觸區。
+<strong>2. 外圈 Bonding Pad：</strong><br>
+四邊 I/O Pad Ring 外側各新增一排與內部 I/O 腳位一對一對齊的 Bonding Pad，作為晶片封裝時打金線的金屬接觸區。
 </div>
 </div>
 <div class="icc-note-item">
 <span class="icc-dot" style="background-color:#ef4444; border:1px solid #991b1b;"></span>
 <div>
 <strong>3. 紅色 Pin Text Label（LVS 接腳識別標籤）：</strong><br>
-在每顆 Bonding Pad 的頂層金屬中心處打上對應的紅色文字標籤（如 <code>CLK</code>、<code>RST_N</code>、<code>VCC</code>、<code>GND</code> 與各資料埠名稱），供後續 Calibre LVS 比對實體版圖與 Gate-level Netlist 之用。
+在每顆 Bonding Pad 的頂層金屬中心處打上對應的紅色文字標籤（如 <code>CLK</code>、<code>RST_N</code>、<code>VCC</code>、<code>GND</code> 與各資料埠名稱），供後續 Calibre LVS 比對 Layout 與 Gate-level Netlist 所用。
 </div>
 </div>
 </div>
 </div>
 <div class="icc-bar icc-bar-bottom">
 <strong>4. 階段完成確認（GDSII 與 Netlist 匯出）：</strong><br>
-確認所有 Bonding Pad 皆已對齊、無多餘或漏打的紅色 Text Label 後，即可執行 <code>write_stream</code> 匯出 <code>.gds</code> 版圖檔與 <code>write_verilog</code> 輸出佈局後網表（含 <code>-pg</code> 參數保留電源接腳），進入 Calibre DRC / LVS 實體簽核驗證。
+確認所有 Bonding Pad 皆已對齊、無多餘或漏打的紅色 Text Label 後，即可執行 <code>write_stream</code> 匯出 <code>.gds</code> 版圖檔與 <code>write_verilog</code> 輸出佈局後 Netlist，進入 Calibre DRC / LVS 實體簽核驗證。
 </div>
 </div>
 </div>
@@ -2531,6 +2531,13 @@ source runICC
    * `report_timing` / `report_power` / `report_area`：輸出最終 Sign-off 階段的時序、功耗與面積報告（`timing.rpt_final`、`power.rpt_final`、`area.rpt_final`）。
    * `save_mw_cel`：儲存最終完成的 `adder_CHIP.CEL;1` 。
 3. **結果確認：** 確認 `output/` 目錄下已順利產出 `CHIP_lab.gds`、`CHIP_pr.v` 與 `CHIP_pr.sdf`，`report/` 目錄下皆有完整的 `*_final` 報告且 Terminal 無 `Error` 訊息，即可關閉 ICC 進入下一章節。
+
+<div style="background-color: #f7f1e6; border: 1.5px solid #4a3b2c; border-left: 8px solid #7c4d25; color: #3d3124; padding: 14px 18px; border-radius: 8px; margin: 18px 0; font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; font-size: 14.5px; line-height: 1.7; box-shadow: 0 2px 6px rgba(74, 59, 44, 0.08);">
+<div style="font-weight: 700; color: #4a3b2c; font-size: 15px; margin-bottom: 4px;">
+上機提醒：
+</div>
+確認檔案皆已正確輸出後，請務必<strong>關閉所有 IC Compiler GUI 視窗</strong>，並回到終端機（<code>icc_shell</code>）輸入 <code style="background-color: #ebe2d3; color: #7c4d25; padding: 2px 6px; border-radius: 4px; font-family: Consolas, Monaco, monospace; font-size: 13.5px;">exit</code> 正常結束程式，以確實釋放工作站資源與 EDA License。
+</div>
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
