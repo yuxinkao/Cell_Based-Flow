@@ -519,8 +519,8 @@ source runICC
   <div class="icc-preview-body">
     <!-- 頂部功能確認 -->
     <div class="icc-bar">
-      <strong>1. 頂部工具列與地圖模式（Query / Map）：</strong><br>
-      執行 <code>synthesize_fp_rail -analyze_power</code> 後，工具會自動切換至電源壓降地圖模式（<code>Map</code>），可在右側面板切換檢視 <code>VCC</code> 或 <code>GND</code> 的靜態電壓降分佈。
+      <strong>1. 頂部工具列：</strong><br>
+      執行 <code>synthesize_fp_rail -analyze_power</code> 後，工具會自動切換至 IR drop 分析畫面，可在右側面板切換檢視 <code>VCC</code> 或 <code>GND</code> 的靜態電壓降分佈。
     </div>
 
     <!-- 中間三欄主畫面模擬（以 inline-style 鎖定三欄網格，避免全域 CSS 覆蓋導致重疊） -->
@@ -711,7 +711,7 @@ source runICC
           <span class="icc-dot blue"></span>
           <div>
             <strong>3. 右側 PNA Voltage Drop（IR Drop 分佈檢視）：</strong><br>
-            顯示當前電源網（<code>VCC</code>）的靜態電壓降分佈。長條圖絕大多數集中在底部<strong>藍色與青色區間（壓降極小）</strong>，且下方確認 <code>Real pads</code> 數量正確、<code>Virtual pads</code> 為 <code>0</code>，代表實體電源 Pad 供電充足且無局部嚴重壓降熱點。
+            顯示當前電源網（<code>VCC</code>）的靜態電壓降分佈。長條圖絕大多數集中在底部<strong>藍色與青色區間（壓降極小。
           </div>
         </div>
       </div>
