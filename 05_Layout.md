@@ -523,12 +523,12 @@ source runICC
       執行 <code>synthesize_fp_rail -analyze_power</code> 後，工具會自動切換至電源壓降地圖模式（<code>Map</code>），可在右側面板切換檢視 <code>VCC</code> 或 <code>GND</code> 的靜態電壓降分佈。
     </div>
 
-    <!-- 中間三欄主畫面模擬（左側面板 + 中央 Layout View + 右側 PNA Voltage Drop 面板） -->
+    <!-- 中間三欄主畫面模擬（以 inline-style 鎖定三欄網格，避免全域 CSS 覆蓋導致重疊） -->
     <div class="icc-layout-stage">
-      <div class="icc-window-mockup icc-three-col">
+      <div style="display:grid; grid-template-columns: 175px minmax(0, 1fr) 175px; gap: 12px; width: 100%; align-items: stretch; box-sizing: border-box;">
         
         <!-- 左側控制與對象管理區 -->
-        <div class="icc-left-sidebar">
+        <div style="min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px;">
           <div class="icc-panel-box">
             <div class="icc-panel-title">Overview</div>
             <div class="icc-overview-mini">
@@ -561,8 +561,8 @@ source runICC
         </div>
 
         <!-- 中央 Layout View 畫布（IR Drop 熱力圖模擬） -->
-        <div class="icc-center-canvas">
-          <svg viewBox="0 0 310 300" class="icc-chip-svg" aria-label="ICC Floorplan 與 IR Drop 抽象示意圖">
+        <div style="min-width: 0; overflow: hidden; background-color: #050505; border-radius: 6px; border: 1px solid #333; display: flex; align-items: center; justify-content: center;">
+          <svg viewBox="0 0 310 300" style="display: block; width: 100%; max-width: 100%; min-width: 0; height: auto;" aria-label="ICC Floorplan 與 IR Drop 抽象示意圖">
             <!-- 四周 I/O Pad Ring 抽象外框 -->
             <rect x="8" y="8" width="294" height="284" fill="none" stroke="#334444" stroke-width="1" />
             
@@ -654,7 +654,7 @@ source runICC
         </div>
 
         <!-- 右側 PNA Voltage Drop 分析面板 -->
-        <div class="icc-right-pna">
+        <div style="min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px;">
           <div class="icc-panel-box icc-panel-grow">
             <div class="icc-panel-title">PNA Voltage Drop</div>
             <div class="icc-pna-controls">
@@ -795,30 +795,6 @@ source runICC
     gap: 14px;
   }
 
-  /* 三欄並排，各欄自適應縮放不溢出 */
-  .icc-window-mockup.icc-three-col {
-    display: grid;
-    grid-template-columns: 165px minmax(0, 1fr) 168px;
-    align-items: stretch;
-    gap: 10px;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  @media (max-width: 720px) {
-    .icc-window-mockup.icc-three-col {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .icc-left-sidebar,
-  .icc-right-pna {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-  }
-
   .icc-panel-box {
     border: 1px solid #c9bba6;
     border-radius: 6px;
@@ -923,26 +899,6 @@ source runICC
     text-align: center;
   }
 
-  /* 中央畫布：移除固定高度，讓 SVG 隨欄寬等比例縮放不重疊 */
-  .icc-center-canvas {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 0;
-    overflow: hidden;
-    background-color: #050505;
-    border-radius: 6px;
-    border: 1px solid #333;
-  }
-
-  .icc-chip-svg {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-  }
-
-  /* 右側 PNA Voltage Drop 面板細節 */
   .icc-pna-controls {
     padding: 6px 7px;
     border-bottom: 1px solid #dfd5c5;
@@ -1018,7 +974,6 @@ source runICC
     gap: 2px;
   }
 
-  /* 說明區塊 */
   .icc-stage-notes {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
