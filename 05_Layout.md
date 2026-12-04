@@ -1687,6 +1687,373 @@ source runICC
    * `derive_pg_connection` / `save_mw_cel`：重新確認全晶片 `VCC` 與 `GND` 電源連接關係，並將完成繞線的進度存為 `adder_CHIP.CEL;1` 及備份檔 `route`。
 3. **結果確認：** 觀察 GUI 畫面中所有金屬線層（Metal 1 ~ Metal 6）已完整連通，比對 `timing.rpt_beforeroute` 與 `timing.rpt_afterroute` 確認 Setup / Hold Timing 皆無異常，且 Terminal 無 `Error` 訊息即可進入下一階段。
 
+<!-- 階段五：05_Routing.tcl 全域與細部繞線示意卡片 -->
+<div class="icc-preview-card">
+<div class="icc-preview-header">
+介面與結果示意：執行 <code>05_Routing.tcl</code> 後之訊號繞線完成畫面
+</div>
+<div class="icc-preview-body">
+<div class="icc-bar">
+<strong>1. 階段狀態與繞線檢查（route_opt）：</strong><br>
+執行 <code>route_opt</code> 完成全域繞線（Global Route）、細部繞線（Detail Route）與後繞線時序優化後，所有訊號網路皆已實體連通，可透過選單 <code>Verification &gt; DRC</code> 或指令 <code>verify_drc</code> 確認零設計規則違規。
+</div>
+<div class="icc-layout-stage">
+<div style="display:grid; grid-template-columns: 185px minmax(0, 1fr); gap: 14px; width: 100%; align-items: stretch; box-sizing: border-box;">
+<div style="min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px;">
+<div class="icc-panel-box">
+<div class="icc-panel-title">Overview</div>
+<div class="icc-overview-mini">
+<div class="icc-mini-floorplan">
+<div class="icc-mini-ring" style="border-color:#2d8a8a;"></div>
+</div>
+</div>
+</div>
+<div class="icc-panel-box icc-panel-grow">
+<div class="icc-panel-tabs">
+<span>Objects</span>
+<span class="active">Layers</span>
+<span>Settings</span>
+</div>
+<div class="icc-panel-table">
+<div class="icc-table-head" style="grid-template-columns: 1fr 22px 22px;">
+<span>Layer</span>
+<span>Vis</span>
+<span>Clr</span>
+</div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal1</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#38bdf8;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>via</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#c084fc;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal2</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#facc15;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>via2</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#f87171;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal3</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#ef4444;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal4</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#4ade80;"></i></span></div>
+</div>
+</div>
+</div>
+<div style="min-width: 0; overflow: hidden; background-color: #050505; border-radius: 6px; border: 1px solid #333; display: flex; align-items: center; justify-content: center;">
+<svg viewBox="0 0 340 300" style="display: block; width: 100%; max-width: 100%; min-width: 0; height: auto;" aria-label="ICC Routing 訊號繞線完成抽象示意圖">
+<rect x="8" y="8" width="324" height="284" fill="none" stroke="#06b6d4" stroke-width="1" />
+<g fill="#071919" stroke="#06b6d4" stroke-width="1" font-family="monospace" font-size="8" text-anchor="middle">
+<rect x="12" y="12" width="46" height="44" />
+<text x="35" y="37" fill="#22d3ee" stroke="none">CORNER</text>
+<rect x="282" y="12" width="46" height="44" />
+<text x="305" y="37" fill="#22d3ee" stroke="none">CORNER</text>
+<rect x="12" y="244" width="46" height="44" />
+<text x="35" y="269" fill="#22d3ee" stroke="none">CORNER</text>
+<rect x="282" y="244" width="46" height="44" />
+<text x="305" y="269" fill="#22d3ee" stroke="none">CORNER</text>
+</g>
+<g fill="#071919" stroke="#06b6d4" stroke-width="1" font-family="monospace" font-size="7.5" text-anchor="middle">
+<rect x="12" y="62" width="46" height="36" />
+<text x="35" y="83" fill="#22d3ee" stroke="none">IO_OUT</text>
+<rect x="12" y="104" width="46" height="36" stroke="#38bdf8" />
+<text x="35" y="125" fill="#7dd3fc" stroke="none">CORE_VCC</text>
+<rect x="12" y="146" width="46" height="36" />
+<text x="35" y="167" fill="#22d3ee" stroke="none">IO_IN</text>
+<rect x="12" y="188" width="46" height="36" />
+<text x="35" y="209" fill="#22d3ee" stroke="none">IO_VCC</text>
+<rect x="282" y="62" width="46" height="36" />
+<text x="305" y="83" fill="#22d3ee" stroke="none">IO_IN</text>
+<rect x="282" y="104" width="46" height="36" stroke="#38bdf8" />
+<text x="305" y="125" fill="#7dd3fc" stroke="none">CORE_GND</text>
+<rect x="282" y="146" width="46" height="36" />
+<text x="305" y="167" fill="#22d3ee" stroke="none">IO_IN</text>
+<rect x="282" y="188" width="46" height="36" />
+<text x="305" y="209" fill="#22d3ee" stroke="none">IO_GND</text>
+<rect x="74" y="12" width="52" height="44" stroke="#38bdf8" />
+<text x="100" y="37" fill="#7dd3fc" stroke="none">CLK_PAD</text>
+<rect x="144" y="12" width="52" height="44" stroke="#38bdf8" />
+<text x="170" y="37" fill="#7dd3fc" stroke="none">CORE_VCC</text>
+<rect x="214" y="12" width="52" height="44" />
+<text x="240" y="37" fill="#22d3ee" stroke="none">RST_PAD</text>
+<rect x="74" y="244" width="52" height="44" />
+<text x="100" y="269" fill="#22d3ee" stroke="none">IO_OUT</text>
+<rect x="144" y="244" width="52" height="44" stroke="#38bdf8" />
+<text x="170" y="269" fill="#7dd3fc" stroke="none">CORE_GND</text>
+<rect x="214" y="244" width="52" height="44" />
+<text x="240" y="269" fill="#22d3ee" stroke="none">IO_OUT</text>
+</g>
+<!-- 紅黃電源環與十字電源條 -->
+<rect x="76" y="74" width="188" height="152" fill="none" stroke="#ef4444" stroke-width="5" opacity="0.85" />
+<rect x="83" y="81" width="174" height="138" fill="none" stroke="#facc15" stroke-width="3" opacity="0.85" />
+<line x1="170" y1="74" x2="170" y2="226" stroke="#facc15" stroke-width="4" opacity="0.85" />
+<line x1="76" y1="150" x2="264" y2="150" stroke="#ef4444" stroke-width="4" opacity="0.85" />
+<!-- Power Pad Via 陣列 -->
+<g fill="#164e63" stroke="#bae6fd" stroke-width="1" stroke-dasharray="2,1">
+<rect x="58" y="112" width="26" height="20" />
+<rect x="160" y="56" width="20" height="26" />
+<rect x="256" y="112" width="26" height="20" />
+<rect x="160" y="218" width="20" height="26" />
+</g>
+<!-- 水平 Metal 1 電源軌 -->
+<g stroke="#06b6d4" stroke-width="0.9" opacity="0.6">
+<line x1="88" y1="94" x2="252" y2="94" />
+<line x1="88" y1="106" x2="252" y2="106" />
+<line x1="88" y1="118" x2="252" y2="118" />
+<line x1="88" y1="130" x2="252" y2="130" />
+<line x1="88" y1="142" x2="252" y2="142" />
+<line x1="88" y1="160" x2="252" y2="160" />
+<line x1="88" y1="172" x2="252" y2="172" />
+<line x1="88" y1="184" x2="252" y2="184" />
+<line x1="88" y1="196" x2="252" y2="196" />
+<line x1="88" y1="208" x2="252" y2="208" />
+</g>
+<!-- 標準元件 -->
+<g fill="#2e1065" stroke="#e879f9" stroke-width="1">
+<rect x="112" y="91" width="12" height="6" />
+<rect x="142" y="103" width="16" height="6" />
+<rect x="196" y="103" width="10" height="6" />
+<rect x="128" y="115" width="14" height="6" />
+<rect x="182" y="127" width="18" height="6" />
+<rect x="218" y="127" width="12" height="6" />
+<rect x="104" y="139" width="15" height="6" />
+<rect x="150" y="139" width="12" height="6" />
+<rect x="122" y="157" width="16" height="6" />
+<rect x="188" y="157" width="14" height="6" />
+<rect x="136" y="169" width="12" height="6" />
+<rect x="206" y="169" width="16" height="6" />
+<rect x="116" y="181" width="14" height="6" />
+<rect x="176" y="193" width="18" height="6" />
+<rect x="146" y="205" width="14" height="6" />
+</g>
+<!-- 訊號繞線：垂直 Metal 2（亮黃色）與水平 Metal 3（亮紅色）連接 Core 與 I/O Pad -->
+<g fill="none" stroke-width="1.35">
+<!-- 連向上方 CLK_PAD 與 RST_PAD -->
+<polyline points="100,56 100,106 142,106" stroke="#facc15" />
+<line x1="100" y1="106" x2="142" y2="106" stroke="#ef4444" />
+<polyline points="240,56 240,118 196,118" stroke="#facc15" />
+<line x1="196" y1="118" x2="240" y2="118" stroke="#ef4444" />
+<!-- 連向左側 I/O Pad -->
+<line x1="58" y1="80" x2="118" y2="80" stroke="#ef4444" />
+<line x1="118" y1="80" x2="118" y2="91" stroke="#facc15" />
+<line x1="58" y1="164" x2="122" y2="164" stroke="#ef4444" />
+<!-- 連向右側 I/O Pad -->
+<line x1="200" y1="80" x2="282" y2="80" stroke="#ef4444" />
+<line x1="200" y1="80" x2="200" y2="103" stroke="#facc15" />
+<line x1="222" y1="164" x2="282" y2="164" stroke="#ef4444" />
+<line x1="222" y1="164" x2="222" y2="169" stroke="#facc15" />
+<!-- 連向下方 Output I/O Pad -->
+<polyline points="100,244 100,184 116,184" stroke="#facc15" />
+<line x1="100" y1="184" x2="116" y2="184" stroke="#ef4444" />
+<polyline points="240,244 240,196 194,196" stroke="#facc15" />
+<line x1="194" y1="196" x2="240" y2="196" stroke="#ef4444" />
+<!-- Core 內部正交繞線網 -->
+<polyline points="134,121 134,160 188,160" stroke="#facc15" />
+<line x1="134" y1="160" x2="188" y2="160" stroke="#ef4444" />
+<polyline points="154,145 154,196 176,196" stroke="#facc15" />
+<line x1="154" y1="196" x2="176" y2="196" stroke="#ef4444" />
+</g>
+</svg>
+</div>
+</div>
+<div class="icc-stage-notes">
+<div class="icc-note-item">
+<span class="icc-dot" style="background-color:#facc15; border:1px solid #a16207;"></span>
+<div>
+<strong>2. I/O Pad 與 Core 間的訊號繞線（跨越電源環）：</strong><br>
+原先獨立於四周的輸入/輸出 I/O Pad，已透過黃色垂直金屬線（<code>metal2</code>）與紅色水平金屬線（<code>metal3</code>）跨越 Power Ring，精準連接至 Core 內部的標準元件接腳。
+</div>
+</div>
+<div class="icc-note-item">
+<span class="icc-dot" style="background-color:#ef4444; border:1px solid #991b1b;"></span>
+<div>
+<strong>3. 正交分層繞線（Preferred Direction）：</strong><br>
+繞線工具依製程偏好方向自動分配金屬層（奇數層 <code>metal1</code> / <code>metal3</code> 走水平、偶數層 <code>metal2</code> / <code>metal4</code> 走垂直），並在轉折處插入 Via 換層，避免同層訊號線交叉短路。
+</div>
+</div>
+</div>
+</div>
+<div class="icc-bar icc-bar-bottom">
+<strong>4. 階段完成確認：</strong><br>
+執行 <code>verify_zrt_route</code> 或 DRC 檢查確認無 Open（斷線）與 Short（短路），且 Post-Route Setup / Hold Timing 皆無違規後，即可進入最後階段 <strong>Finishing（加入 Filler、輸出 Netlist 與 GDSII）</strong>。
+</div>
+</div>
+</div>
+
+<style>
+  .icc-preview-card {
+    border: 1.5px solid #4a3b2c;
+    border-radius: 10px;
+    background-color: #fbf8f1;
+    overflow: hidden;
+    margin: 20px 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: #3d3124;
+    box-shadow: 0 2px 6px rgba(74, 59, 44, 0.06);
+  }
+  .icc-preview-header {
+    background-color: #4a3b2c;
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .icc-preview-header code {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #f7e7ce;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13.5px;
+  }
+  .icc-preview-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .icc-bar {
+    background-color: #f2ece1;
+    border: 1px solid #dfd5c5;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .icc-bar-bottom {
+    border-color: #8c6239;
+    background-color: #f7f1e6;
+  }
+  .icc-preview-body code {
+    background-color: #ebe2d3;
+    color: #7c4d25;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+  }
+  .icc-layout-stage {
+    border: 1.5px dashed #b8a894;
+    border-radius: 8px;
+    background-color: #fcfaf5;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .icc-panel-box {
+    border: 1px solid #c9bba6;
+    border-radius: 6px;
+    background-color: #f4efe6;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  .icc-panel-grow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .icc-panel-title {
+    background-color: #e3d8c6;
+    padding: 5px 6px;
+    font-weight: 700;
+    color: #4a3b2c;
+    text-align: center;
+    border-bottom: 1px solid #c9bba6;
+    font-size: 11.5px;
+  }
+  .icc-overview-mini {
+    background-color: #0a0a0a;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icc-mini-floorplan {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #2d8a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icc-mini-ring {
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid #d946ef;
+  }
+  .icc-panel-tabs {
+    display: flex;
+    background-color: #e3d8c6;
+    border-bottom: 1px solid #c9bba6;
+  }
+  .icc-panel-tabs span {
+    flex: 1;
+    text-align: center;
+    padding: 4px 1px;
+    font-size: 10.5px;
+    color: #6b5844;
+    border-right: 1px solid #c9bba6;
+  }
+  .icc-panel-tabs span:last-child {
+    border-right: none;
+  }
+  .icc-panel-tabs span.active {
+    background-color: #fbf8f1;
+    color: #3d3124;
+    font-weight: 700;
+  }
+  .icc-panel-table {
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 10.5px;
+  }
+  .icc-table-head,
+  .icc-table-row {
+    display: grid;
+    grid-template-columns: 1fr 24px 24px;
+    align-items: center;
+    padding: 2px 2px;
+    border-bottom: 1px solid #e6dccb;
+  }
+  .icc-table-head {
+    font-weight: 700;
+    color: #4a3b2c;
+    background-color: #ebe2d3;
+    border-radius: 3px;
+  }
+  .icc-table-row span:nth-child(2),
+  .icc-table-row span:nth-child(3),
+  .icc-table-head span:nth-child(2),
+  .icc-table-head span:nth-child(3) {
+    text-align: center;
+  }
+  .icc-lyr-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid #555;
+    vertical-align: middle;
+  }
+  .icc-stage-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .icc-note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background-color: #f5efe4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #e3d8c6;
+  }
+  .icc-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+</style>
+    
 ---
 
 ### 階段六：`06_dfm.tcl`（DFM 填充、Text Label 與 Bond Pad 連接）
