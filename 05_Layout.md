@@ -711,7 +711,7 @@ source runICC
           <span class="icc-dot blue"></span>
           <div>
             <strong>3. 右側 PNA Voltage Drop（IR Drop 分佈檢視）：</strong><br>
-            顯示當前電源網（<code>VCC</code>）的靜態電壓降分佈。長條圖絕大多數集中在底部<strong>藍色與青色區間（壓降極小)。
+            顯示當前電源網（<code>VCC</code>）的靜態電壓降分佈。長條圖絕大多數集中在底部<strong>藍色與青色區間（壓降極小)</strong> 。
           </div>
         </div>
       </div>
