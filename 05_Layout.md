@@ -562,64 +562,64 @@ source runICC
 
         <!-- 中央 Layout View 畫布（IR Drop 熱力圖模擬） -->
         <div class="icc-center-canvas">
-          <svg viewBox="0 0 320 310" class="icc-chip-svg" aria-label="ICC Floorplan 與 IR Drop 抽象示意圖">
+          <svg viewBox="0 0 310 300" class="icc-chip-svg" aria-label="ICC Floorplan 與 IR Drop 抽象示意圖">
             <!-- 四周 I/O Pad Ring 抽象外框 -->
-            <rect x="10" y="10" width="300" height="290" fill="none" stroke="#334444" stroke-width="1" />
+            <rect x="8" y="8" width="294" height="284" fill="none" stroke="#334444" stroke-width="1" />
             
             <!-- 四個角落 Corner 示意 -->
             <g fill="#0c1c1c" stroke="#1f5c5c" stroke-width="1" font-family="monospace" font-size="8" text-anchor="middle">
-              <rect x="14" y="14" width="46" height="46" />
-              <text x="37" y="40" fill="#2d8a8a" stroke="none">CORNER</text>
-              <rect x="260" y="14" width="46" height="46" />
-              <text x="283" y="40" fill="#2d8a8a" stroke="none">CORNER</text>
-              <rect x="14" y="250" width="46" height="46" />
-              <text x="37" y="276" fill="#2d8a8a" stroke="none">CORNER</text>
-              <rect x="260" y="250" width="46" height="46" />
-              <text x="283" y="276" fill="#2d8a8a" stroke="none">CORNER</text>
+              <rect x="12" y="12" width="44" height="44" />
+              <text x="34" y="37" fill="#2d8a8a" stroke="none">CORNER</text>
+              <rect x="254" y="12" width="44" height="44" />
+              <text x="276" y="37" fill="#2d8a8a" stroke="none">CORNER</text>
+              <rect x="12" y="244" width="44" height="44" />
+              <text x="34" y="269" fill="#2d8a8a" stroke="none">CORNER</text>
+              <rect x="254" y="244" width="44" height="44" />
+              <text x="276" y="269" fill="#2d8a8a" stroke="none">CORNER</text>
             </g>
 
             <!-- 四邊 I/O Pad 抽象區塊 -->
             <g fill="#0c1a1a" stroke="#1d5252" stroke-width="1" font-family="monospace" font-size="7.5" text-anchor="middle">
               <!-- 左側 Pad（含 CORE_VCC） -->
-              <rect x="14" y="66" width="46" height="36" />
-              <text x="37" y="87" fill="#2c7a7a" stroke="none">IO_PAD</text>
-              <rect x="14" y="108" width="46" height="36" stroke="#389898" />
-              <text x="37" y="129" fill="#4ecdc4" stroke="none">CORE_VCC</text>
-              <rect x="14" y="150" width="46" height="36" />
-              <text x="37" y="171" fill="#2c7a7a" stroke="none">IO_VCC</text>
-              <rect x="14" y="192" width="46" height="36" />
-              <text x="37" y="213" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="12" y="62" width="44" height="36" />
+              <text x="34" y="83" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="12" y="104" width="44" height="36" stroke="#389898" />
+              <text x="34" y="125" fill="#4ecdc4" stroke="none">CORE_VCC</text>
+              <rect x="12" y="146" width="44" height="36" />
+              <text x="34" y="167" fill="#2c7a7a" stroke="none">IO_VCC</text>
+              <rect x="12" y="188" width="44" height="36" />
+              <text x="34" y="209" fill="#2c7a7a" stroke="none">IO_PAD</text>
 
               <!-- 右側 Pad（含 CORE_GND） -->
-              <rect x="260" y="66" width="46" height="36" />
-              <text x="283" y="87" fill="#2c7a7a" stroke="none">IO_PAD</text>
-              <rect x="260" y="108" width="46" height="36" stroke="#389898" />
-              <text x="283" y="129" fill="#4ecdc4" stroke="none">CORE_GND</text>
-              <rect x="260" y="150" width="46" height="36" />
-              <text x="283" y="171" fill="#2c7a7a" stroke="none">IO_GND</text>
-              <rect x="260" y="192" width="46" height="36" />
-              <text x="283" y="213" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="254" y="62" width="44" height="36" />
+              <text x="276" y="83" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="254" y="104" width="44" height="36" stroke="#389898" />
+              <text x="276" y="125" fill="#4ecdc4" stroke="none">CORE_GND</text>
+              <rect x="254" y="146" width="44" height="36" />
+              <text x="276" y="167" fill="#2c7a7a" stroke="none">IO_GND</text>
+              <rect x="254" y="188" width="44" height="36" />
+              <text x="276" y="209" fill="#2c7a7a" stroke="none">IO_PAD</text>
 
               <!-- 上方 Pad（含頂部 CORE_VCC） -->
-              <rect x="74" y="14" width="46" height="46" />
-              <text x="97" y="40" fill="#2c7a7a" stroke="none">IO_PAD</text>
-              <rect x="137" y="14" width="46" height="46" stroke="#389898" />
-              <text x="160" y="40" fill="#4ecdc4" stroke="none">CORE_VCC</text>
-              <rect x="200" y="14" width="46" height="46" />
-              <text x="223" y="40" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="70" y="12" width="46" height="44" />
+              <text x="93" y="37" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="132" y="12" width="46" height="44" stroke="#389898" />
+              <text x="155" y="37" fill="#4ecdc4" stroke="none">CORE_VCC</text>
+              <rect x="194" y="12" width="46" height="44" />
+              <text x="217" y="37" fill="#2c7a7a" stroke="none">IO_PAD</text>
 
               <!-- 下方 Pad（含底部 CORE_GND） -->
-              <rect x="74" y="250" width="46" height="46" />
-              <text x="97" y="276" fill="#2c7a7a" stroke="none">IO_PAD</text>
-              <rect x="137" y="250" width="46" height="46" stroke="#389898" />
-              <text x="160" y="276" fill="#4ecdc4" stroke="none">CORE_GND</text>
-              <rect x="200" y="250" width="46" height="46" />
-              <text x="223" y="276" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="70" y="244" width="46" height="44" />
+              <text x="93" y="269" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="132" y="244" width="46" height="44" stroke="#389898" />
+              <text x="155" y="269" fill="#4ecdc4" stroke="none">CORE_GND</text>
+              <rect x="194" y="244" width="46" height="44" />
+              <text x="217" y="269" fill="#2c7a7a" stroke="none">IO_PAD</text>
             </g>
 
             <!-- Power Pad 連向 Power Ring 的供電幹道（低壓降紫粉色） -->
-            <rect x="60" y="116" width="22" height="20" fill="#d946ef" opacity="0.85" />
-            <rect x="150" y="60" width="20" height="22" fill="#d946ef" opacity="0.85" />
+            <rect x="56" y="112" width="22" height="20" fill="#d946ef" opacity="0.85" />
+            <rect x="145" y="56" width="20" height="22" fill="#d946ef" opacity="0.85" />
 
             <!-- Core 外圍 Power Ring（由左上供電點往右下呈紫粉 -> 藍 -> 青漸層） -->
             <defs>
@@ -629,26 +629,26 @@ source runICC
                 <stop offset="100%" stop-color="#0284c7" />
               </linearGradient>
             </defs>
-            <rect x="80" y="80" width="160" height="150" fill="none" stroke="url(#irRingGrad)" stroke-width="6" />
-            <rect x="88" y="88" width="144" height="134" fill="none" stroke="url(#irRingGrad)" stroke-width="3" opacity="0.8" />
+            <rect x="76" y="76" width="158" height="148" fill="none" stroke="url(#irRingGrad)" stroke-width="6" />
+            <rect x="84" y="84" width="142" height="132" fill="none" stroke="url(#irRingGrad)" stroke-width="3" opacity="0.8" />
 
             <!-- 垂直 Power Strap -->
-            <line x1="126" y1="80" x2="126" y2="230" stroke="#9333ea" stroke-width="4" />
-            <line x1="194" y1="80" x2="194" y2="230" stroke="#3b82f6" stroke-width="4" />
+            <line x1="122" y1="76" x2="122" y2="224" stroke="#9333ea" stroke-width="4" />
+            <line x1="188" y1="76" x2="188" y2="224" stroke="#3b82f6" stroke-width="4" />
 
             <!-- 水平 Power Strap 與 Standard Cell Metal 1 Rails -->
-            <line x1="80" y1="128" x2="240" y2="128" stroke="#a855f7" stroke-width="4" />
-            <line x1="80" y1="182" x2="240" y2="182" stroke="#0ea5e9" stroke-width="4" />
+            <line x1="76" y1="124" x2="234" y2="124" stroke="#a855f7" stroke-width="4" />
+            <line x1="76" y1="176" x2="234" y2="176" stroke="#0ea5e9" stroke-width="4" />
 
             <!-- Core 內部細水平電源軌（藍綠色代表極低壓降） -->
             <g stroke="#06b6d4" stroke-width="1" opacity="0.75">
-              <line x1="91" y1="100" x2="229" y2="100" />
-              <line x1="91" y1="112" x2="229" y2="112" />
-              <line x1="91" y1="142" x2="229" y2="142" />
-              <line x1="91" y1="156" x2="229" y2="156" />
-              <line x1="91" y1="170" x2="229" y2="170" />
-              <line x1="91" y1="196" x2="229" y2="196" />
-              <line x1="91" y1="210" x2="229" y2="210" />
+              <line x1="87" y1="96" x2="223" y2="96" />
+              <line x1="87" y1="108" x2="223" y2="108" />
+              <line x1="87" y1="138" x2="223" y2="138" />
+              <line x1="87" y1="150" x2="223" y2="150" />
+              <line x1="87" y1="162" x2="223" y2="162" />
+              <line x1="87" y1="190" x2="223" y2="190" />
+              <line x1="87" y1="204" x2="223" y2="204" />
             </g>
           </svg>
         </div>
@@ -660,7 +660,7 @@ source runICC
             <div class="icc-pna-controls">
               <div class="icc-pna-row"><span>Net:</span><span class="icc-pna-val">VCC</span></div>
               <div class="icc-pna-row"><span>From:</span><span class="icc-pna-val">0.0000 V</span></div>
-              <div class="icc-pna-row"><span>To:</span><span class="icc-pna-val">&lt; 0.040 V</span></div>
+              <div class="icc-pna-row"><span>To:</span><span class="icc-pna-val">&lt; 0.180 V</span></div>
             </div>
             <div class="icc-pna-legend">
               <div class="icc-legend-item">
@@ -698,7 +698,7 @@ source runICC
 
       </div>
 
-      <!-- 下方三欄重點說明 -->
+      <!-- 下方雙欄重點說明 -->
       <div class="icc-stage-notes">
         <div class="icc-note-item">
           <span class="icc-dot purple"></span>
@@ -720,7 +720,7 @@ source runICC
     <!-- 底部完成確認 -->
     <div class="icc-bar icc-bar-bottom">
       <strong>4. 階段完成確認：</strong><br>
-      確認四周 Power Ring 閉合、所有 Power Pad 皆已接通且最大 IR Drop 遠低於供應電壓（1.8 V）的 5%（約 90 mV）後，即可儲存此階段成果並進入 <strong>Placement（元件擺放）</strong> 階段。
+      確認四周 Power Ring 閉合、所有 Power Pad 皆已接通且最大 IR Drop <strong>小於供應電壓（1.8 V）的 10%（即小於 180 mV / 0.18 V）</strong>後，即可儲存此階段成果並進入 <strong>Placement（元件擺放）</strong> 階段。
     </div>
   </div>
 </div>
@@ -789,29 +789,34 @@ source runICC
     border: 1.5px dashed #b8a894;
     border-radius: 8px;
     background-color: #fcfaf5;
-    padding: 16px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
+  /* 強制三欄固定並排，避免右側 PNA 面板掉到下一行 */
   .icc-window-mockup.icc-three-col {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: 165px minmax(230px, 1fr) 170px;
     align-items: stretch;
     gap: 10px;
-    flex-wrap: wrap;
     width: 100%;
+  }
+
+  @media (max-width: 680px) {
+    .icc-window-mockup.icc-three-col {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* 左側與右側面板共用樣式 */
   .icc-left-sidebar,
   .icc-right-pna {
-    width: 185px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex-shrink: 0;
+    min-width: 0;
   }
 
   .icc-panel-box {
@@ -830,24 +835,25 @@ source runICC
 
   .icc-panel-title {
     background-color: #e3d8c6;
-    padding: 5px 8px;
+    padding: 5px 6px;
     font-weight: 700;
     color: #4a3b2c;
     text-align: center;
     border-bottom: 1px solid #c9bba6;
+    font-size: 11.5px;
   }
 
   .icc-overview-mini {
     background-color: #0a0a0a;
-    height: 72px;
+    height: 68px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .icc-mini-floorplan {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     border: 1px solid #2d8a8a;
     display: flex;
     align-items: center;
@@ -855,8 +861,8 @@ source runICC
   }
 
   .icc-mini-ring {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border: 1.5px solid #d946ef;
   }
 
@@ -869,8 +875,8 @@ source runICC
   .icc-panel-tabs span {
     flex: 1;
     text-align: center;
-    padding: 4px 2px;
-    font-size: 11px;
+    padding: 4px 1px;
+    font-size: 10.5px;
     color: #6b5844;
     border-right: 1px solid #c9bba6;
   }
@@ -886,20 +892,20 @@ source runICC
   }
 
   .icc-panel-table {
-    padding: 4px 6px;
+    padding: 4px 5px;
     display: flex;
     flex-direction: column;
     gap: 2px;
     font-family: Consolas, Monaco, monospace;
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .icc-table-head,
   .icc-table-row {
     display: grid;
-    grid-template-columns: 1fr 26px 26px;
+    grid-template-columns: 1fr 24px 24px;
     align-items: center;
-    padding: 2px 3px;
+    padding: 2px 2px;
     border-bottom: 1px solid #e6dccb;
   }
 
@@ -919,16 +925,15 @@ source runICC
 
   /* 中央畫布 */
   .icc-center-canvas {
-    flex: 1;
-    min-width: 280px;
     display: flex;
     justify-content: center;
+    align-items: center;
+    min-width: 0;
   }
 
   .icc-chip-svg {
     width: 100%;
-    max-width: 310px;
-    height: 300px;
+    height: 292px;
     background-color: #050505;
     border-radius: 6px;
     border: 1px solid #333;
@@ -936,7 +941,7 @@ source runICC
 
   /* 右側 PNA Voltage Drop 面板細節 */
   .icc-pna-controls {
-    padding: 6px 8px;
+    padding: 6px 7px;
     border-bottom: 1px solid #dfd5c5;
     display: flex;
     flex-direction: column;
@@ -953,14 +958,14 @@ source runICC
   .icc-pna-val {
     background-color: #fbf8f1;
     border: 1px solid #c9bba6;
-    padding: 1px 6px;
+    padding: 1px 5px;
     border-radius: 3px;
     font-family: Consolas, Monaco, monospace;
-    font-size: 10.5px;
+    font-size: 10px;
   }
 
   .icc-pna-legend {
-    padding: 8px;
+    padding: 7px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -971,26 +976,26 @@ source runICC
   .icc-legend-item {
     display: flex;
     align-items: center;
-    gap: 5px;
-    font-size: 10.5px;
+    gap: 4px;
+    font-size: 10px;
   }
 
   .icc-swatch {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 2px;
     flex-shrink: 0;
   }
 
   .icc-volt {
-    width: 46px;
+    width: 42px;
     color: #4a3b2c;
     flex-shrink: 0;
   }
 
   .icc-bar-track {
     flex: 1;
-    height: 8px;
+    height: 7px;
     background-color: #e6dccb;
     border-radius: 2px;
     overflow: hidden;
@@ -1003,8 +1008,8 @@ source runICC
   .icc-pna-footer {
     background-color: #ebe2d3;
     border-top: 1px solid #c9bba6;
-    padding: 5px 8px;
-    font-size: 11px;
+    padding: 5px 7px;
+    font-size: 10.5px;
     display: flex;
     flex-direction: column;
     gap: 2px;
