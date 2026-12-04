@@ -116,13 +116,15 @@ source runICC
    ```tcl
    source ./script/02_Design_planning.tcl
    ```
-2. **核心指令說明：**
-   * `read_pin_pad_physical_constraints`（讀取 `io.tdf`）：依據 `io.tdf` 定義的上下左右順序與間距，固定四周 **IO Pad** 與 Corner Pad 的位置。
-   * `create_floorplan`：設定 Core 面積使用率（Utilization）、長寬比（Aspect Ratio）以及 Core 到 IO Pad 之間的邊界距離。
-   * `source create_phy_cell.tcl`：在晶片四角與 IO Pad 之間填入 **Corner Cell** 與 **IO Filler**，確保 Pad Ring 的電源軌連續導通。
-   * `create_rectangular_rings` / `create_power_straps`：在 Core 外圍鋪設 `VDD` / `VSS` **Power Ring**，並於 Core 內部拉出 **Power Strap**，避免全晶片 IR Drop 過大。
-   * `preroute_standard_cells`：將每列 Standard Cell Row 的 `VDD` / `VSS` Followpin 連接至兩側的 Power Ring，完成基礎 Power Net。
-3. **結果確認：** 觀察 GUI 畫面，確認四周 IO Pad 排列整齊、Core 位於中央，且 `VDD` / `VSS` Power Ring 與橫跨 Core 的 Power Strap 皆已鋪設完成。
+2. **指令說明：**
+   * `source create_phy_cell.tcl` / `read_pin_pad_physical_constraints`：建立 Corner Pad 與 Power/Ground Pad 實體元件，並依據 `io.tdf` 設定的順序與間距固定四周 **IO Pad** 位置。
+   * `create_floorplan` / `insert_pad_filler`：定義 Core 區域與四邊 IO Pad 之間的邊界距離（`io2core`），並於 IO Pad 之間填入 **IO Filler**，確保 Pad Ring 電源軌連續導通。
+   * `create_fp_placement`：先執行初步的虛擬元件擺放（Virtual Placement），供後續 Power Network Synthesis（PNS）估算全晶片功耗與電流分佈。
+   * `derive_pg_connection`：建立邏輯上的電源與接地連接關係，將所有 Cell 的 `VCC` / `GND` Pin 綁定至對應的 Power / Ground Net。
+   * `set_fp_rail_constraints` / `synthesize_fp_rail` / `commit_fp_rail`：設定 **Power Ring** 與 **Power Strap** 的 Metal Layer（Metal 2 / Metal 3）、線寬與間距限制，由工具自動合成電源網路並寫入。
+   * `preroute_instances` / `preroute_standard_cells`：自動將四周 IO Pad 的電源接腳與每列 Standard Cell Row 的 `VCC` / `GND` Followpin 連接至 Power Ring，完成 Power Net 連接。
+   * `analyze_fp_rail` / `save_mw_cel`：執行靜態 IR Drop 電源完整性分析，並將完成 Floorplan 與 Power Plan 的 Design 存為 `adder_CHIP.CEL;1` 及備份檔 `design_planning`。
+3. **結果確認：** 觀察 GUI 畫面，確認四周 IO Pad 與 Corner Pad 排列整齊、Core 位於中央，且 `VCC` / `GND` Power Ring 與橫跨 Core 的 Power Strap 皆已連接完成，Terminal 無 `Error` 訊息即可進入下一階段。
 
 ---
 
@@ -132,10 +134,14 @@ source runICC
    ```tcl
    source ./script/03_Placement.tcl
    ```
-2. **核心指令說明：**
-   * `place_opt`：執行 Timing-Driven 與 Congestion-Driven 的自動化元件擺放，將所有 Standard Cell 對齊至 Core 內的 Row 上，並執行 **Scan Chain Reordering** 縮短掃描鏈繞線長度。
-   * `source add_tie.tcl`（`add_tie_cells`）：在需要固定接 `1'b1` 或 `1'b0` 的輸入端旁插入 **Tie-High / Tie-Low Cell**，避免閘極直接連接電源軌造成 ESD 損壞。
-3. **結果確認：** 觀察 GUI 中 Core 區域已填滿緊密排列的 Standard Cell，且報告中無嚴重繞線壅塞（Congestion）。
+2. **指令說明：**
+   * `read_sdc` / `read_def`：讀入 DFT 後的 `adder_chip_scan.sdc`與 `adder_chip_scan.def`，讓工具取得 Scan Chain 的連接資訊以便後續重排。
+   * `set_zero_interconnect_delay_mode` / `check_physical_design`：在正式擺放元件前，先以零繞線延遲（Zero-Interconnect）模式確認初始 Timing 與 Constraint，並執行 `pre_place_opt` 實體設計檢查，確認 Floorplan 與 Power Plan 沒有遺漏或異常。
+   * `source add_tie.tcl`：在電路中需要固定接高電位（`1'b1`）或低電位（`1'b0`）的輸入端旁插入 **Tie-High / Tie-Low Cell**，避免 Gate 端直接連接電源軌造成 ESD 損壞。
+   * `place_opt -optimize_dft`：執行自動化元件擺放，將所有 Standard Cell 對齊至 Core 內的 Row 上。
+   * `derive_pg_connection`：為剛才新插入的 Tie Cell 重新綁定 `VCC` 與 `GND` 電源連接關係。
+   * `report_timing` / `report_power` / `save_mw_cel`：輸出 Placement 後的時序與功耗報告，並將進度存為 `adder_CHIP.CEL;1` 及備份檔 `placement`。
+3. **結果確認：** 觀察 GUI 中 Core 區域已填滿緊密排列的 Standard Cell，且 Terminal 無 `Error`、`timing.rpt_after` 無異常 Violation，即可進入下一階段。
 
 ---
 
