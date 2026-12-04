@@ -1036,7 +1036,7 @@ source runICC
 <div class="icc-preview-body">
 <div class="icc-bar">
 <strong>1. 階段狀態確認（非 IR Drop 地圖模式）：</strong><br>
-執行 <code>place_opt</code> 與 <code>add_tie_cell</code> 後，畫面切回一般物理版圖檢視（非 IR drop 壓降地圖），可在左側切換至 <code>Layers</code> 分頁控制各層金屬與通孔（Via）顯示。
+執行 <code>place_opt</code> 與 <code>add_tie_cell</code> 後，將畫面切回一般物理版圖檢視（非 IR drop 壓降分析），可在左側切換至 <code>Layers</code> 分頁控制各層金屬與通孔（Via）顯示。
 </div>
 <div class="icc-layout-stage">
 <div style="display:grid; grid-template-columns: 185px minmax(0, 1fr); gap: 14px; width: 100%; align-items: stretch; box-sizing: border-box;">
@@ -1159,8 +1159,8 @@ source runICC
 <div class="icc-note-item">
 <span class="icc-dot" style="background-color:#e879f9; border:1px solid #86198f;"></span>
 <div>
-<strong>2. Core 內 Standard Cell 與 Tie Cell 擺放（紫紅框元件）：</strong><br>
-原先集中於左下角的標準元件與新增的 Tie Cell（<code>TIE0</code> / <code>TIE1</code>）已均勻合法化（Legalize）對齊至 Core 內部的水平標準元件列（Site Row）上，且尚未出現訊號金屬繞線。
+<strong>2. Core 內 Standard Cell 擺放（紫紅框元件）：</strong><br>
+原先集中於左下角的標準元件已均勻對齊至 Core 內部的水平標準元件列（Site Row）上，且尚未出現訊號金屬繞線。
 </div>
 </div>
 <div class="icc-note-item">
@@ -1174,7 +1174,7 @@ source runICC
 </div>
 <div class="icc-bar icc-bar-bottom">
 <strong>4. 階段完成確認：</strong><br>
-確認所有標準元件皆整齊落於 Core 區域內（無重疊或超出邊界）、<code>check_legality</code> 通過且 Setup Timing 滿足要求後，即可進入下一階段 <strong>CTS（時脈樹合成）</strong>。
+確認所有標準元件皆整齊落於 Core 區域內（無重疊或超出邊界），即可進入下一階段 <strong>CTS（時脈樹合成）</strong>。
 </div>
 </div>
 </div>
