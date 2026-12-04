@@ -1925,7 +1925,7 @@ source runICC
 </div>
 <div class="icc-bar icc-bar-bottom">
 <strong>4. 階段完成確認：</strong><br>
-執行 <code>verify_zrt_route</code> 確認無 Open（斷線）與 Short（短路），且 Post-Route Setup / Hold Timing 皆無違規後，即可進入下一階段</strong>。
+執行 <code>verify_zrt_route</code> 確認無 Open（斷線）與 Short（短路），且 Post-Route Setup / Hold Timing 皆無違規後，即可進入下一階段。
 </div>
 </div>
 </div>
@@ -2134,6 +2134,387 @@ source runICC
 <div style="background-color: #fee2e2; border: 2px solid #dc2626; border-left: 8px solid #b91c1c; color: #7f1d1d; padding: 14px 18px; border-radius: 8px; margin: 16px 0; font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.6; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);">
 提醒：此處的 Label 位置尚未修改！
 </div>
+
+<!-- 階段六：06_finish.tcl 加入 Bonding Pad 與打上 Text Label 示意卡片 -->
+<div class="icc-preview-card">
+<div class="icc-preview-header">
+介面與結果示意：執行 <code>06_finish.tcl</code> 後之 Bonding Pad 與 Text Label 畫面
+</div>
+<div class="icc-preview-body">
+<div class="icc-bar">
+<strong>1. 階段狀態確認（Bonding Pad 與 Port Label）：</strong><br>
+在完成 Filler 填充後，於四周 I/O Pad 外側擺放打線焊墊（Bonding Pad）並透過 <code>create_text</code> 在頂層金屬打上對應的紅色 Pin Text Label，確保後續實體驗證（LVS）能正確識別所有對外接腳。
+</div>
+<div class="icc-layout-stage">
+<div style="display:grid; grid-template-columns: 185px minmax(0, 1fr); gap: 14px; width: 100%; align-items: stretch; box-sizing: border-box;">
+<div style="min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px;">
+<div class="icc-panel-box">
+<div class="icc-panel-title">Overview</div>
+<div class="icc-overview-mini">
+<div class="icc-mini-floorplan" style="width:52px; height:52px; border-style:dashed;">
+<div class="icc-mini-ring" style="border-color:#2d8a8a;"></div>
+</div>
+</div>
+</div>
+<div class="icc-panel-box icc-panel-grow">
+<div class="icc-panel-tabs">
+<span>Objects</span>
+<span class="active">Layers</span>
+<span>Settings</span>
+</div>
+<div class="icc-panel-table">
+<div class="icc-table-head" style="grid-template-columns: 1fr 22px 22px;">
+<span>Layer</span>
+<span>Vis</span>
+<span>Clr</span>
+</div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal2</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#facc15;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal3</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#ef4444;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal4</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#4ade80;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal5</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#a855f7;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>metal6</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#f97316;"></i></span></div>
+<div class="icc-table-row" style="grid-template-columns: 1fr 22px 22px;"><span>TEXT</span><span>☑</span><span><i class="icc-lyr-swatch" style="background:#dc2626;"></i></span></div>
+</div>
+</div>
+</div>
+<div style="min-width: 0; overflow: hidden; background-color: #050505; border-radius: 6px; border: 1px solid #333; display: flex; align-items: center; justify-content: center;">
+<svg viewBox="0 0 360 320" style="display: block; width: 100%; max-width: 100%; min-width: 0; height: auto;" aria-label="ICC Finishing Bonding Pad 與 Text Label 抽象示意圖">
+<!-- 最外圈 Bonding Pad 區塊（四邊外側，不含四角 Corner） -->
+<g fill="#06161a" stroke="#22d3ee" stroke-width="0.9" font-family="monospace" font-size="6.5" text-anchor="middle">
+<!-- 左側 Bonding Pads -->
+<rect x="6" y="72" width="26" height="32" />
+<text x="19" y="85" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="19" y="96" fill="#ef4444" stroke="none" font-weight="bold">OUT</text>
+<rect x="6" y="110" width="26" height="32" />
+<text x="19" y="123" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="19" y="134" fill="#ef4444" stroke="none" font-weight="bold">VCC</text>
+<rect x="6" y="148" width="26" height="32" />
+<text x="19" y="161" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="19" y="172" fill="#ef4444" stroke="none" font-weight="bold">IN_A</text>
+<rect x="6" y="186" width="26" height="32" />
+<text x="19" y="199" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="19" y="210" fill="#ef4444" stroke="none" font-weight="bold">IOVCC</text>
+<!-- 右側 Bonding Pads -->
+<rect x="328" y="72" width="26" height="32" />
+<text x="341" y="85" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="341" y="96" fill="#ef4444" stroke="none" font-weight="bold">IN_B</text>
+<rect x="328" y="110" width="26" height="32" />
+<text x="341" y="123" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="341" y="134" fill="#ef4444" stroke="none" font-weight="bold">GND</text>
+<rect x="328" y="148" width="26" height="32" />
+<text x="341" y="161" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="341" y="172" fill="#ef4444" stroke="none" font-weight="bold">IN_C</text>
+<rect x="328" y="186" width="26" height="32" />
+<text x="341" y="199" fill="#7dd3fc" stroke="none">PAD</text>
+<text x="341" y="210" fill="#ef4444" stroke="none" font-weight="bold">IOGND</text>
+<!-- 上方 Bonding Pads -->
+<rect x="86" y="6" width="44" height="22" />
+<text x="108" y="20" fill="#ef4444" stroke="none" font-weight="bold">CLK</text>
+<rect x="158" y="6" width="44" height="22" />
+<text x="180" y="20" fill="#ef4444" stroke="none" font-weight="bold">VCC</text>
+<rect x="230" y="6" width="44" height="22" />
+<text x="252" y="20" fill="#ef4444" stroke="none" font-weight="bold">RST_N</text>
+<!-- 下方 Bonding Pads -->
+<rect x="86" y="292" width="44" height="22" />
+<text x="108" y="306" fill="#ef4444" stroke="none" font-weight="bold">Y_0</text>
+<rect x="158" y="292" width="44" height="22" />
+<text x="180" y="306" fill="#ef4444" stroke="none" font-weight="bold">GND</text>
+<rect x="230" y="292" width="44" height="22" />
+<text x="252" y="306" fill="#ef4444" stroke="none" font-weight="bold">Y_1</text>
+</g>
+<!-- 原本的 I/O Pad Ring 外框 -->
+<rect x="34" y="30" width="292" height="260" fill="none" stroke="#06b6d4" stroke-width="1" />
+<!-- 四個 Corner -->
+<g fill="#071919" stroke="#06b6d4" stroke-width="1" font-family="monospace" font-size="7.5" text-anchor="middle">
+<rect x="38" y="34" width="42" height="36" />
+<text x="59" y="55" fill="#22d3ee" stroke="none">CORNER</text>
+<rect x="280" y="34" width="42" height="36" />
+<text x="301" y="55" fill="#22d3ee" stroke="none">CORNER</text>
+<rect x="38" y="250" width="42" height="36" />
+<text x="59" y="271" fill="#22d3ee" stroke="none">CORNER</text>
+<rect x="280" y="250" width="42" height="36" />
+<text x="301" y="271" fill="#22d3ee" stroke="none">CORNER</text>
+</g>
+<!-- 內圈 I/O Pads -->
+<g fill="#071919" stroke="#06b6d4" stroke-width="0.9" font-family="monospace" font-size="7" text-anchor="middle">
+<rect x="38" y="72" width="42" height="32" />
+<text x="59" y="91" fill="#22d3ee" stroke="none">IO_OUT</text>
+<rect x="38" y="110" width="42" height="32" stroke="#38bdf8" />
+<text x="59" y="129" fill="#7dd3fc" stroke="none">CORE_VCC</text>
+<rect x="38" y="148" width="42" height="32" />
+<text x="59" y="167" fill="#22d3ee" stroke="none">IO_IN</text>
+<rect x="38" y="186" width="42" height="32" />
+<text x="59" y="205" fill="#22d3ee" stroke="none">IO_VCC</text>
+<rect x="280" y="72" width="42" height="32" />
+<text x="301" y="91" fill="#22d3ee" stroke="none">IO_IN</text>
+<rect x="280" y="110" width="42" height="32" stroke="#38bdf8" />
+<text x="301" y="129" fill="#7dd3fc" stroke="none">CORE_GND</text>
+<rect x="280" y="148" width="42" height="32" />
+<text x="301" y="167" fill="#22d3ee" stroke="none">IO_IN</text>
+<rect x="280" y="186" width="42" height="32" />
+<text x="301" y="205" fill="#22d3ee" stroke="none">IO_GND</text>
+<rect x="86" y="34" width="44" height="36" stroke="#38bdf8" />
+<text x="108" y="55" fill="#7dd3fc" stroke="none">CLK_PAD</text>
+<rect x="158" y="34" width="44" height="36" stroke="#38bdf8" />
+<text x="180" y="55" fill="#7dd3fc" stroke="none">CORE_VCC</text>
+<rect x="230" y="34" width="44" height="36" />
+<text x="252" y="55" fill="#22d3ee" stroke="none">RST_PAD</text>
+<rect x="86" y="250" width="44" height="36" />
+<text x="108" y="271" fill="#22d3ee" stroke="none">IO_OUT</text>
+<rect x="158" y="250" width="44" height="36" stroke="#38bdf8" />
+<text x="180" y="271" fill="#7dd3fc" stroke="none">CORE_GND</text>
+<rect x="230" y="250" width="44" height="36" />
+<text x="252" y="271" fill="#22d3ee" stroke="none">IO_OUT</text>
+</g>
+<!-- 紅黃電源環與十字電源條 -->
+<rect x="94" y="84" width="172" height="152" fill="none" stroke="#ef4444" stroke-width="4.5" opacity="0.85" />
+<rect x="100" y="90" width="160" height="140" fill="none" stroke="#facc15" stroke-width="2.5" opacity="0.85" />
+<line x1="180" y1="84" x2="180" y2="236" stroke="#facc15" stroke-width="3.5" opacity="0.85" />
+<line x1="94" y1="160" x2="266" y2="160" stroke="#ef4444" stroke-width="3.5" opacity="0.85" />
+<!-- Power Pad Via 陣列 -->
+<g fill="#164e63" stroke="#bae6fd" stroke-width="0.9" stroke-dasharray="2,1">
+<rect x="80" y="118" width="22" height="16" />
+<rect x="172" y="70" width="16" height="22" />
+<rect x="258" y="118" width="22" height="16" />
+<rect x="172" y="228" width="16" height="22" />
+</g>
+<!-- 水平 Metal 1 電源軌 -->
+<g stroke="#06b6d4" stroke-width="0.8" opacity="0.6">
+<line x1="104" y1="104" x2="256" y2="104" />
+<line x1="104" y1="118" x2="256" y2="118" />
+<line x1="104" y1="132" x2="256" y2="132" />
+<line x1="104" y1="146" x2="256" y2="146" />
+<line x1="104" y1="174" x2="256" y2="174" />
+<line x1="104" y1="188" x2="256" y2="188" />
+<line x1="104" y1="202" x2="256" y2="202" />
+<line x1="104" y1="216" x2="256" y2="216" />
+</g>
+<!-- 訊號繞線示意 -->
+<g fill="none" stroke-width="1.2">
+<polyline points="108,70 108,118 152,118" stroke="#facc15" />
+<line x1="108" y1="118" x2="152" y2="118" stroke="#ef4444" />
+<polyline points="252,70 252,132 204,132" stroke="#facc15" />
+<line x1="204" y1="132" x2="252" y2="132" stroke="#ef4444" />
+<line x1="80" y1="88" x2="132" y2="88" stroke="#ef4444" />
+<line x1="80" y1="164" x2="138" y2="164" stroke="#ef4444" />
+<line x1="210" y1="88" x2="280" y2="88" stroke="#ef4444" />
+<line x1="224" y1="164" x2="280" y2="164" stroke="#ef4444" />
+<polyline points="108,250 108,188 134,188" stroke="#facc15" />
+<line x1="108" y1="188" x2="134" y2="188" stroke="#ef4444" />
+<polyline points="252,250 252,202 202,202" stroke="#facc15" />
+<line x1="202" y1="202" x2="252" y2="202" stroke="#ef4444" />
+</g>
+</svg>
+</div>
+</div>
+<div class="icc-stage-notes">
+<div class="icc-note-item">
+<span class="icc-dot" style="background-color:#22d3ee; border:1px solid #0e7490;"></span>
+<div>
+<strong>2. 外圈 Bonding Pad 陣列（打線焊墊）：</strong><br>
+四邊 I/O Pad Ring 外側各新增一排與內部 I/O 腳位一對一對齊的 Bonding Pad（四個角落 Corner 不放打線墊），作為晶片封裝時打金線（Wire Bonding）的金屬接觸區。
+</div>
+</div>
+<div class="icc-note-item">
+<span class="icc-dot" style="background-color:#ef4444; border:1px solid #991b1b;"></span>
+<div>
+<strong>3. 紅色 Pin Text Label（LVS 接腳識別標籤）：</strong><br>
+在每顆 Bonding Pad 的頂層金屬中心處打上對應的紅色文字標籤（如 <code>CLK</code>、<code>RST_N</code>、<code>VCC</code>、<code>GND</code> 與各資料埠名稱），供後續 Calibre LVS 比對實體版圖與 Gate-level Netlist 之用。
+</div>
+</div>
+</div>
+</div>
+<div class="icc-bar icc-bar-bottom">
+<strong>4. 階段完成確認（GDSII 與 Netlist 匯出）：</strong><br>
+確認所有 Bonding Pad 皆已對齊、無多餘或漏打的紅色 Text Label 後，即可執行 <code>write_stream</code> 匯出 <code>.gds</code> 版圖檔與 <code>write_verilog</code> 輸出佈局後網表（含 <code>-pg</code> 參數保留電源接腳），進入 Calibre DRC / LVS 實體簽核驗證。
+</div>
+</div>
+</div>
+
+<style>
+  .icc-preview-card {
+    border: 1.5px solid #4a3b2c;
+    border-radius: 10px;
+    background-color: #fbf8f1;
+    overflow: hidden;
+    margin: 20px 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: #3d3124;
+    box-shadow: 0 2px 6px rgba(74, 59, 44, 0.06);
+  }
+  .icc-preview-header {
+    background-color: #4a3b2c;
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .icc-preview-header code {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #f7e7ce;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13.5px;
+  }
+  .icc-preview-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .icc-bar {
+    background-color: #f2ece1;
+    border: 1px solid #dfd5c5;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .icc-bar-bottom {
+    border-color: #8c6239;
+    background-color: #f7f1e6;
+  }
+  .icc-preview-body code {
+    background-color: #ebe2d3;
+    color: #7c4d25;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+  }
+  .icc-layout-stage {
+    border: 1.5px dashed #b8a894;
+    border-radius: 8px;
+    background-color: #fcfaf5;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .icc-panel-box {
+    border: 1px solid #c9bba6;
+    border-radius: 6px;
+    background-color: #f4efe6;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  .icc-panel-grow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .icc-panel-title {
+    background-color: #e3d8c6;
+    padding: 5px 6px;
+    font-weight: 700;
+    color: #4a3b2c;
+    text-align: center;
+    border-bottom: 1px solid #c9bba6;
+    font-size: 11.5px;
+  }
+  .icc-overview-mini {
+    background-color: #0a0a0a;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icc-mini-floorplan {
+    width: 46px;
+    height: 46px;
+    border: 1px solid #2d8a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icc-mini-ring {
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid #d946ef;
+  }
+  .icc-panel-tabs {
+    display: flex;
+    background-color: #e3d8c6;
+    border-bottom: 1px solid #c9bba6;
+  }
+  .icc-panel-tabs span {
+    flex: 1;
+    text-align: center;
+    padding: 4px 1px;
+    font-size: 10.5px;
+    color: #6b5844;
+    border-right: 1px solid #c9bba6;
+  }
+  .icc-panel-tabs span:last-child {
+    border-right: none;
+  }
+  .icc-panel-tabs span.active {
+    background-color: #fbf8f1;
+    color: #3d3124;
+    font-weight: 700;
+  }
+  .icc-panel-table {
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 10.5px;
+  }
+  .icc-table-head,
+  .icc-table-row {
+    display: grid;
+    grid-template-columns: 1fr 24px 24px;
+    align-items: center;
+    padding: 2px 2px;
+    border-bottom: 1px solid #e6dccb;
+  }
+  .icc-table-head {
+    font-weight: 700;
+    color: #4a3b2c;
+    background-color: #ebe2d3;
+    border-radius: 3px;
+  }
+  .icc-table-row span:nth-child(2),
+  .icc-table-row span:nth-child(3),
+  .icc-table-head span:nth-child(2),
+  .icc-table-head span:nth-child(3) {
+    text-align: center;
+  }
+  .icc-lyr-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid #555;
+    vertical-align: middle;
+  }
+  .icc-stage-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .icc-note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background-color: #f5efe4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #e3d8c6;
+  }
+  .icc-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+</style>
 
 ---
 
