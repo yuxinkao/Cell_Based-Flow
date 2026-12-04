@@ -1756,7 +1756,7 @@ source runICC
 <div class="icc-preview-body">
 <div class="icc-bar">
 <strong>1. 階段狀態與繞線檢查（route_opt）：</strong><br>
-執行 <code>route_opt</code> 完成全域繞線（Global Route）、細部繞線（Detail Route）與後繞線時序優化後，所有訊號網路皆已實體連通，可透過選單 <code>Verification &gt; DRC</code> 或指令 <code>verify_drc</code> 確認零設計規則違規。
+執行 <code>route_opt</code> 完成全域繞線（Global Route）、細部繞線（Detail Route）與後繞線時序優化後，所有訊號網路皆已連通。
 </div>
 <div class="icc-layout-stage">
 <div style="display:grid; grid-template-columns: 185px minmax(0, 1fr); gap: 14px; width: 100%; align-items: stretch; box-sizing: border-box;">
@@ -1910,22 +1910,22 @@ source runICC
 <div class="icc-note-item">
 <span class="icc-dot" style="background-color:#facc15; border:1px solid #a16207;"></span>
 <div>
-<strong>2. I/O Pad 與 Core 間的訊號繞線（跨越電源環）：</strong><br>
-原先獨立於四周的輸入/輸出 I/O Pad，已透過黃色垂直金屬線（<code>metal2</code>）與紅色水平金屬線（<code>metal3</code>）跨越 Power Ring，精準連接至 Core 內部的標準元件接腳。
+<strong>2. I/O Pad 與 Core 間的訊號繞線：</strong><br>
+原先獨立於四周的輸入/輸出 I/O Pad，已透過黃色垂直金屬線（<code>metal2</code>）與紅色水平金屬線（<code>metal3</code>）跨越 Power Ring，連接至 Core 內部的標準元件接腳。
 </div>
 </div>
 <div class="icc-note-item">
 <span class="icc-dot" style="background-color:#ef4444; border:1px solid #991b1b;"></span>
 <div>
 <strong>3. 正交分層繞線（Preferred Direction）：</strong><br>
-繞線工具依製程偏好方向自動分配金屬層（奇數層 <code>metal1</code> / <code>metal3</code> 走水平、偶數層 <code>metal2</code> / <code>metal4</code> 走垂直），並在轉折處插入 Via 換層，避免同層訊號線交叉短路。
+繞線工具依 Script 的金屬層規劃執行，並在轉折處插入 Via 換層，避免同層訊號線交叉短路。
 </div>
 </div>
 </div>
 </div>
 <div class="icc-bar icc-bar-bottom">
 <strong>4. 階段完成確認：</strong><br>
-執行 <code>verify_zrt_route</code> 或 DRC 檢查確認無 Open（斷線）與 Short（短路），且 Post-Route Setup / Hold Timing 皆無違規後，即可進入最後階段 <strong>Finishing（加入 Filler、輸出 Netlist 與 GDSII）</strong>。
+執行 <code>verify_zrt_route</code> 確認無 Open（斷線）與 Short（短路），且 Post-Route Setup / Hold Timing 皆無違規後，即可進入下一階段</strong>。
 </div>
 </div>
 </div>
@@ -2130,6 +2130,10 @@ source runICC
    * `source createNplace_bondpads_umc_C.tcl` / `createNplace_bondpads`：採用 **In-line**（直排式）配置，在四周 IO Pad 上方對應位置自動產生並對齊 **Bond Pad**（打線墊），供後續封裝廠進行打線（Wire Bonding）。
    * `save_mw_cel`：將完成 DFM 與 Bond Pad 配置的 Design 存為 `adder_CHIP.CEL;1` 及備份檔 `dfm`。
 3. **結果確認：** 觀察 GUI 畫面，確認 Core 內已填滿 Filler Cell、四周 IO Pad 皆已正確掛上 Bond Pad 且電源 Text Label 位於對應金屬層上，Terminal 無 `Error` 訊息即可進入最後階段。
+
+<div style="background-color: #fee2e2; border: 2px solid #dc2626; border-left: 8px solid #b91c1c; color: #7f1d1d; padding: 14px 18px; border-radius: 8px; margin: 16px 0; font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.6; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);">
+提醒：此處的 Label 位置尚未修改！
+</div>
 
 ---
 
