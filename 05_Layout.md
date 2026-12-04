@@ -1383,12 +1383,12 @@ source runICC
 <!-- 階段四：04_CTS.tcl 時脈樹合成與優化示意卡片 -->
 <div class="icc-preview-card">
 <div class="icc-preview-header">
-介面與結果示意：執行 <code>04_CTS.tcl</code> 後之時脈樹合成（CTS）畫面
+介面與結果示意：執行 <code>04_CTS.tcl</code> 後之 CTS 合成畫面
 </div>
 <div class="icc-preview-body">
 <div class="icc-bar">
 <strong>1. 階段狀態與階層檢視（Level 0）：</strong><br>
-執行 <code>clock_opt</code> 完成時脈樹合成與 Hold Time 修正後，版圖外觀與 Placement 階段相近；若需進一步檢視細部時脈繞線結構，可將左側階層（<code>Level</code>）由 <code>0</code> 調高或透過選單 <code>Clock &gt; Color by Clock Trees</code> 高亮顯示。
+執行 <code>clock_opt</code> 完成 Clock Tree 合成與 Hold Time 修正後，Layout 外觀與 Placement 階段相近；若需進一步檢視細部時脈繞線結構，可將左側介面調整顯示。
 </div>
 <div class="icc-layout-stage">
 <div style="display:grid; grid-template-columns: 185px minmax(0, 1fr); gap: 14px; width: 100%; align-items: stretch; box-sizing: border-box;">
@@ -1526,15 +1526,15 @@ source runICC
 <div class="icc-note-item">
 <span class="icc-dot" style="background-color:#38bdf8; border:1px solid #0369a1;"></span>
 <div>
-<strong>2. 時脈緩衝器插入與群聚（Clock Buffer / Inverter）：</strong><br>
-工具為了平衡時脈到達各正反器的延遲時間（Clock Skew），會在 Core 內自動插入多級時脈緩衝器與延遲單元（因此可見部分標準元件旁新增緊密相鄰的緩衝器群組），並自動合法化對齊至標準元件列上。
+<strong>2. Clock Buffer / Inverter：</strong><br>
+工具為了平衡 Clock 到達各 Flip-flop 的延遲時間（Clock Skew），會在 Core 內自動插入多級 Clock Buffer，並自動對齊至標準元件列上。
 </div>
 </div>
 <div class="icc-note-item">
 <span class="icc-dot" style="background-color:#e879f9; border:1px solid #86198f;"></span>
 <div>
-<strong>3. 時脈網路優先繞線（Clock Net Routing）：</strong><br>
-<code>clock_opt</code> 在建立時脈樹的同時即完成時脈訊號（<code>CLK</code>）的實體繞線，使時脈路徑享有最短且對稱的金屬走線；其餘一般邏輯訊號（Data Nets）則維持未繞線狀態，留待下一階段統一處理。
+<strong>3. Clock Net Routing：</strong><br>
+<code>clock_opt</code> 在建立 Clock Tree 的同時即完成 code>CLK</code> 的實體繞線，使 Clock 路徑享有最短且對稱的金屬走線；其餘一般邏輯訊號（Data Nets）則維持未繞線狀態，留待下一階段統一處理。
 </div>
 </div>
 </div>
