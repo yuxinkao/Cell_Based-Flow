@@ -86,6 +86,43 @@ source runICC
   * `icc_shell -gui`：啟動 IC Compiler 並開啟圖形介面（GUI），方便在每個 APR 階段即時觀察 Layout 變化。
   * `| tee -i .../log/icc.log`：將終端機輸出的所有執行訊息同步寫入 `log` 資料夾下的 `icc.log` 中，方便後續檢視 `Error` 與 `Warning`。
 
+<div style="border: 1px solid #d6cfc2; border-radius: 8px; padding: 10px; background-color: #faf7f0; margin: 16px 0;">
+  <div style="border: 1px solid #e2dbd0; border-radius: 6px; overflow: hidden; background-color: #ffffff;">
+    
+    <!-- 標題列 -->
+    <div style="background-color: #564a3e; color: #ffffff; padding: 10px 16px; font-weight: bold; font-size: 0.95em;">
+      介面示意：IC Compiler（ICC）初始主視窗結構
+    </div>
+
+    <div style="padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+      
+      <!-- 頂部功能選單列 -->
+      <div style="background-color: #f3efe6; border: 1px solid #dfd8ca; border-radius: 5px; padding: 8px 12px; color: #564a3e; font-size: 0.88em; font-weight: 600;">
+        頂部選單與工具列（Menu Bar / Tool Bar）：File、Edit、View、Design、Floorplan、Route...
+      </div>
+
+      <!-- 中央版圖顯示區 -->
+      <div style="border: 1px dashed #b8aea0; border-radius: 5px; padding: 36px 16px; text-align: center; background-color: #fcfbf8; color: #7a7062; font-size: 0.92em;">
+        <strong>中央版圖顯示區（Layout View）</strong><br>
+        <span style="font-size: 0.88em;">（執行各階段 Tcl 腳本後，會在此處即時顯示 IO Pad、Core、Standard Cell 與金屬繞線分佈）</span>
+      </div>
+
+      <!-- 下方 Log 訊息輸出區 -->
+      <div style="border: 1px solid #dfd8ca; border-radius: 5px; padding: 10px 14px; background-color: #f8f6f1; color: #5c5346; font-size: 0.88em;">
+        <strong>執行訊息輸出區（Log / History）：</strong><br>
+        即時顯示腳本執行進度、<code>Information</code>、<code>Warning</code> 與 <code>Error</code> 訊息
+      </div>
+
+      <!-- 最下方指令輸入列 -->
+      <div style="border: 1.5px solid #8c5a2b; border-radius: 5px; padding: 10px 14px; background-color: #fffaf5; color: #7a3e0e; font-size: 0.9em;">
+        <strong>▶ 底部指令輸入列（<code>icc_shell&gt;</code>）：</strong>
+        於此處（或原終端機）依序輸入 <code>source ./script/01_Design_setup.tcl</code> 等各階段腳本
+      </div>
+
+    </div>
+  </div>
+</div>
+
 進入 `icc_shell` 並開啟圖形介面後，請依序在終端機（或 GUI 下方的指令列）逐一 `source` 各階段腳本，每完成一步確認無 `Error` 且版圖顯示正常後，再進行下一個階段：
 
 ---
