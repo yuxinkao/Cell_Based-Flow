@@ -104,10 +104,6 @@ source runICC
    * `save_mw_cel`：將完成環境建置的 Design 存為 `adder_CHIP.CEL;1`，並另存一份名為 `design_setup` 的備份（`-as "design_setup"`），方便後續若步驟有誤時可直接開這份重跑。
 3. **結果確認：** 確認 Terminal 無 `Error`、GUI 視窗成功載入 Design（且 Milkyway 目錄下已產生 `design_setup` CEL），即可進入下一階段。
 
-<div style="background-color: #fef2f2; border-left: 5px solid #dc2626; color: #991b1b; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px;">
-  【編輯進度標註】目前寫到這裡，<strong>尚未於工作站實際上機執行驗證</strong>，實際執行時可以補上執行階段 GUI 示意圖。
-</div>
-
 ---
 
 ### 階段二：`02_Design_planning.tcl`（Floorplan 與 Power Plan）
