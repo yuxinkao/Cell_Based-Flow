@@ -174,16 +174,19 @@ source runICC
 
 ---
 
-### 階段六：`06_dfm.tcl`（可製造性設計與 Bond Pad 連接）
+### 階段六：`06_dfm.tcl`（DFM 填充、Text Label 與 Bond Pad 連接）
 
 1. **執行指令：**
    ```tcl
    source ./script/06_dfm.tcl
    ```
 2. **核心指令說明：**
-   * `insert_stdcell_filler`：在 Core 內所有空白處填入 **Filler Cell**，使 N-Well 與電源軌保持完整連續，滿足晶圓代工廠的製程密度規範。
-   * `create_bond_pads`（或 Bond Pad 擺放腳本）：在四周 IO Pad 外側對應位置擺放 **Bond Pad**（打線墊），供後續封裝廠進行打線（Wire Bonding）。
-3. **結果確認：** 確認 Core 內已無空白間隙，且四周 IO Pad 外圈皆已正確掛上 Bond Pad。
+   * `source addCoreFiller.cmd`：在 Core 內所有空白處填入 **Core Filler Cell**，使 N-Well 與電源軌（Power Rail）保持完整連續，滿足晶圓代工廠的製程密度規範（DFM）。
+   * `verify_zrt_route` / `report_timing`（`timing.rpt_addfiller`）/ `derive_pg_connection`：填入 Filler 後再次確認無繞線 DRC 違規、輸出 Timing 報告（`timing.rpt_addfiller`），並重新綁定晶片中 `VCC` 與 `GND` 電源連接關係。
+   * `source add_io_text.tcl` / `CreateTextTool`（`m3text`）：自動為四周 Signal IO Pad 加上對應的 Port Name 文字標籤，並手動於電源接腳與 Power Ring 上標註 `IOVCC`、`IOGND`、`VCC` 與 `GND` 文字（`m3text` 層），供後續 **Calibre LVS** 驗證時正確辨識晶片接腳名稱。
+   * `source createNplace_bondpads_umc_C.tcl` / `createNplace_bondpads`：採用 **In-line**（直排式）配置，在四周 IO Pad 上方對應位置自動產生並對齊 **Bond Pad**（打線墊），供後續封裝廠進行打線（Wire Bonding）。
+   * `save_mw_cel`：將完成 DFM 與 Bond Pad 配置的 Design 存為 `adder_CHIP.CEL;1` 及備份檔 `dfm`。
+3. **結果確認：** 觀察 GUI 畫面，確認 Core 內已填滿 Filler Cell、四周 IO Pad 皆已正確掛上 Bond Pad 且電源 Text Label 位於對應金屬層上，Terminal 無 `Error` 訊息即可進入最後階段。
 
 ---
 
