@@ -795,22 +795,22 @@ source runICC
     gap: 14px;
   }
 
-  /* 強制三欄固定並排，避免右側 PNA 面板掉到下一行 */
+  /* 三欄並排，各欄自適應縮放不溢出 */
   .icc-window-mockup.icc-three-col {
     display: grid;
-    grid-template-columns: 165px minmax(230px, 1fr) 170px;
+    grid-template-columns: 165px minmax(0, 1fr) 168px;
     align-items: stretch;
     gap: 10px;
     width: 100%;
+    box-sizing: border-box;
   }
 
-  @media (max-width: 680px) {
+  @media (max-width: 720px) {
     .icc-window-mockup.icc-three-col {
       grid-template-columns: 1fr;
     }
   }
 
-  /* 左側與右側面板共用樣式 */
   .icc-left-sidebar,
   .icc-right-pna {
     display: flex;
@@ -923,20 +923,23 @@ source runICC
     text-align: center;
   }
 
-  /* 中央畫布 */
+  /* 中央畫布：移除固定高度，讓 SVG 隨欄寬等比例縮放不重疊 */
   .icc-center-canvas {
     display: flex;
     justify-content: center;
     align-items: center;
     min-width: 0;
-  }
-
-  .icc-chip-svg {
-    width: 100%;
-    height: 292px;
+    overflow: hidden;
     background-color: #050505;
     border-radius: 6px;
     border: 1px solid #333;
+  }
+
+  .icc-chip-svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
   }
 
   /* 右側 PNA Voltage Drop 面板細節 */
