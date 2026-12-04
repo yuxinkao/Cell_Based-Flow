@@ -150,8 +150,8 @@ source runICC
   <div class="icc-preview-body">
     <!-- 頂部工具列與標題確認 -->
     <div class="icc-bar">
-      <strong>1. 頂部標題列與選單（Menu Bar / Tool Bar）：</strong><br>
-      確認視窗標題已顯示 <code>adder_CHIP.CEL;1 [write]</code> 與 <code>Lib:adder_CHIP [write]</code>；上方選單提供 <code>File</code>、<code>Edit</code>、<code>View</code>、<code>Floorplan</code>、<code>Placement</code>、<code>Route</code> 等各階段功能。
+      <strong>1. 頂部標題列與選單：</strong><br>
+      確認視窗標題已顯示 <code>adder_CHIP.CEL;1</code> 與 <code>Lib:adder_CHIP</code>；上方選單提供 <code>File</code>、<code>Edit</code>、<code>View</code>、<code>Floorplan</code>、<code>Placement</code>、<code>Route</code> 等各階段功能。
     </div>
 
     <!-- 中間雙欄主畫面模擬（左側面板 + 右側 Layout View） -->
@@ -161,7 +161,7 @@ source runICC
         <!-- 左側控制與對象管理區 -->
         <div class="icc-left-sidebar">
           <div class="icc-panel-box">
-            <div class="icc-panel-title">鳥瞰導覽窗（Overview）</div>
+            <div class="icc-panel-title">Overview</div>
             <div class="icc-overview-mini">
               <div class="icc-mini-outline">
                 <div class="icc-mini-cells"></div>
@@ -240,16 +240,6 @@ source runICC
       </div>
     </div>
 
-    <!-- 底部訊息區與指令列 -->
-    <div class="icc-bar">
-      <strong>4. 執行訊息輸出區（Log / History）：</strong><br>
-      即時顯示指令執行進度，並以不同顏色標註 <code>Information</code>、<code>Warning</code> 與 <code>Error</code> 訊息。
-    </div>
-
-    <div class="icc-bar icc-bar-bottom">
-      <strong>5. 底部指令輸入列（<code>icc_shell</code>）：</strong><br>
-      確認上方畫面無誤且無 <code>Error</code> 後，即可於此處（或原終端機）繼續輸入 <code>source ./script/02_Floorplan.tcl</code> 進入下一階段。
-    </div>
   </div>
 </div>
 
