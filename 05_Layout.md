@@ -510,6 +510,544 @@ source runICC
    * `analyze_fp_rail` / `save_mw_cel`：執行靜態 IR Drop 電源完整性分析，並將完成 Floorplan 與 Power Plan 的 Design 存為 `adder_CHIP.CEL;1` 及備份檔 `design_planning`。
 3. **結果確認：** 觀察 GUI 畫面，確認四周 IO Pad 與 Corner Pad 排列整齊、Core 位於中央，且 `VCC` / `GND` Power Ring 與橫跨 Core 的 Power Strap 皆已連接完成，Terminal 無 `Error` 訊息即可進入下一階段。
 
+<!-- 階段二：02_Floorplan.tcl 電源網合成與 IR Drop 分析示意卡片 -->
+<div class="icc-preview-card">
+  <div class="icc-preview-header">
+    介面與結果示意：執行 <code>02_Floorplan.tcl</code> 後之 Power Ring 與 IR Drop 分析畫面
+  </div>
+
+  <div class="icc-preview-body">
+    <!-- 頂部功能確認 -->
+    <div class="icc-bar">
+      <strong>1. 頂部工具列與地圖模式（Query / Map）：</strong><br>
+      執行 <code>synthesize_fp_rail -analyze_power</code> 後，工具會自動切換至電源壓降地圖模式（<code>Map</code>），可在右側面板切換檢視 <code>VCC</code> 或 <code>GND</code> 的靜態電壓降分佈。
+    </div>
+
+    <!-- 中間三欄主畫面模擬（左側面板 + 中央 Layout View + 右側 PNA Voltage Drop 面板） -->
+    <div class="icc-layout-stage">
+      <div class="icc-window-mockup icc-three-col">
+        
+        <!-- 左側控制與對象管理區 -->
+        <div class="icc-left-sidebar">
+          <div class="icc-panel-box">
+            <div class="icc-panel-title">Overview</div>
+            <div class="icc-overview-mini">
+              <div class="icc-mini-floorplan">
+                <div class="icc-mini-ring"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="icc-panel-box icc-panel-grow">
+            <div class="icc-panel-tabs">
+              <span class="active">Objects</span>
+              <span>Layers</span>
+              <span>Settings</span>
+            </div>
+            <div class="icc-panel-table">
+              <div class="icc-table-head">
+                <span>Object Type</span>
+                <span>Vis.</span>
+                <span>Sel.</span>
+              </div>
+              <div class="icc-table-row"><span>Die Area</span><span>☐</span><span>☐</span></div>
+              <div class="icc-table-row"><span>Core Area</span><span>☑</span><span>☐</span></div>
+              <div class="icc-table-row"><span>Port</span><span>☑</span><span>☑</span></div>
+              <div class="icc-table-row"><span>Cell</span><span>☑</span><span>☑</span></div>
+              <div class="icc-table-row"><span>Pin Shape</span><span>☑</span><span>☑</span></div>
+              <div class="icc-table-row"><span>Power Plan</span><span>☑</span><span>☑</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央 Layout View 畫布（IR Drop 熱力圖模擬） -->
+        <div class="icc-center-canvas">
+          <svg viewBox="0 0 320 310" class="icc-chip-svg" aria-label="ICC Floorplan 與 IR Drop 抽象示意圖">
+            <!-- 四周 I/O Pad Ring 抽象外框 -->
+            <rect x="10" y="10" width="300" height="290" fill="none" stroke="#334444" stroke-width="1" />
+            
+            <!-- 四個角落 Corner 示意 -->
+            <g fill="#0c1c1c" stroke="#1f5c5c" stroke-width="1" font-family="monospace" font-size="8" text-anchor="middle">
+              <rect x="14" y="14" width="46" height="46" />
+              <text x="37" y="40" fill="#2d8a8a" stroke="none">CORNER</text>
+              <rect x="260" y="14" width="46" height="46" />
+              <text x="283" y="40" fill="#2d8a8a" stroke="none">CORNER</text>
+              <rect x="14" y="250" width="46" height="46" />
+              <text x="37" y="276" fill="#2d8a8a" stroke="none">CORNER</text>
+              <rect x="260" y="250" width="46" height="46" />
+              <text x="283" y="276" fill="#2d8a8a" stroke="none">CORNER</text>
+            </g>
+
+            <!-- 四邊 I/O Pad 抽象區塊 -->
+            <g fill="#0c1a1a" stroke="#1d5252" stroke-width="1" font-family="monospace" font-size="7.5" text-anchor="middle">
+              <!-- 左側 Pad（含 CORE_VCC） -->
+              <rect x="14" y="66" width="46" height="36" />
+              <text x="37" y="87" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="14" y="108" width="46" height="36" stroke="#389898" />
+              <text x="37" y="129" fill="#4ecdc4" stroke="none">CORE_VCC</text>
+              <rect x="14" y="150" width="46" height="36" />
+              <text x="37" y="171" fill="#2c7a7a" stroke="none">IO_VCC</text>
+              <rect x="14" y="192" width="46" height="36" />
+              <text x="37" y="213" fill="#2c7a7a" stroke="none">IO_PAD</text>
+
+              <!-- 右側 Pad（含 CORE_GND） -->
+              <rect x="260" y="66" width="46" height="36" />
+              <text x="283" y="87" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="260" y="108" width="46" height="36" stroke="#389898" />
+              <text x="283" y="129" fill="#4ecdc4" stroke="none">CORE_GND</text>
+              <rect x="260" y="150" width="46" height="36" />
+              <text x="283" y="171" fill="#2c7a7a" stroke="none">IO_GND</text>
+              <rect x="260" y="192" width="46" height="36" />
+              <text x="283" y="213" fill="#2c7a7a" stroke="none">IO_PAD</text>
+
+              <!-- 上方 Pad（含頂部 CORE_VCC） -->
+              <rect x="74" y="14" width="46" height="46" />
+              <text x="97" y="40" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="137" y="14" width="46" height="46" stroke="#389898" />
+              <text x="160" y="40" fill="#4ecdc4" stroke="none">CORE_VCC</text>
+              <rect x="200" y="14" width="46" height="46" />
+              <text x="223" y="40" fill="#2c7a7a" stroke="none">IO_PAD</text>
+
+              <!-- 下方 Pad（含底部 CORE_GND） -->
+              <rect x="74" y="250" width="46" height="46" />
+              <text x="97" y="276" fill="#2c7a7a" stroke="none">IO_PAD</text>
+              <rect x="137" y="250" width="46" height="46" stroke="#389898" />
+              <text x="160" y="276" fill="#4ecdc4" stroke="none">CORE_GND</text>
+              <rect x="200" y="250" width="46" height="46" />
+              <text x="223" y="276" fill="#2c7a7a" stroke="none">IO_PAD</text>
+            </g>
+
+            <!-- Power Pad 連向 Power Ring 的供電幹道（低壓降紫粉色） -->
+            <rect x="60" y="116" width="22" height="20" fill="#d946ef" opacity="0.85" />
+            <rect x="150" y="60" width="20" height="22" fill="#d946ef" opacity="0.85" />
+
+            <!-- Core 外圍 Power Ring（由左上供電點往右下呈紫粉 -> 藍 -> 青漸層） -->
+            <defs>
+              <linearGradient id="irRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e879f9" />
+                <stop offset="55%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+            <rect x="80" y="80" width="160" height="150" fill="none" stroke="url(#irRingGrad)" stroke-width="6" />
+            <rect x="88" y="88" width="144" height="134" fill="none" stroke="url(#irRingGrad)" stroke-width="3" opacity="0.8" />
+
+            <!-- 垂直 Power Strap -->
+            <line x1="126" y1="80" x2="126" y2="230" stroke="#9333ea" stroke-width="4" />
+            <line x1="194" y1="80" x2="194" y2="230" stroke="#3b82f6" stroke-width="4" />
+
+            <!-- 水平 Power Strap 與 Standard Cell Metal 1 Rails -->
+            <line x1="80" y1="128" x2="240" y2="128" stroke="#a855f7" stroke-width="4" />
+            <line x1="80" y1="182" x2="240" y2="182" stroke="#0ea5e9" stroke-width="4" />
+
+            <!-- Core 內部細水平電源軌（藍綠色代表極低壓降） -->
+            <g stroke="#06b6d4" stroke-width="1" opacity="0.75">
+              <line x1="91" y1="100" x2="229" y2="100" />
+              <line x1="91" y1="112" x2="229" y2="112" />
+              <line x1="91" y1="142" x2="229" y2="142" />
+              <line x1="91" y1="156" x2="229" y2="156" />
+              <line x1="91" y1="170" x2="229" y2="170" />
+              <line x1="91" y1="196" x2="229" y2="196" />
+              <line x1="91" y1="210" x2="229" y2="210" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右側 PNA Voltage Drop 分析面板 -->
+        <div class="icc-right-pna">
+          <div class="icc-panel-box icc-panel-grow">
+            <div class="icc-panel-title">PNA Voltage Drop</div>
+            <div class="icc-pna-controls">
+              <div class="icc-pna-row"><span>Net:</span><span class="icc-pna-val">VCC</span></div>
+              <div class="icc-pna-row"><span>From:</span><span class="icc-pna-val">0.0000 V</span></div>
+              <div class="icc-pna-row"><span>To:</span><span class="icc-pna-val">&lt; 0.040 V</span></div>
+            </div>
+            <div class="icc-pna-legend">
+              <div class="icc-legend-item">
+                <span class="icc-swatch" style="background:#ef4444;"></span>
+                <span class="icc-volt">高壓降區</span>
+                <div class="icc-bar-track"><div class="icc-bar-fill" style="width:8%;background:#ef4444;"></div></div>
+              </div>
+              <div class="icc-legend-item">
+                <span class="icc-swatch" style="background:#eab308;"></span>
+                <span class="icc-volt">中壓降區</span>
+                <div class="icc-bar-track"><div class="icc-bar-fill" style="width:15%;background:#eab308;"></div></div>
+              </div>
+              <div class="icc-legend-item">
+                <span class="icc-swatch" style="background:#22c55e;"></span>
+                <span class="icc-volt">低壓降區</span>
+                <div class="icc-bar-track"><div class="icc-bar-fill" style="width:28%;background:#22c55e;"></div></div>
+              </div>
+              <div class="icc-legend-item">
+                <span class="icc-swatch" style="background:#06b6d4;"></span>
+                <span class="icc-volt">極低壓降</span>
+                <div class="icc-bar-track"><div class="icc-bar-fill" style="width:65%;background:#06b6d4;"></div></div>
+              </div>
+              <div class="icc-legend-item">
+                <span class="icc-swatch" style="background:#1d4ed8;"></span>
+                <span class="icc-volt">接近 0 V</span>
+                <div class="icc-bar-track"><div class="icc-bar-fill" style="width:92%;background:#1d4ed8;"></div></div>
+              </div>
+            </div>
+            <div class="icc-pna-footer">
+              <div>Real pads: <strong>已連接</strong></div>
+              <div>Virtual pads: <strong>0</strong></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 下方三欄重點說明 -->
+      <div class="icc-stage-notes">
+        <div class="icc-note-item">
+          <span class="icc-dot purple"></span>
+          <div>
+            <strong>2. Power Ring 與 Power Strap 結構（中央畫布）：</strong><br>
+            四周 I/O Pad 已依 <code>io.tdf</code> 整齊排列，且 Core Power Pad（<code>CORE_VCC</code> / <code>CORE_GND</code>）已延伸出粗金屬幹道連接至 Core 四周的環狀電源環（Power Ring）與縱橫電源線（Power Strap），Core 內部也鋪滿水平標準元件電源軌。
+          </div>
+        </div>
+        <div class="icc-note-item">
+          <span class="icc-dot blue"></span>
+          <div>
+            <strong>3. 右側 PNA Voltage Drop（IR Drop 分佈檢視）：</strong><br>
+            顯示當前電源網（<code>VCC</code>）的靜態電壓降分佈。長條圖絕大多數集中在底部<strong>藍色與青色區間（壓降極小）</strong>，且下方確認 <code>Real pads</code> 數量正確、<code>Virtual pads</code> 為 <code>0</code>，代表實體電源 Pad 供電充足且無局部嚴重壓降熱點。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部完成確認 -->
+    <div class="icc-bar icc-bar-bottom">
+      <strong>4. 階段完成確認：</strong><br>
+      確認四周 Power Ring 閉合、所有 Power Pad 皆已接通且最大 IR Drop 遠低於供應電壓（1.8 V）的 5%（約 90 mV）後，即可儲存此階段成果並進入 <strong>Placement（元件擺放）</strong> 階段。
+    </div>
+  </div>
+</div>
+
+<style>
+  .icc-preview-card {
+    border: 1.5px solid #4a3b2c;
+    border-radius: 10px;
+    background-color: #fbf8f1;
+    overflow: hidden;
+    margin: 20px 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: #3d3124;
+    box-shadow: 0 2px 6px rgba(74, 59, 44, 0.06);
+  }
+
+  .icc-preview-header {
+    background-color: #4a3b2c;
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .icc-preview-header code {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #f7e7ce;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13.5px;
+  }
+
+  .icc-preview-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .icc-bar {
+    background-color: #f2ece1;
+    border: 1px solid #dfd5c5;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .icc-bar-bottom {
+    border-color: #8c6239;
+    background-color: #f7f1e6;
+  }
+
+  .icc-preview-body code {
+    background-color: #ebe2d3;
+    color: #7c4d25;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+  }
+
+  .icc-layout-stage {
+    border: 1.5px dashed #b8a894;
+    border-radius: 8px;
+    background-color: #fcfaf5;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .icc-window-mockup.icc-three-col {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  /* 左側與右側面板共用樣式 */
+  .icc-left-sidebar,
+  .icc-right-pna {
+    width: 185px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .icc-panel-box {
+    border: 1px solid #c9bba6;
+    border-radius: 6px;
+    background-color: #f4efe6;
+    overflow: hidden;
+    font-size: 12px;
+  }
+
+  .icc-panel-grow {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .icc-panel-title {
+    background-color: #e3d8c6;
+    padding: 5px 8px;
+    font-weight: 700;
+    color: #4a3b2c;
+    text-align: center;
+    border-bottom: 1px solid #c9bba6;
+  }
+
+  .icc-overview-mini {
+    background-color: #0a0a0a;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icc-mini-floorplan {
+    width: 48px;
+    height: 48px;
+    border: 1px solid #2d8a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icc-mini-ring {
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid #d946ef;
+  }
+
+  .icc-panel-tabs {
+    display: flex;
+    background-color: #e3d8c6;
+    border-bottom: 1px solid #c9bba6;
+  }
+
+  .icc-panel-tabs span {
+    flex: 1;
+    text-align: center;
+    padding: 4px 2px;
+    font-size: 11px;
+    color: #6b5844;
+    border-right: 1px solid #c9bba6;
+  }
+
+  .icc-panel-tabs span:last-child {
+    border-right: none;
+  }
+
+  .icc-panel-tabs span.active {
+    background-color: #fbf8f1;
+    color: #3d3124;
+    font-weight: 700;
+  }
+
+  .icc-panel-table {
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+  }
+
+  .icc-table-head,
+  .icc-table-row {
+    display: grid;
+    grid-template-columns: 1fr 26px 26px;
+    align-items: center;
+    padding: 2px 3px;
+    border-bottom: 1px solid #e6dccb;
+  }
+
+  .icc-table-head {
+    font-weight: 700;
+    color: #4a3b2c;
+    background-color: #ebe2d3;
+    border-radius: 3px;
+  }
+
+  .icc-table-row span:nth-child(2),
+  .icc-table-row span:nth-child(3),
+  .icc-table-head span:nth-child(2),
+  .icc-table-head span:nth-child(3) {
+    text-align: center;
+  }
+
+  /* 中央畫布 */
+  .icc-center-canvas {
+    flex: 1;
+    min-width: 280px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .icc-chip-svg {
+    width: 100%;
+    max-width: 310px;
+    height: 300px;
+    background-color: #050505;
+    border-radius: 6px;
+    border: 1px solid #333;
+  }
+
+  /* 右側 PNA Voltage Drop 面板細節 */
+  .icc-pna-controls {
+    padding: 6px 8px;
+    border-bottom: 1px solid #dfd5c5;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+  }
+
+  .icc-pna-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .icc-pna-val {
+    background-color: #fbf8f1;
+    border: 1px solid #c9bba6;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 10.5px;
+  }
+
+  .icc-pna-legend {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .icc-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+  }
+
+  .icc-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .icc-volt {
+    width: 46px;
+    color: #4a3b2c;
+    flex-shrink: 0;
+  }
+
+  .icc-bar-track {
+    flex: 1;
+    height: 8px;
+    background-color: #e6dccb;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .icc-bar-fill {
+    height: 100%;
+  }
+
+  .icc-pna-footer {
+    background-color: #ebe2d3;
+    border-top: 1px solid #c9bba6;
+    padding: 5px 8px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  /* 說明區塊 */
+  .icc-stage-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .icc-note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background-color: #f5efe4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #e3d8c6;
+  }
+
+  .icc-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .icc-dot.purple {
+    background-color: #d946ef;
+    border: 1px solid #86198f;
+  }
+
+  .icc-dot.blue {
+    background-color: #0284c7;
+    border: 1px solid #075985;
+  }
+</style>
+
 ---
 
 ### 階段三：`03_Placement.tcl`（標準元件擺放與 Tie Cell 插入）
