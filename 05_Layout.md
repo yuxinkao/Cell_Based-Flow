@@ -1534,7 +1534,7 @@ source runICC
 <span class="icc-dot" style="background-color:#e879f9; border:1px solid #86198f;"></span>
 <div>
 <strong>3. Clock Net Routing：</strong><br>
-<code>clock_opt</code> 在建立 Clock Tree 的同時即完成 code>CLK</code> 的實體繞線，使 Clock 路徑享有最短且對稱的金屬走線；其餘一般邏輯訊號（Data Nets）則維持未繞線狀態，留待下一階段統一處理。
+<code>clock_opt</code> 在建立 Clock Tree 的同時即完成 <code>CLK</code> 的實體繞線，使 Clock 路徑享有最短且對稱的金屬走線；其餘一般邏輯訊號（Data Nets）則維持未繞線狀態，留待下一階段統一處理。
 </div>
 </div>
 </div>
@@ -1668,7 +1668,68 @@ source runICC
   .icc-panel-tabs span.active {
     background-color: #fbf8f1;
     color: #3d3124;
-    font-
+    font-weight: 700;
+  }
+  .icc-panel-table {
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 10.5px;
+  }
+  .icc-table-head,
+  .icc-table-row {
+    display: grid;
+    grid-template-columns: 1fr 24px 24px;
+    align-items: center;
+    padding: 2px 2px;
+    border-bottom: 1px solid #e6dccb;
+  }
+  .icc-table-head {
+    font-weight: 700;
+    color: #4a3b2c;
+    background-color: #ebe2d3;
+    border-radius: 3px;
+  }
+  .icc-table-row span:nth-child(2),
+  .icc-table-row span:nth-child(3),
+  .icc-table-head span:nth-child(2),
+  .icc-table-head span:nth-child(3) {
+    text-align: center;
+  }
+  .icc-lyr-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid #555;
+    vertical-align: middle;
+  }
+  .icc-stage-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .icc-note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background-color: #f5efe4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #e3d8c6;
+  }
+  .icc-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+</style>
 
 ---
 
