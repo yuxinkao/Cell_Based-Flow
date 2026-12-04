@@ -141,6 +141,203 @@ source runICC
    * `save_mw_cel`：將完成環境建置的 Design 存為 `adder_CHIP.CEL;1`，並另存一份名為 `design_setup` 的備份（`-as "design_setup"`），方便後續若步驟有誤時可直接開這份重跑。
 3. **結果確認：** 確認 Terminal 無 `Error`、GUI 視窗成功載入 Design（且 Milkyway 目錄下已產生 `design_setup` CEL），即可進入下一階段。
 
+<!-- 階段一：01_Design_setup.tcl 結果示意卡片 -->
+<div class="icc-preview-card">
+  <div class="icc-preview-header">
+    結果示意：執行 <code>01_Design_setup.tcl</code> 後之 Layout 畫面（<code>adder_CHIP.CEL;1</code>）
+  </div>
+
+  <div class="icc-preview-body">
+    <!-- 頂部工具列 -->
+    <div class="icc-bar">
+      <strong>標題列與選單：</strong>確認上方視窗標題已顯示 <code>adder_CHIP.CEL;1 [write]</code> 與 <code>Lib:adder_CHIP [write]</code>
+    </div>
+
+    <!-- 中間 Layout View 視覺模擬區（包含實際畫面結構） -->
+    <div class="icc-layout-stage">
+      <div class="icc-canvas-sim">
+        <!-- 青綠色外框與模擬畫面 -->
+        <svg viewBox="0 0 260 320" class="icc-chip-svg" aria-label="ICC Design Setup 初始畫面示意">
+          <!-- Chip 外框 -->
+          <rect x="45" y="12" width="170" height="296" fill="none" stroke="#00e5e5" stroke-width="1.5" />
+          
+          <!-- 上方重疊的 Instance 標籤模擬 -->
+          <g fill="#00ffff" font-family="monospace" font-weight="bold" font-size="13" text-anchor="middle">
+            <text x="128" y="64">U_ENCODE</text>
+            <text x="132" y="65" opacity="0.85">U_DECODE</text>
+            <text x="130" y="63" opacity="0.85">U_ADDER</text>
+          </g>
+
+          <!-- 下方重疊的 Macro / FRAM 標籤模擬 -->
+          <g fill="#00ffff" font-family="monospace" font-weight="bold" font-size="13" text-anchor="middle">
+            <text x="126" y="258">XMD_FRAM</text>
+            <text x="133" y="259" opacity="0.85">XMD_CORE</text>
+          </g>
+
+          <!-- 左下角原點 (0,0) 重疊的 I/O Pad 與 Standard Cell -->
+          <g stroke="#d870e8" stroke-width="1" fill="none">
+            <rect x="47" y="294" width="6" height="12" />
+            <rect x="53" y="294" width="6" height="12" />
+            <rect x="59" y="294" width="6" height="12" />
+            <rect x="65" y="294" width="8" height="12" />
+            <rect x="73" y="294" width="12" height="12" />
+          </g>
+          <!-- 底部小 Port 標記 -->
+          <rect x="126" y="300" width="8" height="7" fill="none" stroke="#00ffff" stroke-width="1.2" />
+          <circle cx="130" cy="303.5" r="1.2" fill="#00ffff" />
+        </svg>
+
+        <!-- 右側說明標註 -->
+        <div class="icc-stage-notes">
+          <div class="icc-note-item">
+            <span class="icc-dot cyan"></span>
+            <div>
+              <strong>青綠色外框與重疊文字標籤：</strong><br>
+              代表 Netlist 與 Milkyway Library 已成功連結，系統已讀入所有模組階層名稱。
+            </div>
+          </div>
+          <div class="icc-note-item">
+            <span class="icc-dot magenta"></span>
+            <div>
+              <strong>左下角原點 <code>(0, 0)</code> 密集方塊：</strong><br>
+              因為尚未執行 Floorplan 與 I/O Pad 擺放，所有 Standard Cell 與 Pad 預設重疊在左下角，<strong>屬於完全正常的初始狀態</strong>。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部狀態確認 -->
+    <div class="icc-bar icc-bar-bottom">
+      <strong>完成確認：</strong>看到左側 <code>Objects</code> 面板出現 <code>Cell</code>、<code>Port</code> 且左下角有元件方塊，即可繼續執行 <code>02_Floorplan.tcl</code>。
+    </div>
+  </div>
+</div>
+
+<style>
+  .icc-preview-card {
+    border: 1.5px solid #4a3b2c;
+    border-radius: 10px;
+    background-color: #fbf8f1;
+    overflow: hidden;
+    margin: 20px 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: #3d3124;
+    box-shadow: 0 2px 6px rgba(74, 59, 44, 0.06);
+  }
+
+  .icc-preview-header {
+    background-color: #4a3b2c;
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .icc-preview-header code {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #f7e7ce;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13.5px;
+  }
+
+  .icc-preview-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .icc-bar {
+    background-color: #f2ece1;
+    border: 1px solid #dfd5c5;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .icc-bar-bottom {
+    border-color: #8c6239;
+    background-color: #f7f1e6;
+  }
+
+  .icc-preview-body code {
+    background-color: #ebe2d3;
+    color: #7c4d25;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+  }
+
+  .icc-layout-stage {
+    border: 1.5px dashed #b8a894;
+    border-radius: 8px;
+    background-color: #fcfaf5;
+    padding: 16px;
+  }
+
+  .icc-canvas-sim {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .icc-chip-svg {
+    width: 210px;
+    height: 255px;
+    background-color: #050505;
+    border-radius: 6px;
+    border: 1px solid #333;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.08);
+  }
+
+  .icc-stage-notes {
+    flex: 1;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .icc-note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background-color: #f5efe4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #e3d8c6;
+  }
+
+  .icc-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .icc-dot.cyan {
+    background-color: #00d8d8;
+    border: 1px solid #008b8b;
+  }
+
+  .icc-dot.magenta {
+    background-color: #d870e8;
+    border: 1px solid #8b3a96;
+  }
+</style>
+
 ---
 
 ### 階段二：`02_Design_planning.tcl`（Floorplan 與 Power Plan）
