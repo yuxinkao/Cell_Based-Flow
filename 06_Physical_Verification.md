@@ -48,7 +48,7 @@ nav_order: 7
 * **佈局後 Netlist：** `CHIP_pr.v`（由 ICC `write_verilog -pg` 匯出，必須保留 `VCC` / `GND` 電源與接地腳位定義，且不包含無邏輯功能的 Filler 元件）。
 * **製程驗證規則檔（Rule File）：** 對應製程（U18 1P6M）的 DRC Rule File、LVS Rule File 以及標準元件庫與 I/O Pad 的 SPICE 子電路檔（`.spi` / `.cdl`）。
 
-> **上機提醒**：執行驗證前，請確認相關腳本與 `rundrc` 內的路徑已修改為自己的工作站帳號名稱（預設為學號）。
+> **上機提醒**：執行驗證前，請確認相關腳本與 `rundrc` 與 `runlvs` 內的路徑已修改為自己的工作站帳號名稱（預設為學號）。
 
 ---
 
@@ -254,51 +254,87 @@ source rundrc
 
 ---
 
-## 4. 階段三：Netlist 轉換（`v2lvs` 轉 SPICE 格式）
+## 4. 階段三：Calibre LVS（佈局與電路圖比對）
 
-由於 Calibre LVS 比對的是 SPICE 電晶體級網表，因此必須先使用 `v2lvs` 工具，將 ICC 輸出的 Verilog 網表（`CHIP_pr.v`）轉換為 SPICE 格式（`CHIP_pr.spi`），並同時引入標準元件庫與 I/O Pad 的底層電路定義：
+### 4.1 執行方式（LVS）
 
-```csh
-v2lvs -v CHIP_pr.v \
-      -l std_cell.v \
-      -l io_pad.v \
-      -s std_cell.spi \
-      -s io_pad.spi \
-      -o CHIP_pr.spi \
-      -s1 VCC \
-      -s0 GND
-```
-
-* **指令參數說明：**
-  * `-v`：輸入 ICC 輸出的佈局後 Verilog 網表（`CHIP_pr.v`）。
-  * `-l`：載入標準元件與 I/O Pad 的 Verilog 行為宣告檔，供 `v2lvs` 解析模組腳位順序。
-  * `-s`：引入標準元件與 I/O Pad 的 SPICE 實體子電路檔（`.spi`），建立底層電晶體連接資訊。
-  * `-o`：指定輸出的 Top-level SPICE 網表檔名（`CHIP_pr.spi`）。
-  * `-s1` / `-s0`：指定全晶片預設的電源（`VCC`）與接地（`GND`）全域網路名稱。
-
----
-
-## 5. 階段四：Calibre LVS（佈局與電路圖比對）
-
-### 5.1 執行方式（Phantom-view LVS）
-
-在數位 Cell-Based 設計流程中，標準元件與 I/O Pad 內部已完成驗證，因此通常採用 **Phantom-view LVS**（僅比對元件外框接腳與頂層繞線連接關係，不深入展開標準元件內部電晶體）：
+進入 `LVS` 工作目錄後，先在終端機切換至 C shell，接著執行 `runlvs` 腳本，待終端機顯示環境選單（Menu）時輸入 **`23`** 以載入（`source`）Calibre 驗證環境並啟動 LVS 比對（script 會自動執行 `v2lvs` 轉換 SPICE Netlist 並進行比對）：
 
 ```csh
-calibre -lvs -hier -spice layout.spi lvs.rule | tee lvs.log
+csh
+source runlvs
+# 待終端機顯示環境選單（Menu）時，輸入 23 載入 Calibre 環境
 ```
 
-*(亦可透過 `calibre -gui &` 選擇 **LVS** 模式，在 Inputs 分頁分別指定 Layout 的 `CHIP_lab.gds` 與 Netlist 的 `CHIP_pr.spi`，確認 Top Cell 名稱皆為 `adder_CHIP` 後點擊 `Run LVS`。)*
+> **上機提醒**：執行驗證前，請先確認 `runlvs` 與相關設定檔內的路徑已修改為自己的工作站帳號名稱（預設為學號）。
 
-### 5.2 結果確認與除錯重點
+### 4.2 結果確認與除錯重點
 
-* **通過標準（Smiley Face）：** 開啟 LVS 報告（`*.lvs.report`），若在報告開頭看到經典笑臉圖示與 **`CORRECT`** 字樣，代表版圖與電路網表的 Port、Instance 與 Net 100% 吻合。
+* **通過標準（Smiley Face）：** 開啟 LVS 報告或透過 Calibre RVE 檢視比對結果，若在報告開頭看到經典笑臉圖示與 **`CORRECT`** 字樣，且上方 `Comparison Results` 顯示綠色勾勾，代表版圖與電路網表的邏輯連接完全吻合。
+
+<div style="border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; margin: 16px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+  <div style="background: #24292f; color: #ffffff; padding: 8px 14px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+    <span>Calibre RVE — LVS Comparison Results (Schematic View)</span>
+    <span style="background: #2da44e; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px;">CORRECT</span>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; background: #ffffff;">
+    <div style="width: 190px; background: #f6f8fa; border-right: 1px solid #d0d7de; padding: 12px; font-size: 12px; color: #24292f;">
+      <div style="font-weight: 600; color: #57606a; margin-bottom: 6px;">Results</div>
+      <div style="padding: 4px 8px; color: #24292f;">&#10004; Extraction Results</div>
+      <div style="padding: 4px 8px; background: #ddf4ff; color: #0969da; border-radius: 4px; font-weight: 600;">&#9786; Comparison Results</div>
+      <div style="font-weight: 600; color: #57606a; margin: 10px 0 6px;">ERC</div>
+      <div style="padding: 4px 8px; color: #24292f;">&#10004; ERC Results</div>
+      <div style="padding: 4px 8px; color: #57606a;">&#128196; ERC Summary</div>
+      <div style="font-weight: 600; color: #57606a; margin: 10px 0 6px;">Reports</div>
+      <div style="padding: 4px 8px; color: #57606a;">&#128196; LVS Report</div>
+    </div>
+    <div style="flex: 1; min-width: 280px; padding: 14px; font-size: 12px;">
+      <div style="border: 1px solid #d0d7de; border-radius: 4px; margin-bottom: 12px; overflow: hidden;">
+        <div style="background: #f6f8fa; padding: 6px 10px; font-weight: 600; border-bottom: 1px solid #d0d7de; display: flex; justify-content: space-between;">
+          <span>Layout / Source Cell</span>
+          <span>Nets (L / S)</span>
+          <span>Instances (L / S)</span>
+        </div>
+        <div style="padding: 6px 10px; background: #0969da; color: #ffffff; display: flex; justify-content: space-between; font-family: monospace;">
+          <span>&#9786; CHIP_TOP</span>
+          <span>59L, 59S</span>
+          <span>49L, 49S</span>
+        </div>
+      </div>
+      <div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 4px; padding: 12px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 11.5px; line-height: 1.45; color: #24292f; overflow-x: auto;">
+<pre style="margin: 0; background: transparent; border: none; padding: 0;">CELL COMPARISON RESULTS ( TOP LEVEL )
+
+         #           #####################         _   _
+       #   #         #                   #        | | | |
+      #     #        #      CORRECT      #        |  _  |
+       #   #         #                   #         \___/
+         #           #####################
+
+LAYOUT CELL NAME:    CHIP_TOP
+SOURCE CELL NAME:    CHIP_TOP
+------------------------------------------------------------
+NUMBERS OF OBJECTS
+                Layout    Source
+                ------    ------
+Nets:               59        59
+Total Inst:         49        49  (After Box Filtering)</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
 * **常見 LVS 錯誤排查：**
-  * **Incorrect Ports（接腳不符）：** 通常是 `06_finish.tcl` 打在 Bonding Pad 上的紅色 Pin Text Label 名稱拼錯、大小寫不符或漏打。
+  * **Incorrect Ports（接腳不符）：** 通常是佈局收尾階段打在 Bonding Pad 上的 Pin Text Label 名稱拼錯、大小寫不符或漏打。
   * **Short（電源或訊號短路）：** 常見於 `VCC` 與 `GND` 電源環相撞，或不同訊號線重疊；可透過 Calibre RVE 的 Short Isolation 功能追蹤短路路徑。
-  * **Open（斷路）：** 某條訊號線或電源軌未確實連接到目標 Pin（例如忘記執行 `preroute_standard_cells` 或 `derive_pg_connection`）。
+  * **Open（斷路）：** 某條訊號線或電源軌未確實連接到目標 Pin（例如忘記執行電源繞線或邏輯與實體電源網路關聯指令）。
 
-> **上機提醒**：完成 DRC（0 Error）與 LVS（`CORRECT`）驗證後，請務必關閉所有 Calibre 與 RVE 視窗，並回到終端機輸入 `exit` 離開，以釋放工作站記憶體與軟體授權。
+{: .warning }
+> **關於本教學 LVS 驗證環境的適用範圍**
+> * **教學目的：** 本網頁內容僅針對於 Physical Verification / LVS 的入門觀念，協助了解如何比對實體版圖（Layout）與電路網表（Netlist）之連接一致性。
+> * **環境限制：** 因應本課程採用不含電源/接地（PG）接腳的純邏輯網表進行教學，**工作站內的 LVS 規則檔（Rule Deck）已預先開啟元件庫相容模式並過濾純電源焊墊（Power/Ground Pad）之比對**，其驗證條件較為寬鬆，**無法直接作為實際晶片下線（Tape-out）的最終簽核（Sign-off）依據**。
+> * **進階調整：** 實際執行晶片下線時，必須關閉上述過濾與寬鬆設定、匯出包含完整電源/接地接腳（`-pg`）與所有實體 I/O、Power Pad 實例的電路網表，並搭配 **ERC（Electrical Rule Check，如 `PATHCHK` 電源路徑連通性檢查）** 確保實體電源軌完全導通無誤。
+
+> **上機提醒**：完成 DRC（`0 Error`）與 LVS（`CORRECT`）驗證後，請務必關閉所有 Calibre 與 RVE 視窗，並回到終端機輸入 `exit` 離開，以釋放工作站記憶體與軟體授權。
 
 ---
 
