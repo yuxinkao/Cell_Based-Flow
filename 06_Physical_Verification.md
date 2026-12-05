@@ -310,8 +310,8 @@ source runlvs
        #   #         #                   #         \___/
          #           #####################
 
-LAYOUT CELL NAME:    CHIP_TOP
-SOURCE CELL NAME:    CHIP_TOP
+LAYOUT CELL NAME:    adder_CHIP
+SOURCE CELL NAME:    adder_CHIP
 ------------------------------------------------------------
 NUMBERS OF OBJECTS
                 Layout    Source
@@ -331,10 +331,10 @@ Total Inst:         49        49  (After Box Filtering)</pre>
 {: .warning }
 > **關於本教學 LVS 驗證環境的適用範圍**
 > * **教學目的：** 本網頁內容僅針對於 Physical Verification / LVS 的入門觀念，協助了解如何比對實體版圖（Layout）與電路網表（Netlist）之連接一致性。
-> * **環境限制：** 因應本課程採用不含電源/接地（PG）接腳的純邏輯網表進行教學，**工作站內的 LVS 規則檔（Rule Deck）已預先開啟元件庫相容模式並過濾純電源焊墊（Power/Ground Pad）之比對**，其驗證條件較為寬鬆，**無法直接作為實際晶片下線（Tape-out）的最終簽核（Sign-off）依據**。
-> * **進階調整：** 實際執行晶片下線時，必須關閉上述過濾與寬鬆設定、匯出包含完整電源/接地接腳（`-pg`）與所有實體 I/O、Power Pad 實例的電路網表，並搭配 **ERC（Electrical Rule Check，如 `PATHCHK` 電源路徑連通性檢查）** 確保實體電源軌完全導通無誤。
+> * **環境限制：** 因應本課程採用不含電源/接地（PG）接腳的純 Netlist 進行教學，**工作站內的 LVS 規則檔（Rule Deck）已預先開啟部分設定**，其驗證條件較為寬鬆，**無法直接作為實際晶片下線（Tape-out）的最終簽核（Sign-off）依據**。
+> * **進階調整：** 實際執行晶片下線時，必須關閉上述過濾與寬鬆設定、匯出包含完整電源/接地接腳（`-pg`）與所有實體 I/O、Power Pad 實例的 Netlist，確保實體 Power Stripe 完全導通無誤。
 
-> **上機提醒**：完成 DRC（`0 Error`）與 LVS（`CORRECT`）驗證後，請務必關閉所有 Calibre 與 RVE 視窗，並回到終端機輸入 `exit` 離開，以釋放工作站記憶體與軟體授權。
+> **上機提醒**：完成 DRC 與 LVS 驗證後，請務必關閉所有 Calibre 與 RVE 視窗，並回到終端機輸入 `exit` 離開，以釋放工作站記憶體與軟體授權。
 
 ---
 
