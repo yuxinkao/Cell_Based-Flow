@@ -78,7 +78,7 @@ source rundrc
 <div class="icc-preview-body">
 <div class="icc-bar">
 <strong>1. 頂部工具列與資料庫狀態：</strong><br>
-視窗標題顯示目前載入的驗證結果資料庫（<code>BaseRule.db</code>），工具列可切換篩選條件（<code>Filter: Show All</code>），檢視所有檢查項目的通過（綠色勾勾）與違規（紅色叉叉）狀態。
+視窗標題顯示目前載入的驗證結果資料庫（<code>BaseRule.db</code>），檢視所有檢查項目的通過（綠色勾勾）與違規（紅色叉叉）狀態。
 </div>
 <div class="icc-layout-stage">
 <div style="display:grid; grid-template-columns: 215px minmax(0, 1fr); gap: 12px; width: 100%; align-items: stretch; box-sizing: border-box;">
@@ -124,8 +124,7 @@ source rundrc
 <div style="flex: 2; min-height: 135px; background-color: #ffffff; border: 1px solid #c9bba6; border-radius: 6px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; color: #3d3124; display: flex; flex-direction: column; justify-content: space-between;">
 <div><span style="color: #dc2626; font-weight: bold;">1</span> <span style="color: #7c6f64;">(Selected Violation Instance)</span></div>
 <div style="align-self: center; text-align: center; color: #8c7b6b; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px;">
-違規座標與實體幾何清單區<br>
-<span style="font-size: 11.5px;">（雙擊左側錯誤項目可展開座標並於 Layout 視窗高亮定位）</span>
+違規座標清單區<br>
 </div>
 <div style="height: 10px;"></div>
 </div>
@@ -148,7 +147,7 @@ source rundrc
 <span class="icc-dot" style="background-color:#2563eb; border:1px solid #1e40af;"></span>
 <div>
 <strong>3. 右側座標檢視與底部規則說明區：</strong><br>
-選取任一規則後，右上方視窗會列出具體違規編號，右下方則會顯示該條規則的說明文字；若出現非密度類的實體短路或間距錯誤，可雙擊座標編號直接跳轉至版圖位置進行修正。
+選取任一規則後，右上方視窗會列出具體違規編號，下方則會顯示該條規則的說明文字。
 </div>
 </div>
 </div>
