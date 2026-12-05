@@ -4,7 +4,7 @@ url: ""
 baseurl: ""
 
 # 關閉站內搜尋索引檔（防止產生 search-data.json 讓爬蟲直接抓全站文字），保留程式碼一鍵複製按鈕
-search_enabled: false
+search_enabled: true
 enable_copy_code_button: true
 
 mermaid:
