@@ -3,16 +3,16 @@ title: 06. Physical Verification
 nav_order: 7
 ---
 
-# 06. Physical Verification（實體驗證：DRC & LVS）
+# 06. Physical Verification（DRC & LVS）
 
-## 1. 步驟目的與實體驗證總覽
+## 1. 驗證目的
 
-完成 APR 佈局與繞線後，產出的 **GDSII 版圖（`CHIP_lab.gds`）** 僅是一堆幾何多邊形資料。在交付晶圓代工廠製造（Tape-out）之前，必須使用 **Siemens Calibre** 進行兩大核心實體驗證（Sign-off），確保晶片「做得出來」且「電路功能與設計一致」：
+完成 APR 佈局與繞線後，產出的 **GDSII 版圖（`CHIP_lab.gds`）** 僅是一堆幾何多邊形資料。在交付晶圓代工廠製造（Tape-out）之前，必須使用 **Calibre** 進行兩大驗證，確保晶片「做得出來」且「電路功能與設計一致」：
 
-* **DRC（Design Rule Check，設計規則檢查）：** 檢查版圖中的金屬線寬（Width）、線距（Spacing）、通孔覆蓋（Enclosure）與密度等幾何尺寸，是否符合晶圓代工廠製程規範（如 U18 1P6M 製程規則），確保良率與可製造性。
-* **LVS（Layout Versus Schematic，佈局與電路圖比對）：** 從 GDSII 版圖中萃取出實際的電晶體與連線網表（Layout Netlist），與邏輯電路網表（Source SPICE Netlist）進行比對，確認元件數量、尺寸與腳位連接關係（包含 `VCC` / `GND` 電源與訊號線）完全一致，無短路（Short）或斷路（Open）。
+* **DRC（Design Rule Check，設計規則檢查）：** 檢查版圖中的金屬線寬（Width）、線距（Spacing） 與密度等尺寸，是否符合晶圓代工廠製程規範，確保良率與可製造性。
+* **LVS（Layout Versus Schematic，佈局與電路圖比對）：** 從 GDSII 版圖中萃取出實際的 Layout Netlist，並與 Source SPICE Netlist 進行比對，確認元件數量、尺寸與腳位連接關係（包含 `VCC` / `GND` 電源與訊號線）完全一致，無短路（Short）或斷路（Open）。
 
-### 1.1 Physical Verification 標準執行流程
+### 1.1 Physical Verification 執行流程
 
 完整的實體驗證流程依序分為以下四個階段（詳細操作與指令將於後方章節逐一拆解）：
 
@@ -34,7 +34,7 @@ nav_order: 7
 <div style="color: #64748b; font-weight: bold;">→</div>
 <div style="background: #eff6ff; border: 1.5px solid #2563eb; border-radius: 6px; padding: 8px 12px; text-align: center; min-width: 115px;">
 <div style="font-weight: bold; color: #1e40af; font-size: 13px;">4. Calibre LVS</div>
-<div style="color: #475569; font-size: 11px;">版圖與電路一致性比對</div>
+<div style="color: #475569; font-size: 11px;">Layout 與電路一致性比對</div>
 </div>
 </div>
 
@@ -42,13 +42,13 @@ nav_order: 7
 
 ## 2. 階段一：環境與檔案準備
 
-在啟動驗證工具前，請先確認前級 `05. Layout` 階段輸出的檔案已齊備，並切換至實體驗證工作目錄（例如 `202612VLSI/PV/` 或指定驗證資料夾）：
+在啟動 Calibre 前，請先確認 `05. Layout` 階段輸出的檔案已齊備，並切換至 `202612VLSI/DRC/` 資料夾：
 
-* **版圖檔案：** `CHIP_lab.gds`（由 ICC `write_stream` 匯出之最終版圖，需包含 Bonding Pad 與頂層紅色 Pin Text Label）。
-* **佈局後網表：** `CHIP_pr.v`（由 ICC `write_verilog -pg` 匯出，必須保留 `VCC` / `GND` 電源與接地腳位定義，且不包含無邏輯功能的 Filler 元件）。
-* **製程驗證規則檔（Rule File）：** 確認工作目錄內已連結對應製程（U18 1P6M）的 DRC Rule File、LVS Rule File 以及標準元件庫與 I/O Pad 的 SPICE 子電路檔（`.spi` / `.cdl`）。
+* **Layout 檔案：** `CHIP_lab.gds`（由 ICC `write_stream` 匯出之最終 gds，需包含 Bonding Pad 與頂層紅色 Pin Text Label）。
+* **佈局後 Netlist：** `CHIP_pr.v`（由 ICC `write_verilog -pg` 匯出，必須保留 `VCC` / `GND` 電源與接地腳位定義，且不包含無邏輯功能的 Filler 元件）。
+* **製程驗證規則檔（Rule File）：** 對應製程（U18 1P6M）的 DRC Rule File、LVS Rule File 以及標準元件庫與 I/O Pad 的 SPICE 子電路檔（`.spi` / `.cdl`）。
 
-> **上機提醒**：執行驗證前，請確認相關腳本與 Rule File 內的路徑已修改為自己的工作站帳號名稱（預設為學號），避免讀取到他人的舊版檔案。
+> **上機提醒**：執行驗證前，請確認相關腳本與 rundrc 內的路徑已修改為自己的工作站帳號名稱（預設為學號）。
 
 ---
 
