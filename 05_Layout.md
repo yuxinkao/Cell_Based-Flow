@@ -2131,10 +2131,6 @@ source runICC
    * `save_mw_cel`：將完成 DFM 與 Bond Pad 配置的 Design 存為 `adder_CHIP.CEL;1` 及備份檔 `dfm`。
 3. **結果確認：** 觀察 GUI 畫面，確認 Core 內已填滿 Filler Cell、四周 IO Pad 皆已正確掛上 Bond Pad 且電源 Text Label 位於對應金屬層上，Terminal 無 `Error` 訊息即可進入最後階段。
 
-<div style="background-color: #fee2e2; border: 2px solid #dc2626; border-left: 8px solid #b91c1c; color: #7f1d1d; padding: 14px 18px; border-radius: 8px; margin: 16px 0; font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; font-size: 15px; font-weight: 600; line-height: 1.6; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);">
-提醒：此處的 Label 位置尚未修改！
-</div>
-
 <!-- 階段六：06_finish.tcl 加入 Bonding Pad 與打上 Text Label 示意卡片 -->
 <div class="icc-preview-card">
 <div class="icc-preview-header">
@@ -2533,6 +2529,19 @@ source runICC
 3. **結果確認：** 確認 `output/` 目錄下已順利產出 `CHIP_lab.gds`、`CHIP_pr.v` 與 `CHIP_pr.sdf`，`report/` 目錄下皆有完整的 `*_final` 報告且 Terminal 無 `Error` 訊息，即可關閉 ICC 進入下一章節。
 
 > **上機提醒**：完成檔案輸出與檢查後，請務必關閉所有 IC Compiler GUI 視窗，並回到終端機（`icc_shell>`）輸入 `exit` 離開，以釋放工作站資源與軟體授權。
+
+---
+
+### 補充說明：終端機 Warning 處理與完整下線（Tape-out）後續流程
+
+1. **關於執行過程中的 Warning 訊息：**
+   * 本次實驗所提供的 TCL Script 為了讓同學能聚焦於 APR 流程，已將部分進階設定與細節檢查高度簡化，因此在執行過程中終端機（Terminal）會出現不少 `Warning` 訊息。
+   * 若同學對 APR 流程有興趣，歡迎嘗試閱讀報告並逐一排除這些 Warning；**若未來進行實際晶片下線（Tape-out），其中涉及時序、電源連接等 Warning 都必須確實修掉**，不能僅以「沒有 Error」作為放行標準。
+
+2. **ICC 之後的完整驗證流程（Post-Layout STA 與 Post-Sim）：**
+   * 在實務與完整下線流程中，從 IC Compiler 匯出佈局後 Netlist（`CHIP_pr.v`）與 RC 參數延遲檔（`CHIP_pr.sdf` / `.spef`）後，除了進入下一章節的實體驗證（Calibre DRC / LVS）之外，還必須完成兩項關鍵簽核（Sign-off）驗證：
+     * **Post-Layout STA：** 使用 PrimeTime 等 STA 工具，載入包含真實繞線電阻電容（RC）的延遲資訊，分別針對 Functional Mode 與 Test Mode 檢查各個 Corner（Worst / Best Case）下的 Setup 與 Hold Time 是否皆滿足規範。
+     * **Post-Layout Simulation（Post-Sim）：** 將 `CHIP_pr.v` 與真實繞線延遲的 `CHIP_pr.sdf` 送入 VCS 重跑 Testbench，確認加入實體繞線延遲與（Clock Skew）後，晶片功能與時序行為仍與 RTL 階段完全一致。
 
 <div class="page-end-nav">
   <span class="page-end-text">本章節已閱讀完畢，請確認以上實作皆已完成。</span>
