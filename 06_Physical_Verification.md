@@ -48,7 +48,7 @@ nav_order: 7
 * **佈局後 Netlist：** `CHIP_pr.v`（由 ICC `write_verilog -pg` 匯出，必須保留 `VCC` / `GND` 電源與接地腳位定義，且不包含無邏輯功能的 Filler 元件）。
 * **製程驗證規則檔（Rule File）：** 對應製程（U18 1P6M）的 DRC Rule File、LVS Rule File 以及標準元件庫與 I/O Pad 的 SPICE 子電路檔（`.spi` / `.cdl`）。
 
-> **上機提醒**：執行驗證前，請確認相關腳本與 rundrc 內的路徑已修改為自己的工作站帳號名稱（預設為學號）。
+> **上機提醒**：執行驗證前，請確認相關腳本與 `rundrc` 內的路徑已修改為自己的工作站帳號名稱（預設為學號）。
 
 ---
 
@@ -56,29 +56,202 @@ nav_order: 7
 
 ### 3.1 執行方式
 
-進入 DRC 工作目錄後，可透過指令模式（Batch Mode）執行或開啟 Calibre Interactive GUI 介面檢視結果：
+進入 `DRC` 工作目錄後，先在終端機切換至 C shell，接著執行 `rundrc` 腳本，待終端機顯示環境選單（Menu）時輸入 **`23`** 以載入（`source`）Calibre 驗證環境並啟動 DRC 檢查：
 
 ```csh
-calibre -drc -hier -hyper drc.rule | tee drc.log
-```
-
-若需開啟圖形介面（Calibre RVE）定位違規座標，請在啟動後載入 `CHIP_lab.gds` 與 DRC 結果資料庫（`*.drc.results`）：
-
-```csh
-calibre -gui &
+csh
+source rundrc
+# 待終端機顯示環境選單（Menu）時，輸入 23 載入 Calibre 環境
 ```
 
 ### 3.2 結果確認與除錯重點
 
-* **檢查總結報告（`*.drc.summary`）：** 檢視檔案最下方的 `TOTAL DRC Results Generated` 統計數值，確認各項規則皆為 `0`（無違法項目）。
-* **RVE 錯誤定位：** 若有 DRC 違規，可在 Calibre RVE 視窗中雙擊錯誤項目，版圖視窗會自動縮放並高亮標示違規位置（例如金屬間距不足、Via 數量不足或 Label 層級錯誤）。
-* **排除建議：** 輕微的局部繞線違規可回到 ICC 進行微調；若大量違規則需檢查 `05_route.tcl` 的繞線規則或 `06_finish.tcl` 的 Bonding Pad 對齊座標。
+* **檢查總結報告（`*.drc.summary`）與 RVE 視窗：** 執行完畢後會自動開啟 **Calibre RVE（Results Viewing Environment）** 視窗，或可開啟目錄下的 `*.drc.summary` 檢視各規則的錯誤統計數量。
+* **可容許的基礎密度違規（Waivable Density Errors）：** 在本次教學範例中，由於晶片設計規模較小，且未額外填入虛設金屬（Dummy Metal / Diffusion Fill），因此執行 Base Rule 時左側清單會出現數項與**最小圖層密度（Minimum Density）**或**注意事項（Notice）**相關的紅色 `×` 違規，這在未加 Dummy Fill 的教學版圖中屬於**可容許（Waivable）的正常現象**；除此之外，其餘幾何線寬（Width）、線距（Spacing）與通孔覆蓋（Enclosure）規則皆須為 `0`。
+* **RVE 錯誤定位與排除：** 若出現非密度類的實體幾何違規，可在 RVE 左側清單雙擊該錯誤項目，系統會自動縮放版圖視窗並高亮標示違規座標，此時需回到 ICC 調整繞線或 Bonding Pad 對齊位置後重新匯出 GDSII 驗證。
+
+<!-- 階段二：Calibre RVE 檢查結果示意卡片 -->
+<div class="icc-preview-card">
+<div class="icc-preview-header">
+介面與結果示意：Calibre RVE 檢視 <code>BaseRule.db</code> 驗證結果畫面
+</div>
+<div class="icc-preview-body">
+<div class="icc-bar">
+<strong>1. 頂部工具列與資料庫狀態：</strong><br>
+視窗標題顯示目前載入的驗證結果資料庫（<code>BaseRule.db</code>），工具列可切換篩選條件（<code>Filter: Show All</code>），檢視所有檢查項目的通過（綠色勾勾）與違規（紅色叉叉）狀態。
+</div>
+<div class="icc-layout-stage">
+<div style="display:grid; grid-template-columns: 215px minmax(0, 1fr); gap: 12px; width: 100%; align-items: stretch; box-sizing: border-box;">
+<div style="min-width: 0; overflow: hidden; border: 1px solid #c9bba6; border-radius: 6px; background-color: #ffffff; display: flex; flex-direction: column;">
+<div style="display: grid; grid-template-columns: 1fr 44px; background-color: #e3d8c6; border-bottom: 1px solid #c9bba6; padding: 5px 8px; font-weight: 700; font-size: 11.5px; color: #4a3b2c;">
+<span>Check / Cell</span>
+<span style="text-align: right;">Results</span>
+</div>
+<div style="font-family: Consolas, Monaco, monospace; font-size: 11px; color: #2b231a; display: flex; flex-direction: column;">
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; background-color: #2563eb; color: #ffffff;">
+<span>✖ Check DENSITY_OD</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check NOTICE_RULE</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; background-color: #faf7f2; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check DENSITY_PO</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check DENSITY_M1</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; background-color: #faf7f2; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check DENSITY_M2</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check DENSITY_M3</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; background-color: #faf7f2; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check DENSITY_M4</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check DENSITY_M5</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px; background-color: #faf7f2; border-bottom: 1px solid #f1ece1;">
+<span><i style="color:#dc2626; font-style:normal;">✖</i> Check DENSITY_M6</span><span style="text-align: right;">1</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 32px; padding: 4px 8px;">
+<span><i style="color:#16a34a; font-style:normal;">✔</i> Check DENSITY_INFO</span><span style="text-align: right;">0</span>
+</div>
+</div>
+</div>
+<div style="min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px;">
+<div style="flex: 2; min-height: 135px; background-color: #ffffff; border: 1px solid #c9bba6; border-radius: 6px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; color: #3d3124; display: flex; flex-direction: column; justify-content: space-between;">
+<div><span style="color: #dc2626; font-weight: bold;">1</span> <span style="color: #7c6f64;">(Selected Violation Instance)</span></div>
+<div style="align-self: center; text-align: center; color: #8c7b6b; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px;">
+違規座標與實體幾何清單區<br>
+<span style="font-size: 11.5px;">（雙擊左側錯誤項目可展開座標並於 Layout 視窗高亮定位）</span>
+</div>
+<div style="height: 10px;"></div>
+</div>
+<div style="flex: 1; min-height: 75px; background-color: #ffffff; border: 1px solid #c9bba6; border-radius: 6px; padding: 10px 12px; font-family: Consolas, Monaco, monospace; font-size: 11.5px; line-height: 1.55; color: #3d3124;">
+<div style="color: #1d4ed8; font-weight: bold;">Rule File Pathname: &lt;Process_DRC_Rule_File&gt;</div>
+<div>Minimum layer density requirement over chip evaluation window.</div>
+<div style="color: #7c4d25;">（說明：此類錯誤僅為未填 Dummy Fill 導致之基礎密度不足提示，教學實作可忽略）</div>
+</div>
+</div>
+</div>
+<div class="icc-stage-notes">
+<div class="icc-note-item">
+<span class="icc-dot" style="background-color:#dc2626; border:1px solid #991b1b;"></span>
+<div>
+<strong>2. 左側 Check / Cell 違規清單（可容許的密度錯誤）：</strong><br>
+清單中顯示的紅色 <code>×</code> 皆集中於各層（OD、Poly、Metal 1 ~ Metal 6）的<strong>最小面積密度檢查</strong>與 Notice 提示。因教學電路面積小且未執行 Dummy Metal 填充，屬於<strong>可容許（Waivable）的違規</strong>，不影響電路功能與基礎幾何驗證。
+</div>
+</div>
+<div class="icc-note-item">
+<span class="icc-dot" style="background-color:#2563eb; border:1px solid #1e40af;"></span>
+<div>
+<strong>3. 右側座標檢視與底部規則說明區：</strong><br>
+選取任一規則後，右上方視窗會列出具體違規編號，右下方則會顯示該條規則的說明文字；若出現非密度類的實體短路或間距錯誤，可雙擊座標編號直接跳轉至版圖位置進行修正。
+</div>
+</div>
+</div>
+</div>
+<div class="icc-bar icc-bar-bottom">
+<strong>4. 階段完成確認：</strong><br>
+確認左側 RVE 清單中<strong>僅剩上述可容許的密度與 Notice 提示</strong>，且無任何線寬（Width）、線距（Spacing）或接腳標籤（Label）幾何錯誤後，即可關閉 RVE 視窗並進入下一階段 <strong>LVS 驗證</strong>。
+</div>
+</div>
+</div>
+
+<style>
+  .icc-preview-card {
+    border: 1.5px solid #4a3b2c;
+    border-radius: 10px;
+    background-color: #fbf8f1;
+    overflow: hidden;
+    margin: 20px 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    color: #3d3124;
+    box-shadow: 0 2px 6px rgba(74, 59, 44, 0.06);
+  }
+  .icc-preview-header {
+    background-color: #4a3b2c;
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .icc-preview-header code {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #f7e7ce;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13.5px;
+  }
+  .icc-preview-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .icc-bar {
+    background-color: #f2ece1;
+    border: 1px solid #dfd5c5;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .icc-bar-bottom {
+    border-color: #8c6239;
+    background-color: #f7f1e6;
+  }
+  .icc-preview-body code {
+    background-color: #ebe2d3;
+    color: #7c4d25;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+  }
+  .icc-layout-stage {
+    border: 1.5px dashed #b8a894;
+    border-radius: 8px;
+    background-color: #fcfaf5;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .icc-stage-notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .icc-note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background-color: #f5efe4;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid #e3d8c6;
+  }
+  .icc-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+</style>
 
 {: .warning }
-> **關於本教學驗證環境的適用範圍聲明**
-> * **教學目的：** 本網頁內容僅聚焦於實體驗證（Physical Verification / DRC）的入門觀念與基本除錯流程，協助了解如何檢視幾何佈局違規（如 Width、Spacing、Enclosure 等基礎規則）。
+> **關於本教學驗證環境的適用範圍**
+> * **教學目的：** 本網頁內容僅針對於 Physical Verification / DRC 的入門觀念，協助了解如何檢視幾何佈局違規。
 > * **環境限制：** 受限於 **TSRI 工作站規範，目前伺服器環境內僅開放驗證到 Base Rule**，其檢查項目並不完整，**無法直接滿足實際晶片下線（Tape-out）的最終簽核（Sign-off）標準**。
-> * **進階調整：** 實際執行晶片下線時，必須依據製程廠的最終下線規範，完整執行並通過全部 **9 條 DRC Rule**（涵蓋 Base Rule、Antenna Rule、Metal/Poly Density 等進階檢查），同時查閱對應的 **Design Rule Manual（DRM）** 與 **Calibre Rule Deck 說明**進行完整驗證與修正。
+> * **進階調整：** 實際執行晶片下線時，必須依據製程廠的最終下線規範，完整執行並通過全部 **9 條 DRC Rule**（涵蓋 Base Rule、Antenna Rule、Metal/Poly Density 等進階檢查）進行完整驗證與修正。
 
 ---
 
