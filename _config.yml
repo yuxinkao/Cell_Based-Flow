@@ -1,9 +1,10 @@
-remote_theme: just-the-docs/just-the-docs
-title: Cell-Based Flow 
+theme: just-the-docs
+title: Cell-Based Flow
+url: ""
+baseurl: ""
 
-
-# 開啟站內搜尋與程式碼區塊一鍵複製按鈕
-search_enabled: true
+# 關閉站內搜尋索引檔（防止產生 search-data.json 讓爬蟲直接抓全站文字），保留程式碼一鍵複製按鈕
+search_enabled: false
 enable_copy_code_button: true
 
 mermaid:
