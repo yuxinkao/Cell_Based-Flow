@@ -303,31 +303,39 @@ div.mermaid {
   fill: #2c2520 !important;
 }
 
-/* 智慧財產權與保密聲明：融入燕麥紙色系的低調固定底欄 */
+/* 智慧財產權與保密聲明：保留完整三點文字，以漸層融入底色消除切割感 */
 .ip-notice-footer {
   position: fixed;
   bottom: 0;
   left: 16.5rem;
   right: 0;
   z-index: 90;
-  background-color: #e8e0d2; /* 與頂部搜尋列一致的暖沙色，徹底消除黑塊感 */
-  border-top: 2px solid #a1623b; /* 呼應全站焦糖棕主色調 */
-  padding: 0.45rem 160px 0.5rem 2rem;
-  color: #3d3935; /* 溫和深棕灰文字 */
-  font-size: 0.78rem;
-  line-height: 1.45;
-  box-shadow: 0 -2px 8px rgba(44, 42, 41, 0.08);
+  /* 使用漸層背景：上方透明漸變至下方不透明燕麥紙色，視覺上不再被硬切一刀 */
+  background: linear-gradient(
+    to bottom,
+    rgba(242, 236, 225, 0) 0%,
+    rgba(242, 236, 225, 0.94) 18%,
+    #f2ece1 35%
+  );
+  border-top: none; /* 移除生硬的橫線 */
+  padding: 1.15rem 160px 0.55rem 2.25rem; /* 上方預留漸層緩衝，右側避開吉祥物 */
+  color: #5c564f; /* 柔和的深暖灰文字，不搶內文風采 */
+  font-size: 0.74rem;
+  line-height: 1.4;
 }
 
 .ip-notice-footer .ip-notice-title {
   font-weight: 700;
-  color: #8c4a27; /* 沉穩的深焦糖棕標題 */
+  color: #8c4a27;
   margin-bottom: 0.15rem;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  display: inline-block;
+  border-bottom: 1px solid #d8cfc0; /* 僅在標題下方加一條極細底線作區隔 */
+  padding-bottom: 0.1rem;
 }
 
 .ip-notice-footer ul {
-  margin: 0;
+  margin: 0.15rem 0 0 0;
   padding-left: 1.1rem;
 }
 
@@ -340,18 +348,20 @@ div.mermaid {
 }
 
 .ip-notice-footer strong {
-  color: #2c2a29;
+  color: #3d3935;
 }
 
 .ip-notice-footer code {
-  background-color: #dcd2c0 !important;
+  background-color: #e6dec8 !important;
   color: #8c4a27 !important;
-  border: 1px solid #cbbda6;
+  border: none;
   padding: 0.05em 0.35em;
   border-radius: 3px;
   font-weight: 600;
+  font-size: 0.72rem;
 }
 
+/* 預留網頁最底部空白，確保滑到最底時「前往下一章」按鈕完整露出 */
 .main-content {
   padding-bottom: 6.5rem !important;
 }
@@ -365,8 +375,8 @@ div.mermaid {
 @media (max-width: 49.99rem) {
   .ip-notice-footer {
     left: 0;
-    padding: 0.5rem 1rem;
-    font-size: 0.75rem;
+    padding: 1rem 1rem 0.5rem 1rem;
+    font-size: 0.7rem;
   }
   .main-content {
     padding-bottom: 8.5rem !important;
