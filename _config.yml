@@ -9,3 +9,9 @@ enable_copy_code_button: true
 
 mermaid:
   version: "10.6.0"
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
