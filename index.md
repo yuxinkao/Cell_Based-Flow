@@ -1,4 +1,5 @@
 ---
+layout: default
 title: Cell-Based Design Flow
 nav_order: 1
 ---
