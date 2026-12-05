@@ -272,56 +272,102 @@ source runlvs
 
 * **通過標準（Smiley Face）：** 開啟 LVS 報告或透過 Calibre RVE 檢視比對結果，若在報告開頭看到經典笑臉圖示與 **`CORRECT`** 字樣，且上方 `Comparison Results` 顯示綠色勾勾，代表版圖與電路網表的邏輯連接完全吻合。
 
-<div style="border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; margin: 16px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
-  <div style="background: #24292f; color: #ffffff; padding: 8px 14px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
-    <span>Calibre RVE — LVS Comparison Results (Schematic View)</span>
-    <span style="background: #2da44e; color: #fff; padding: 2px 8px; border-radius: 12px; font-size: 11px;">CORRECT</span>
+<div style="border: 1px solid #d8cfc0; border-radius: 8px; overflow: hidden; margin: 16px 0; background: #faf7f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif; color: #3b2f23; box-shadow: 0 2px 6px rgba(59, 47, 35, 0.06);">
+  <div style="background: #4a3b2c; color: #ffffff; padding: 10px 16px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+    <span>介面與結果示意：Calibre RVE 檢視 <code style="background: rgba(255,255,255,0.16); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 13px;">svdb</code> LVS 驗證結果畫面</span>
+    <span style="background: #2e7d32; color: #ffffff; padding: 2px 10px; border-radius: 12px; font-size: 12px;">CORRECT</span>
   </div>
-  <div style="display: flex; flex-wrap: wrap; background: #ffffff;">
-    <div style="width: 190px; background: #f6f8fa; border-right: 1px solid #d0d7de; padding: 12px; font-size: 12px; color: #24292f;">
-      <div style="font-weight: 600; color: #57606a; margin-bottom: 6px;">Results</div>
-      <div style="padding: 4px 8px; color: #24292f;">&#10004; Extraction Results</div>
-      <div style="padding: 4px 8px; background: #ddf4ff; color: #0969da; border-radius: 4px; font-weight: 600;">&#9786; Comparison Results</div>
-      <div style="font-weight: 600; color: #57606a; margin: 10px 0 6px;">ERC</div>
-      <div style="padding: 4px 8px; color: #24292f;">&#10004; ERC Results</div>
-      <div style="padding: 4px 8px; color: #57606a;">&#128196; ERC Summary</div>
-      <div style="font-weight: 600; color: #57606a; margin: 10px 0 6px;">Reports</div>
-      <div style="padding: 4px 8px; color: #57606a;">&#128196; LVS Report</div>
-    </div>
-    <div style="flex: 1; min-width: 280px; padding: 14px; font-size: 12px;">
-      <div style="border: 1px solid #d0d7de; border-radius: 4px; margin-bottom: 12px; overflow: hidden;">
-        <div style="background: #f6f8fa; padding: 6px 10px; font-weight: 600; border-bottom: 1px solid #d0d7de; display: flex; justify-content: space-between;">
-          <span>Layout / Source Cell</span>
-          <span>Nets (L / S)</span>
-          <span>Instances (L / S)</span>
-        </div>
-        <div style="padding: 6px 10px; background: #0969da; color: #ffffff; display: flex; justify-content: space-between; font-family: monospace;">
-          <span>&#9786; CHIP_TOP</span>
-          <span>59L, 59S</span>
-          <span>49L, 49S</span>
-        </div>
-      </div>
-      <div style="background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 4px; padding: 12px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 11.5px; line-height: 1.45; color: #24292f; overflow-x: auto;">
-<pre style="margin: 0; background: transparent; border: none; padding: 0;">CELL COMPARISON RESULTS ( TOP LEVEL )
 
-         #           #####################         _   _
-       #   #         #                   #        | | | |
-      #     #        #      CORRECT      #        |  _  |
-       #   #         #                   #         \___/
-         #           #####################
+  <div style="padding: 16px;">
+    <!-- 1. 頂部說明 -->
+    <div style="background: #f3ede0; border: 1px solid #dfd6c5; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.6;">
+      <div style="font-weight: 700; color: #8c4a27; margin-bottom: 2px;">1. 導覽列與比對狀態：</div>
+      左側 Navigator 切換至 <code style="background: #e8e0cf; padding: 1px 5px; border-radius: 3px;">Comparison Results</code>，頂層模組顯示綠色笑臉圖示，代表版圖與電路網表的連接關係完全一致。
+    </div>
+
+    <!-- RVE 模擬視窗 -->
+    <div style="border: 1px solid #d5cbb8; border-radius: 6px; background: #ffffff; padding: 12px; margin-bottom: 14px;">
+      <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+        <!-- 左側 Navigator -->
+        <div style="width: 175px; background: #f7f4ec; border: 1px solid #e2d9c8; border-radius: 4px; padding: 10px; font-size: 12px; color: #4a3b2c;">
+          <div style="font-weight: 700; color: #7a6a58; margin-bottom: 4px;">Results</div>
+          <div style="padding: 3px 6px; color: #2e7d32;">&#10004; Extraction Results</div>
+          <div style="padding: 4px 6px; background: #e6efe6; color: #1b5e20; border-radius: 4px; font-weight: 700;">&#9786; Comparison Results</div>
+          <div style="font-weight: 700; color: #7a6a58; margin: 8px 0 4px;">ERC</div>
+          <div style="padding: 3px 6px; color: #2e7d32;">&#10004; ERC Results</div>
+          <div style="padding: 3px 6px; color: #6e5f4f;">&#128196; ERC Summary</div>
+          <div style="font-weight: 700; color: #7a6a58; margin: 8px 0 4px;">Reports</div>
+          <div style="padding: 3px 6px; color: #6e5f4f;">&#128196; LVS Report</div>
+        </div>
+
+        <!-- 右側比對列表與報告 -->
+        <div style="flex: 1; min-width: 280px;">
+          <!-- Comparison Table -->
+          <div style="border: 1px solid #d5cbb8; border-radius: 4px; margin-bottom: 10px; overflow: hidden; font-size: 12px;">
+            <div style="background: #efe9dc; padding: 5px 10px; font-weight: 700; color: #4a3b2c; border-bottom: 1px solid #d5cbb8; display: flex; justify-content: space-between;">
+              <span style="flex: 2;">Layout Cell / Source Cell</span>
+              <span style="flex: 1; text-align: center;">Nets</span>
+              <span style="flex: 1; text-align: center;">Instances</span>
+              <span style="flex: 1; text-align: right;">Ports</span>
+            </div>
+            <div style="padding: 5px 10px; background: #1e5aa8; color: #ffffff; display: flex; justify-content: space-between; font-family: monospace;">
+              <span style="flex: 2;">&#9786; adder_CHIP</span>
+              <span style="flex: 1; text-align: center;">59L, 59S</span>
+              <span style="flex: 1; text-align: center;">49L, 49S</span>
+              <span style="flex: 1; text-align: right;">0L, 0S</span>
+            </div>
+          </div>
+
+          <!-- 白底黑字經典 ASCII LVS Summary -->
+          <div style="background: #ffffff; border: 1px solid #d5cbb8; border-radius: 4px; padding: 10px 12px; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 11.5px; line-height: 1.4; color: #1f2328; overflow-x: auto;">
+<pre style="margin: 0; background: transparent; border: none; padding: 0; color: #1f2328;">               CELL COMPARISON RESULTS ( TOP LEVEL )
+
+
+                   #       #####################       _   _
+                  #        #                   #      *     *
+           #     #         #      CORRECT      #         |
+            #   #          #                   #      \_____/
+             # #           #####################
+              #
 
 LAYOUT CELL NAME:    adder_CHIP
 SOURCE CELL NAME:    adder_CHIP
-------------------------------------------------------------
-NUMBERS OF OBJECTS
-                Layout    Source
-                ------    ------
+------------------------------------------------------------------
+NUMBERS OF OBJECTS AFTER TRANSFORMATION
+
+                Layout    Source    Component Type
+                ------    ------    --------------
 Nets:               59        59
-Total Inst:         49        49  (After Box Filtering)</pre>
+Total Inst:         49        49    (Standard Cells &amp; Signal I/O)</pre>
+          </div>
+        </div>
       </div>
+    </div>
+
+    <!-- 2 & 3 雙欄說明卡片 -->
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.6;">
+      <div style="flex: 1; min-width: 240px; background: #f3ede0; border: 1px solid #dfd6c5; border-radius: 6px; padding: 10px 14px;">
+        <div style="font-weight: 700; color: #2e7d32; margin-bottom: 4px;">&#9989; 2. 上方 Comparison Results 清單：</div>
+        確認頂層模組（<code style="background: #e8e0cf; padding: 1px 4px; border-radius: 3px;">adder_CHIP</code>）左側亮起<strong>綠色笑臉</strong>，且沒有出現紅色叉叉的 Discrepancies 展開項目，代表所有邏輯網路與元件實例皆成功配對。
+      </div>
+      <div style="flex: 1; min-width: 240px; background: #f3ede0; border: 1px solid #dfd6c5; border-radius: 6px; padding: 10px 14px;">
+        <div style="font-weight: 700; color: #1e5aa8; margin-bottom: 4px;">&#128203; 3. 下方 LVS Summary 摘要報告：</div>
+        確認報告頂端出現經典 ASCII 笑臉與 <strong>CORRECT</strong> 字樣，且 <code style="background: #e8e0cf; padding: 1px 4px; border-radius: 3px;">NUMBERS OF OBJECTS</code> 欄位中的 Layout 與 Source 數量完全相等。
+      </div>
+    </div>
+
+    <!-- 4. 階段完成確認 -->
+    <div style="background: #f3ede0; border: 1px solid #dfd6c5; border-radius: 6px; padding: 10px 14px; font-size: 13px; line-height: 1.6;">
+      <div style="font-weight: 700; color: #8c4a27; margin-bottom: 2px;">4. 階段完成確認：</div>
+      確認 LVS Summary 顯示 <strong>CORRECT</strong> 且無任何 Short（短路）或 Open（斷路）違規後，即可關閉 RVE 與 Calibre 視窗，完成實體佈局驗證流程。
     </div>
   </div>
 </div>
+
+* **常見 LVS 錯誤排查：**
+  * **Incorrect Ports（接腳不符）：** 通常是佈局收尾階段打在 Bonding Pad 上的 Pin Text Label 名稱拼錯、大小寫不符或漏打。
+  * **Short（電源或訊號短路）：** 常見於 `VCC` 與 `GND` 電源環相撞，或不同訊號線重疊；可透過 Calibre RVE 的 Short Isolation 功能追蹤短路路徑。
+  * **Open（斷路）：** 某條訊號線或電源軌未確實連接到目標 Pin（例如忘記執行電源繞線或邏輯與實體電源網路關聯指令）。
 
 * **常見 LVS 錯誤排查：**
   * **Incorrect Ports（接腳不符）：** 通常是佈局收尾階段打在 Bonding Pad 上的 Pin Text Label 名稱拼錯、大小寫不符或漏打。
