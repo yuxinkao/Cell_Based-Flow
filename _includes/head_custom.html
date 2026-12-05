@@ -303,51 +303,75 @@ div.mermaid {
   fill: #2c2520 !important;
 }
 
-/* 智慧財產權與保密聲明頁尾 */
+/* 智慧財產權與保密聲明：固定於右側燕麥色閱讀區最底部的長條 */
 .ip-notice-footer {
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-  padding: 1rem 1.25rem;
-  padding-right: 140px; /* 預留右側空間，避免被右下角吉祥物遮擋 */
-  background-color: #e8e0d2; /* 配合全站的暖沙色底色 */
-  border-left: 4px solid #b31412;
-  border-radius: 4px;
-  color: #2c2a29;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  position: fixed;
+  bottom: 0;
+  left: 16.5rem; /* 精準貼齊左側深藍色導覽列右側邊緣（電腦版） */
+  right: 0;
+  z-index: 90; /* 確保在內容之上，但低於右下角吉祥物（避免擋住蘿蘿） */
+  background-color: #162436; /* 與左側欄及程式碼框一致的深普魯士藍 */
+  border-top: 3px solid #a1623b; /* 呼應網站主視覺的暖焦糖棕邊框 */
+  padding: 0.65rem 160px 0.65rem 1.75rem; /* 右側預留空間避開吉祥物 */
+  color: #f2ece1; /* 柔和的燕麥紙色文字 */
+  font-size: 0.8rem;
+  line-height: 1.5;
+  box-shadow: 0 -4px 12px rgba(22, 36, 54, 0.18);
 }
 
 .ip-notice-footer .ip-notice-title {
   font-weight: 700;
-  color: #b31412;
-  margin-bottom: 0.5rem;
-  font-size: 0.95rem;
+  color: #e3a878; /* 柔和的暖金棕色標題，不刺眼又有重點 */
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
 }
 
 .ip-notice-footer ul {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: 1.15rem;
 }
 
 .ip-notice-footer li {
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.15rem;
 }
 
 .ip-notice-footer li:last-child {
   margin-bottom: 0;
 }
 
+.ip-notice-footer strong {
+  color: #ffffff;
+}
+
 .ip-notice-footer code {
-  background-color: #dcd2c0;
-  color: #a1201e;
-  padding: 0.15em 0.4em;
+  background-color: #253852;
+  color: #f4c095;
+  padding: 0.1em 0.35em;
   border-radius: 3px;
   font-weight: 600;
 }
 
-@media (max-width: 768px) {
+/* 預留網頁最底部空白，避免滑到最底時按鈕被固定長條遮住 */
+.main-content {
+  padding-bottom: 7.5rem !important;
+}
+
+/* 電腦寬螢幕（just-the-docs 側邊欄在 >1064px 時會變寬為 264px） */
+@media (min-width: 66.5rem) {
   .ip-notice-footer {
-    padding-right: 1.25rem;
+    left: 264px;
+  }
+}
+
+/* 平板與手機版（左側欄收合時，長條自動橫跨整個螢幕底部） */
+@media (max-width: 49.99rem) {
+  .ip-notice-footer {
+    left: 0;
+    padding: 0.6rem 1rem;
+    font-size: 0.75rem;
+  }
+  .main-content {
+    padding-bottom: 9.5rem !important;
   }
 }
   
